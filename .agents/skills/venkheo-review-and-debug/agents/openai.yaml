@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: review và gỡ lỗi"
+  short_description: "Review diff hoặc truy nguyên một lỗi tái hiện được"
+  default_prompt: "Use $venkheo-review-and-debug to review this diff or find the root cause of this bug."

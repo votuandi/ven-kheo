@@ -57,7 +57,7 @@ Chi tiết: `playbooks/ui-and-design.md`. Ba điều luôn đúng:
 - Chỉ nạp `SKILL.md` liên quan; chỉ mở tệp tham chiếu của skill khi bước đang làm cần.
 - MCP tắt mặc định, trừ Context7. Mỗi server bật thêm làm mọi phiên tốn ngữ cảnh; bật khi làm đúng việc cần, xong thì tắt.
 - Chạy test theo đường dẫn (`npm test -- src/modules/lai-san`) khi đang sửa một module; chạy toàn bộ trước khi mở PR. Cắt bớt đầu ra dài.
-- Giao review cho subagent `story-reviewer` (Claude Code) hoặc một phiên riêng để diff không chiếm ngữ cảnh của phiên viết mã.
+- Giao review cho subagent `story-reviewer` (có ở Claude Code và Codex) hoặc một phiên riêng để diff không chiếm ngữ cảnh của phiên viết mã.
 - Báo cáo ngắn: lệnh đã chạy, kết quả, phần còn thiếu. Không dán lại nội dung tệp.
 
 ## Kiểm chứng và bàn giao

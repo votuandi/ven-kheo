@@ -94,6 +94,37 @@ class SetupTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Skill integrity mismatch", result.stderr)
 
+    def verify(self):
+        return subprocess.run([sys.executable, str(self.repo / "scripts/agents/verify.py")], capture_output=True, text=True)
+
+    def test_reviewer_has_same_instructions_in_both_clients(self):
+        self.setup()
+        claude = (self.repo / ".claude/agents/story-reviewer.md").read_text(encoding="utf-8")
+        codex = tomllib.loads((self.repo / ".codex/agents/story-reviewer.toml").read_text(encoding="utf-8"))
+        self.assertEqual(codex["name"], "story-reviewer")
+        self.assertEqual(codex["sandbox_mode"], "read-only")
+        self.assertIn("model: sonnet", claude)
+        self.assertTrue(claude.endswith(codex["developer_instructions"]))
+
+    def test_verify_rejects_hand_edited_subagent(self):
+        self.setup()
+        path = self.repo / ".codex/agents/story-reviewer.toml"
+        path.write_text(path.read_text(encoding="utf-8").replace("read-only", "workspace-write"), encoding="utf-8", newline="\n")
+        result = self.verify()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Subagent drift", result.stderr)
+
+    def test_removed_source_removes_generated_subagents(self):
+        (self.repo / "config/agents/subagents/story-reviewer.md").rename(self.repo / "config/agents/subagents/story-reviewer.txt")
+        self.setup()
+        self.assertFalse((self.repo / ".claude/agents/story-reviewer.md").exists())
+        self.assertFalse((self.repo / ".codex/agents/story-reviewer.toml").exists())
+
+    def test_every_runner_is_explicit_only_in_codex(self):
+        for name in ["setup-repo", "run-story-next", "run-story-auto", "regression-ios"]:
+            policy = (self.repo / ".agents/skills" / name / "agents/openai.yaml").read_text(encoding="utf-8")
+            self.assertIn("allow_implicit_invocation: false", policy, name)
+
     def test_local_tokens_and_choices_are_ignored_by_git(self):
         # Check against the actual checkout ignore rules, not a hand-built matcher.
         for path in [".env", ".claude/settings.local.json", ".agents/mcp-state.local.json", ".agents/evidence/screen.png", ".agents/workflow-cache/op/operation.json", ".agents/workflow-owner.local.json"]:

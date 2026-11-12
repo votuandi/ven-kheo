@@ -103,6 +103,11 @@ keep the task active until GitHub confirms merge.
 
 ## Review and development merge gate
 
+Independent review means the `story-reviewer` subagent of the current client
+(Claude Code `.claude/agents/`, Codex `.codex/agents/`; same instructions,
+read-only) or a separate session; record review `kind: independent`. When
+neither ran, record `kind: self`.
+
 Review actual AC and complete base-to-head diff. Findings identify file/line,
 trigger and impact. Fix and rerun affected checks, at most configured review-fix
 rounds (default three); unresolved substantive findings block development merge.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: làm một story"
+  short_description: "Lập kế hoạch, ánh xạ AC, triển khai và bàn giao một task"
+  default_prompt: "Use $venkheo-story-delivery to implement the Vén Khéo backlog task I name, mapping every AC to a check."

@@ -16,8 +16,24 @@ python3 scripts/agents/test_workflow.py
 `setup.py` chỉ đồng bộ adapter và cấu hình từ tệp trong repo; không tải gì từ internet. Trên Windows dùng `py -3` nếu cần.
 
 - **Claude Code** đọc `CLAUDE.md` (trỏ tới `AGENTS.md`), `.claude/skills/`, `.claude/agents/` và `.mcp.json`.
-- **Codex** đọc `AGENTS.md`, `.agents/skills/` và `.codex/config.toml`.
+- **Codex** đọc `AGENTS.md`, `.agents/skills/` (kèm `agents/openai.yaml` của từng skill), `.codex/config.toml` và `.codex/agents/`.
 - Chạy qua launcher để áp dụng lựa chọn MCP cá nhân: `python3 scripts/agents/run.py claude` hoặc `... codex`.
+- Codex chỉ nạp `.codex/config.toml` và `.codex/agents/` khi repo được đánh dấu tin cậy. Lần đầu mở Codex ở gốc repo, chọn tin cậy thư mục này; nếu lỡ từ chối, thêm `[projects."<đường dẫn repo>"]` với `trust_level = "trusted"` vào `~/.codex/config.toml`.
+
+### Hai client dùng như nhau
+
+| Việc | Claude Code | Codex |
+| --- | --- | --- |
+| Hợp đồng dự án | `CLAUDE.md` → `AGENTS.md` | `AGENTS.md` |
+| Gọi skill | `/venkheo-ui-review`, hoặc để agent tự chọn | `$venkheo-ui-review`, hoặc để agent tự chọn |
+| Runner (chỉ chạy khi gọi rõ) | `/run-story-next` | `$run-story-next` |
+| Chặn tự gọi runner | `disable-model-invocation: true` trong adapter | `allow_implicit_invocation: false` trong `agents/openai.yaml` |
+| Review độc lập | "Dùng subagent story-reviewer review US-05, base `<sha>`, head `<sha>`" | "Spawn agent story-reviewer review US-05, base `<sha>`, head `<sha>`" |
+| Giới hạn của reviewer | Chỉ có Read, Grep, Glob, Bash; model `sonnet` | `sandbox_mode = "read-only"`, `model_reasoning_effort = "medium"` |
+| Đăng nhập MCP | Gõ `/mcp` trong phiên | `python3 scripts/agents/run.py codex mcp login <server>` |
+| Xem MCP đang bật | `/mcp` | `python3 scripts/agents/run.py codex mcp list` |
+
+Reviewer có một nguồn duy nhất là `config/agents/subagents/story-reviewer.md`; `setup.py` sinh bản Claude và bản Codex, `verify.py` báo lỗi nếu một bản bị sửa tay. Muốn reviewer Codex chạy model rẻ hơn, đặt `model` trong `~/.codex/agents/story-reviewer.toml` của máy mình thay vì sửa repo. Codex cũng có lệnh `/review` sẵn, nhưng lệnh đó không biết AC và test vector của story.
 
 ## Các lớp của bộ khung
 
@@ -100,7 +116,7 @@ Gọi rõ một trong hai runner:
 /run-story-auto
 ```
 
-Codex dùng `$` thay `/`. Tham số nền tảng: `flatform=android|ios|both`, mặc định `android`.
+Codex dùng `$` thay `/`, ví dụ `$run-story-next flatform=android`. Tham số nền tảng: `flatform=android|ios|both`, mặc định `android`.
 
 - `run-story-next`: tiếp tục task dở hoặc làm task kế tiếp, mở PR, review, sửa, rồi báo sẵn sàng. Chủ dự án merge.
 - `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong phạm vi `Bản 1.0`. Không tự sang bản sau, không tự gửi store.
@@ -109,11 +125,12 @@ Runner lưu tiến độ trên nhánh `automation/venkheo-state` với khóa 30 
 
 Cũng có thể giao việc trực tiếp: "Làm US-05 theo backlog. Ánh xạ AC 1–7 với kiểm thử, ghi rõ phần chưa kiểm trên thiết bị."
 
-Review độc lập: trong Claude Code, giao cho subagent `story-reviewer` (chạy trên model nhỏ hơn, chỉ đọc). Với hai agent, một viết một review, mỗi bên một nhánh hoặc worktree.
+Review độc lập: giao cho subagent `story-reviewer` ở client đang dùng (bảng ở trên). Cũng có thể cho hai client kiểm chéo: Claude Code viết, Codex review, hoặc ngược lại, mỗi bên một nhánh hoặc worktree.
 
 ## Bảo trì
 
-- `verify.py`: frontmatter, liên kết, adapter hai client, cấu hình MCP, commit ghim và checksum của skill bên ngoài.
+- `verify.py`: frontmatter, độ dài mô tả skill (Codex giới hạn 1.024 ký tự), liên kết, adapter hai client, chính sách gọi rõ của runner ở cả hai client, subagent hai client khớp nguồn, cấu hình MCP, commit ghim và checksum của skill bên ngoài.
+- Sửa reviewer ở `config/agents/subagents/`, rồi chạy `setup.py`. Không sửa `.claude/agents/` hay `.codex/agents/` bằng tay.
 - `test_setup.py`, `test_workflow.py`: kiểm script cài đặt và runner với GitHub giả lập.
 - Khi thêm thư mục mã mới, cập nhật `evidence_policy.paths` trong `config/agents/workflow.json`; đường dẫn chưa phân loại sẽ chặn merge.
 - Sửa hướng dẫn riêng của dự án trong `rules.md` và playbook. Không sửa nội dung skill bên ngoài.

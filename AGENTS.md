@@ -51,7 +51,7 @@ Thêm thư viện bằng `npx expo install`. Không đổi stack, không thêm t
 
 ## Skill
 
-Skill gốc ở `.agents/skills/`; Claude Code thấy qua adapter trong `.claude/skills/`. Chỉ nạp skill liên quan.
+Skill gốc ở `.agents/skills/`: Codex đọc trực tiếp, Claude Code thấy qua adapter trong `.claude/skills/`. Subagent review `story-reviewer` có ở cả hai (`.claude/agents/`, `.codex/agents/`). Chỉ nạp skill liên quan.
 
 | Việc | Skill của dự án | Skill bên ngoài đi kèm |
 | --- | --- | --- |

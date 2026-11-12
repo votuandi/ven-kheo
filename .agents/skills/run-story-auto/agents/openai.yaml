@@ -1,6 +1,6 @@
 interface:
   display_name: "Run Vén Khéo stories automatically"
   short_description: "Resume work, deliver tasks and merge eligible PRs"
-  default_prompt: "Use $run-story-auto to recover unfinished Vén Khéo work, execute the nine-step workflow, merge only eligible PRs and continue within MVP scope."
+  default_prompt: "Use $run-story-auto to recover unfinished Vén Khéo work, execute the nine-step workflow, merge only eligible PRs and continue within the Bản 1.0 scope."
 policy:
   allow_implicit_invocation: false

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: gói bán và quyền"
+  short_description: "Gói mua một lần, lớp quyền, giới hạn miễn phí, khôi phục, quảng cáo"
+  default_prompt: "Use $venkheo-purchase-validation to implement or review the US-11 entitlement and purchase work."

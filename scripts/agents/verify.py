@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline validation of skill discovery, provenance and generated MCP config."""
 import hashlib
+import importlib.util
 import json
 import re
 import sys
@@ -24,6 +25,8 @@ def verify(root=ROOT):
         check(content.startswith("---\n") and "\n---\n" in content[4:], f"Missing frontmatter: {skill}")
         check(bool(name) and name.group(1) == skill.parent.name, f"Invalid skill name: {skill}")
         check(bool(re.search(r"^description:\s*\S", content, re.M)), f"Missing description: {skill}")
+        description = re.search(r"^description:\s*(.*(?:\n[ \t]+.*)*)", content, re.M)
+        check(not description or len(description.group(1)) <= 1024, f"Description over Codex limit (1024): {skill}")
         check(len(content.splitlines()) < 500, f"Oversized skill entry point: {skill}")
         names.add(skill.parent.name)
         adapter = adapters / skill.parent.name / "SKILL.md"
@@ -39,7 +42,7 @@ def verify(root=ROOT):
             target = target.split("#", 1)[0]
             check((skill.parent / target).exists(), f"Broken skill reference: {skill.parent.name}: {target}")
     check(names == {p.parent.name for p in adapters.glob("*/SKILL.md")}, "Claude/Codex skill inventory differs")
-    for name in ("setup-repo", "run-story-next", "run-story-auto"):
+    for name in ("setup-repo", "run-story-next", "run-story-auto", "regression-ios"):
         for path in (canonical / name / "SKILL.md", adapters / name / "SKILL.md"):
             check(path.is_file() and "disable-model-invocation: true" in path.read_text(encoding="utf-8"), f"Runner must be explicitly invoked: {path}")
         path = canonical / name / "agents/openai.yaml"
@@ -90,6 +93,22 @@ def verify(root=ROOT):
         for spec in (server["codex"], server["claude"]):
             check(not spec.get("args") or spec["args"] == ["mcp"], f"Unexpected MCP execution arguments: {name}")
             check(not spec.get("url") or spec["url"].startswith("https://"), f"MCP URL must use TLS: {name}")
+    # Reviewer subagents: one source, identical instructions for both clients.
+    spec = importlib.util.spec_from_file_location("venkheo_setup", root / "scripts/agents/setup.py")
+    setup = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(setup)
+    expected = setup.render_subagents(root)
+    check(bool(expected), "Missing reviewer subagent source")
+    for relative, text in expected.items():
+        path = root / relative
+        check(path.is_file() and path.read_text(encoding="utf-8") == text, f"Subagent drift, run setup.py: {relative}")
+        if relative.endswith(".toml") and path.is_file():
+            agent = tomllib.loads(path.read_text(encoding="utf-8"))
+            check({"name", "description", "developer_instructions"} <= set(agent), f"Incomplete Codex agent: {relative}")
+            check(agent.get("sandbox_mode") == "read-only", f"Reviewer must be read-only in Codex: {relative}")
+    for folder, suffix in ((".claude/agents", ".md"), (".codex/agents", ".toml")):
+        for path in (root / folder).glob(f"*{suffix}"):
+            check(str(path.relative_to(root)) in expected, f"Unmanaged subagent, add a source: {path.relative_to(root)}")
     check(not set(codex) - set(registry), "Unregistered Codex server")
     check(not set(claude) - set(registry), "Unregistered Claude server")
     for doc in [root / "docs/agents/README.md", root / "docs/agents/rules.md", * (root / "docs/agents/playbooks").glob("*.md")]:
