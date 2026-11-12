@@ -1,64 +1,25 @@
 ---
 name: run-story-auto
-description: "Explicitly run Vén Khéo's resumable backlog loop: recover unfinished work, implement each task with the nine-step workflow, create and review PRs, fix findings, merge only eligible PRs, and continue within the configured release scope."
+description: "Explicitly run Vén Khéo's resumable backlog loop as an orchestrator: claim each task, delegate it to a fresh story-worker subagent, review with story-reviewer subagents, merge only eligible PRs, close the subagents, and continue within the configured release scope."
 disable-model-invocation: true
 ---
 
-# Run the resumable Vén Khéo story workflow
+# Chạy liên tục trong phạm vi Bản 1.0
 
-Read `AGENTS.md`, `docs/agents/rules.md`, then the shared
-[story runner protocol](../../../docs/agents/playbooks/story-runner.md) and
-[two-gate evidence contract](../../../docs/agents/playbooks/evidence-contract.md).
-Use all nine steps, state/lease/CAS protocol, actual AC evidence, review and live
-GitHub gates. CI alone is never sufficient.
+Bạn là phiên điều phối. Làm đúng [quy trình điều phối](../../../docs/agents/playbooks/orchestrator.md) với `--mode auto`, lặp task này sang task khác. Không tự viết mã, không đọc story, diff hay log; việc đó thuộc subagent. Mỗi task một worker mới; đóng worker và reviewer khi task kết thúc.
 
-Recover GitHub state, branch/PR, unpushed commits, uncommitted diff and new files
-before selecting work. Resume the existing task with an available lease; never
-duplicate work or infer that another live session stopped. Preserve valid work.
-Checkpoint meaningful steps and renew ownership at least every five minutes.
+Gọi skill rõ ràng nghĩa là được phép: push nhánh task, mở PR nháp, sửa theo review, merge thường (squash) qua `workflow.py merge --owner OWNER` khi gate đạt, rồi nhận task kế tiếp trong `release_scope` (mặc định `Bản 1.0`). Không mở rộng phạm vi, không gửi store, không tiêu tiền.
 
-Development merge follows the platform selection below. Preserve all AC and full release DoD; missing untested iOS may be deferred, never failed tests. Unknown diff scope still blocks merge.
+Chỉ coi là đã merge khi GitHub xác nhận; helper ghi toàn bộ nợ kiểm chứng phát hành vào sổ `tasks` trên nhánh state. Checkbox backlog chỉ tick khi đủ định nghĩa hoàn thành ở cổng phát hành. Hết phạm vi thì báo riêng các điều còn chặn phát hành; không gọi sản phẩm là sẵn sàng phát hành.
 
-Review/fix within configured rounds and rerun checks on final head. Use real
-passed/failed/blocked/deferred/not_applicable metadata, not invented device passes.
-Store complete release obligations in the authoritative unbounded GitHub task
-ledger, never only local notes or truncated history. Keep overall backlog DoD
-unchecked while release validation remains. A merged task's implementation is not
-selected again merely because its release DoD checkbox remains unchecked.
+Tham số thêm: `max_tasks=N` để dừng sạch sau N task đã merge.
 
-Explicit invocation authorizes feature branch pushes, early Draft PRs, review fixes
-and guarded normal development merges, followed by the next eligible implementation
-task in configured release scope (default Bản 1.0). Set mode `auto` only with an
-available lease. Do not expand scope, deploy, submit to stores or spend implicitly.
+## Chọn nền tảng
 
-Immediately before merge, use `workflow.py merge --owner OWNER`: live ownership,
-CI/reviews/mergeability, expected head SHA, normal squash only. No admin/force bypass
-or unverified deferred auto-merge. Confirm PR really merged; persist its complete
-release checklist in the ledger, refresh main/backlog, then continue. Crash recovery
-must reconcile confirmed merges rather than duplicate implementation.
+`flatform=android|ios|both`, mặc định `android`; truyền vào `claim --flatform` và vào brief của worker. Khi `continue`, dùng lại giá trị đã lưu. Check host, review, CI và lease luôn bắt buộc. Check native của nền tảng chưa chọn, và iOS khi máy không có Mac/Xcode, được `workflow.py plan` gieo sẵn trạng thái hoãn đến trước phát hành; không bao giờ hoãn một check đã thất bại. Nợ iOS xem bằng `workflow.py ios-regression-status` và trả bằng `$regression-ios` trên Mac.
 
-When implementation scope is complete, report release gate blockers separately.
-Never call the product release-ready or publish with deferred mandatory validation.
+## Dừng khi
 
-Stop for development blockers, missing mandatory native/account/permission/product
-decisions, unresolved CI/review or another live lease. Attempt authorized local
-configuration repairs first. Save/push useful progress, checkpoint/release and name
-merge blockers separately from allowed release deferrals and exact next actions.
-Do not skip the blocked task or wait indefinitely for a person.
+Thiếu runtime bắt buộc của cổng phát triển, phạm vi diff chưa phân loại, thiếu quyết định tài khoản, quyền hoặc sản phẩm, CI hoặc review chưa giải quyết, hay lease còn hạn của phiên khác. Thử sửa cấu hình máy trong phạm vi được phép trước. Khi dừng: checkpoint `blocked` hoặc `paused` với `--release`, nêu riêng điều chặn merge, phần hoãn hợp lệ và bước tiếp theo. Không bỏ qua task bị chặn, không chờ người vô hạn.
 
-An active agent can run this workflow; it is not a background service. A same-thread
-`continue` restores recorded mode/scope/task. In a new thread invoke the runner
-explicitly. Schema-1 checkpoints require reassessment; missing evidence never
-becomes ready automatically. Unpushed edits are recoverable only in their checkout.
-
-## Chọn nền tảng kiểm chứng
-
-Tham số skill: `flatform=android|ios|both` (giữ đúng tên `flatform`). Bỏ trống hoặc không truyền: `android`.
-Ví dụ `$run-story-next flatform=ios`, `$run-story-auto flatform=android`, `$run-story-auto flatform=both`.
-Đây là tham số của từng skill, không tạo command `run-story-next-auto` mới.
-Chuyển sang helper bằng `claim --mode next|auto --owner OWNER --flatform android|ios|both`.
-Trên `continue`, đọc và truyền lại flatform đã lưu; một invocation mới dùng giá trị được yêu cầu hoặc default android.
-
-Host typecheck/lint/unit/fixtures/review/CI và ownership luôn bắt buộc. Chỉ runtime/build trên nền tảng đã chọn cần chạy trong lượt development này. Giữ đầy đủ checks của cả hai nền tảng trong plan; phần chưa chọn dùng `deferred`, `defer_reason: platform_not_selected` cùng reason/method/completion_condition/deadline before_release. Thiếu Mac/Xcode được phép dùng `defer_reason: missing_ios_host` cho iOS dù chọn ios/both, không chặn development merge; không gọi đó là PASS.
-Không chuyển một kiểm tra đã failed sang deferred. Không bỏ kiểm chứng tài khoản/signing cần authorization. Android/iPhone thật còn thiếu được lưu deferred đến trước release trong giai đoạn dev emulator.
-Trước merge lưu đầy đủ debt theo task/PR/head/check/AC vào state GitHub; khi merge helper chép toàn bộ vào tasks ledger. Cập nhật notes vào `docs/agents/ios-regression.md`. Dùng `$regression-ios` trên Mac để trả debt. Release gate vẫn cần cả hai nền tảng và full DoD; backlog checkbox chưa tick khi còn debt.
+Skill này không phải dịch vụ nền. `continue` trong cùng phiên khôi phục chế độ, phạm vi và task đã lưu; phiên mới thì gọi lại skill. Mất phiên giữa chừng không mất việc đã push, vì state nằm trên GitHub.

@@ -105,7 +105,8 @@ def verify(root=ROOT):
         if relative.endswith(".toml") and path.is_file():
             agent = tomllib.loads(path.read_text(encoding="utf-8"))
             check({"name", "description", "developer_instructions"} <= set(agent), f"Incomplete Codex agent: {relative}")
-            check(agent.get("sandbox_mode") == "read-only", f"Reviewer must be read-only in Codex: {relative}")
+            if agent.get("name", "").endswith("-reviewer"):
+                check(agent.get("sandbox_mode") == "read-only", f"Reviewer must be read-only in Codex: {relative}")
     for folder, suffix in ((".claude/agents", ".md"), (".codex/agents", ".toml")):
         for path in (root / folder).glob(f"*{suffix}"):
             check(str(path.relative_to(root)) in expected, f"Unmanaged subagent, add a source: {path.relative_to(root)}")

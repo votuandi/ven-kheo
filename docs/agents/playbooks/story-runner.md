@@ -1,5 +1,10 @@
 # Resumable story runner
 
+Day-to-day flow lives in [orchestrator](orchestrator.md): the invoking session
+orchestrates, `story-worker` implements, `story-reviewer` reviews. This file is
+the reference for recovery, leases and gates; open it when a state, PR or gate
+result is unexpected, not on every run.
+
 `run-story-next` delivers one task for **development merge** by the user.
 Explicit `run-story-auto` authorizes normal guarded development merges and the
 next implementation task in configured release scope. Neither runner authorizes
@@ -12,7 +17,7 @@ release. Missing mandatory development runtime or failed tests still block merge
 
 ## Recover before selecting work
 
-Read AGENTS, CLAUDE, rules, remote backlog, workflow config and this protocol.
+`AGENTS.md` is already in context; do not re-read it. Use `--brief` output.
 Inspect status (including new files/unpushed commits), remotes, worktrees, feature
 branches and open PRs. Preserve useful/unrelated work; one writer per branch.
 
@@ -50,6 +55,7 @@ explicit invocation. Setup alone does not start backlog work.
 
 | Step | Phase | Evidence/result |
 | --- | --- | --- |
+| | | Steps 1 and 9: orchestrator. Steps 2–6 and 8: `story-worker`. Step 7: `story-reviewer`. |
 | 1 | scope | Exact checkbox/AC subset, dependencies, full release DoD and live diff scope |
 | 2 | baseline | Existing implementation/tests, failing baseline and relevant domain guidance |
 | 3 | plan | Complete AC → check → platform → development/release mapping; policy classifies every path |
@@ -75,7 +81,7 @@ where the policy permits. Full story/release DoD remains pending in that case.
 
 ## Checkpoints and leases
 
-Lease is 30 minutes, renew at least every five minutes and before long operations.
+Lease is 30 minutes. Every checkpoint renews it; run `heartbeat` before any command that may take over five minutes and when a subagent hands back.
 `guard --owner OWNER` immediately precedes feature pushes, PR mutations and merge;
 check again after long tests. An expired/replaced owner stops writing and reads
 state before reclaiming. These cooperative guards do not replace GitHub access
@@ -137,54 +143,13 @@ GitHub approvals/protections remain required; agent review is not a substitute.
   what is legitimately deferred to release, remedies attempted and exact next action.
   Do not busy-loop for a human. No release while release gate fails.
 
-## GitHub access on CLI and Codex web
+## GitHub access
 
-The helper uses authenticated **`gh api`** when available. `gh auth status`
-must succeed for the correct repo. Required operations include contents/ref
-read/write, PR read/write/merge, CI reads and GraphQL reviews/threads. Do not
-print tokens or commit them. A skill cannot supply missing cloud credentials,
-network access, native devices or tools. Do not install a token from chat text.
+The helper uses authenticated `gh api`; `gh auth status` must succeed for the
+repo. Without `gh` (for example Codex web), follow [GitHub bridge](github-bridge.md).
+Never print or commit tokens.
 
-Codex web can instead use connected GitHub tools. The agent must perform the
-same state/lease/CAS protocol and live gates. Prefer the helper's optional file
-bridge when tools can perform all requested operations:
+## Platform selection
 
-```bash
-python3 scripts/agents/workflow.py --bridge-dir .agents/workflow-cache/op-UNIQUE status
-```
-
-1. Use a **new directory for each operation**, including each status/heartbeat.
-   Exit 75 returns a JSON request with method, endpoint, exact body, fingerprint
-   and response path. The helper makes no network request in bridge mode.
-2. Execute that exact operation through an authenticated connector. Read the
-   tool schema first. For Contents updates preserve expected SHA; for merge
-   preserve head SHA. Never replace a conditional update with a force ref move.
-3. Write the actual HTTP-equivalent `{ "request_sha256": "...", "status": 200,
-   "body": { ... } }` to the requested response path, then rerun the identical
-   command. A known 404/409 uses the real status. Never fabricate missing fields
-   or turn a permission/tool error into an empty successful response.
-4. Repeat until completion. Prior replies replay deterministically. Do not send
-   a mutation again when its matching successful reply is already stored. Each
-   operation expires in five minutes; on expiry/conflict/ambiguous tool result,
-   inspect actual remote effects and use a fresh directory. Never blindly retry
-   a merge or treat an expired cached guard as current ownership.
-5. Renew in a separate operation before bridge merge; its initial lease must
-   cover the entire five-minute operation. State/UUID/time stay stable across
-   replays; requests and responses are untracked disposable transport files.
-
-Some connectors expose only normalized PR snapshots or do not expose GraphQL,
-conditional Contents updates, branch creation or expected-head merging. **Do not
-invent raw API responses.** Use authenticated `gh`, or a connector's equivalent
-capabilities with complete factual evidence and the same guarded protocol. If
-required live review/branch-rule information or a conditional mutation cannot be
-established, checkpoint the blocker and pause before that operation. The skill
-remains usable for development, but cannot promise merges on that environment.
-
-Installation tests use a fake GitHub backend to test recovery/gates without
-merging real app changes. They do not prove that every cloud connector or device
-is configured. Keep summaries brief and task-focused to limit context overhead;
-load domain references only when needed. No polling loop should wait forever.
-
-## Platform development policy (user update 12/11/2026)
-
-This policy supersedes earlier requirements that missing iOS native evidence always blocks development merge. Default flatform is android; ios and both are explicit options. All host checks/CI/review remain mandatory. Keep unselected-platform checks deferred with defer_reason=platform_not_selected; missing Mac/Xcode permits iOS deferral with defer_reason=missing_ios_host even for ios/both. Preserve reason, method, completion_condition and deadline before_release; never defer a failed check. Physical-device release debt may wait during emulator-first development. Release readiness still requires all original AC and both platforms. Track every outstanding iOS check on GitHub and use regression-ios on Mac. See docs/agents/ios-regression.md (from repo root).
+`flatform` and its deferral rules are defined once, in the
+[evidence contract](evidence-contract.md#platform-development-policy-user-update-12112026).

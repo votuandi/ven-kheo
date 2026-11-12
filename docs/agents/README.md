@@ -11,6 +11,7 @@ python3 scripts/agents/setup.py
 python3 scripts/agents/verify.py
 python3 scripts/agents/test_setup.py
 python3 scripts/agents/test_workflow.py
+python3 scripts/agents/test_evidence_tools.py
 ```
 
 `setup.py` chỉ đồng bộ adapter và cấu hình từ tệp trong repo; không tải gì từ internet. Trên Windows dùng `py -3` nếu cần.
@@ -28,12 +29,14 @@ python3 scripts/agents/test_workflow.py
 | Gọi skill | `/venkheo-ui-review`, hoặc để agent tự chọn | `$venkheo-ui-review`, hoặc để agent tự chọn |
 | Runner (chỉ chạy khi gọi rõ) | `/run-story-next` | `$run-story-next` |
 | Chặn tự gọi runner | `disable-model-invocation: true` trong adapter | `allow_implicit_invocation: false` trong `agents/openai.yaml` |
+| Giao một task cho worker | Runner tự làm; tay: "Dùng subagent story-worker với brief …" | Runner tự làm; tay: "Spawn agent story-worker với brief …" |
 | Review độc lập | "Dùng subagent story-reviewer review US-05, base `<sha>`, head `<sha>`" | "Spawn agent story-reviewer review US-05, base `<sha>`, head `<sha>`" |
+| Đóng subagent | Tự kết thúc khi trả kết quả; không gửi tiếp là xong | Đóng agent thread sau khi đọc kết quả |
 | Giới hạn của reviewer | Chỉ có Read, Grep, Glob, Bash; model `sonnet` | `sandbox_mode = "read-only"`, `model_reasoning_effort = "medium"` |
 | Đăng nhập MCP | Gõ `/mcp` trong phiên | `python3 scripts/agents/run.py codex mcp login <server>` |
 | Xem MCP đang bật | `/mcp` | `python3 scripts/agents/run.py codex mcp list` |
 
-Reviewer có một nguồn duy nhất là `config/agents/subagents/story-reviewer.md`; `setup.py` sinh bản Claude và bản Codex, `verify.py` báo lỗi nếu một bản bị sửa tay. Muốn reviewer Codex chạy model rẻ hơn, đặt `model` trong `~/.codex/agents/story-reviewer.toml` của máy mình thay vì sửa repo. Codex cũng có lệnh `/review` sẵn, nhưng lệnh đó không biết AC và test vector của story.
+Mỗi subagent có một nguồn duy nhất trong `config/agents/subagents/` (`story-worker.md`, `story-reviewer.md`); `setup.py` sinh bản Claude và bản Codex, `verify.py` báo lỗi nếu một bản bị sửa tay. Muốn reviewer Codex chạy model rẻ hơn, đặt `model` trong `~/.codex/agents/story-reviewer.toml` của máy mình thay vì sửa repo. Codex cũng có lệnh `/review` sẵn, nhưng lệnh đó không biết AC và test vector của story.
 
 ## Các lớp của bộ khung
 
@@ -121,6 +124,12 @@ Codex dùng `$` thay `/`, ví dụ `$run-story-next flatform=android`. Tham số
 - `run-story-next`: tiếp tục task dở hoặc làm task kế tiếp, mở PR, review, sửa, rồi báo sẵn sàng. Chủ dự án merge.
 - `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong phạm vi `Bản 1.0`. Không tự sang bản sau, không tự gửi store.
 
+### Phiên điều phối và subagent
+
+Khi gọi runner, phiên hiện tại thành phiên điều phối: nhận task, giao cho một `story-worker` mới, gọi `story-reviewer` cho từng vòng review, chờ CI, rồi merge (`auto`) hoặc báo sẵn sàng (`next`). Story, mockup, diff và log chỉ vào ngữ cảnh của subagent. Điều phối chỉ đọc kết quả ngắn (worker tối đa 25 dòng, reviewer tối đa 20 dòng khi đạt) và đầu ra `--brief` của `workflow.py`, nên phiên chạy được nhiều task mà ngữ cảnh không phình. Worker được giữ lại để sửa theo review, vì nó đã có ngữ cảnh mã; xong task thì đóng. Chi tiết: `playbooks/orchestrator.md`.
+
+Các task chạy lần lượt, không song song: state có một lease, backlog xếp theo phụ thuộc, module mới cùng sửa sổ module và tệp ngôn ngữ, và chỉ có một máy ảo cho Maestro. Review chạy song song với CI.
+
 Runner lưu tiến độ trên nhánh `automation/venkheo-state` với khóa 30 phút, nên phiên mới tiếp tục được task dở và hai phiên không làm trùng. Chi tiết: `playbooks/story-runner.md` và `playbooks/evidence-contract.md`.
 
 Cũng có thể giao việc trực tiếp: "Làm US-05 theo backlog. Ánh xạ AC 1–7 với kiểm thử, ghi rõ phần chưa kiểm trên thiết bị."
@@ -131,6 +140,27 @@ Review độc lập: giao cho subagent `story-reviewer` ở client đang dùng (
 
 - `verify.py`: frontmatter, độ dài mô tả skill (Codex giới hạn 1.024 ký tự), liên kết, adapter hai client, chính sách gọi rõ của runner ở cả hai client, subagent hai client khớp nguồn, cấu hình MCP, commit ghim và checksum của skill bên ngoài.
 - Sửa reviewer ở `config/agents/subagents/`, rồi chạy `setup.py`. Không sửa `.claude/agents/` hay `.codex/agents/` bằng tay.
-- `test_setup.py`, `test_workflow.py`: kiểm script cài đặt và runner với GitHub giả lập.
+- `test_setup.py`, `test_workflow.py`: kiểm script cài đặt và runner với GitHub giả lập. `test_evidence_tools.py`: kiểm `plan`, `run-check`, `evidence-patch` và `--brief` trên repo git tạm.
 - Khi thêm thư mục mã mới, cập nhật `evidence_policy.paths` trong `config/agents/workflow.json`; đường dẫn chưa phân loại sẽ chặn merge.
 - Sửa hướng dẫn riêng của dự án trong `rules.md` và playbook. Không sửa nội dung skill bên ngoài.
+
+## Tối ưu quy trình (12/11/2026)
+
+| Trước | Bây giờ | Tiết kiệm |
+| --- | --- | --- |
+| Một phiên làm hết các task, ngữ cảnh lớn dần | Phiên điều phối và một worker mới cho mỗi task | Ngữ cảnh mỗi task bắt đầu từ đầu; điều phối chỉ giữ vài chục dòng mỗi task |
+| Agent đọc `story-runner.md` và `evidence-contract.md` (khoảng 3.100 từ) ở mỗi lần chạy | Điều phối đọc `orchestrator.md` (khoảng 900 từ); worker không đọc hai tệp đó | Khoảng 2.200 từ mỗi lần chạy |
+| Đọc lại `AGENTS.md`, `CLAUDE.md` dù đã nạp sẵn | Bỏ | Khoảng 1.000 từ mỗi lần chạy |
+| Adapter bảo đọc `rules.md` mỗi lần nạp skill | Đọc một lần mỗi phiên, chỉ trước khi viết mã | Khoảng 950 từ mỗi skill nạp thêm; điều phối không đọc |
+| Agent tự viết JSON kế hoạch và bằng chứng theo chính sách | `workflow.py plan` sinh khung; `run-check` ghi kết quả thật | Bớt đọc chính sách, bớt sai metadata, bớt vòng sửa |
+| Đầu ra `npm test`, lint, build đổ vào ngữ cảnh | Log nằm trên đĩa; một dòng khi đạt, 30 dòng cuối khi thất bại | Phần lớn đầu ra kiểm tra, nhất là build native và Maestro |
+| `claim`, `checkpoint` in toàn bộ state, kể cả kế hoạch và bằng chứng | `--brief` in khoảng 12 trường | Toàn bộ kế hoạch và bằng chứng ở mỗi lần gọi |
+| Review lại toàn bộ diff ở mỗi vòng | Từ vòng 2 chỉ xem phần sửa và phát hiện cũ | Vòng 2 và 3 chỉ đọc phần sửa |
+| Worker tự review rồi reviewer review lại | Chỉ reviewer review | Bỏ một vòng đọc diff |
+| Hỏi trạng thái CI nhiều lần | Một lệnh `gh pr checks --watch` | Mỗi lần hỏi lại là một lượt gọi model |
+| Commit cập nhật `ios-regression.md` mỗi task | Bỏ; `ios-regression-status` đọc sổ trên GitHub | Một commit và một lượt CI mỗi task |
+| CI chạy cho mọi commit đã bị đẩy chồng | `concurrency` hủy lượt cũ trên PR | Thời gian chờ CI |
+| Hướng dẫn nền tảng lặp ở 4 nơi | Một nơi: evidence contract | Bớt đọc và bớt mâu thuẫn |
+| Phần cầu nối GitHub (Codex web) nằm trong story-runner | Tách sang `github-bridge.md`, chỉ đọc khi không có `gh` | Khoảng 450 từ mỗi lần đọc story-runner |
+
+Giữ nguyên: test trước, toàn bộ test vector, lint, typecheck, Maestro có khẳng định theo AC, review độc lập, CI xanh, gate trực tiếp từ GitHub, merge squash có ghim head SHA, sổ nợ phát hành. Đó là những bước giữ chất lượng; bỏ chúng sẽ rẻ hơn lúc làm nhưng đắt hơn lúc sửa lỗi tính sai.

@@ -29,6 +29,7 @@ report actual results, and leave the checkout ready for a story runner.
    python3 scripts/agents/verify.py
    python3 scripts/agents/test_setup.py
    python3 scripts/agents/test_workflow.py
+   python3 scripts/agents/test_evidence_tools.py
    ```
 
    On Windows, `py -3` is an alternative after verifying its version. Generate
@@ -46,6 +47,8 @@ report actual results, and leave the checkout ready for a story runner.
    In Codex, confirm the checkout is a trusted project; otherwise
    `.codex/config.toml` and the `story-reviewer` agent in `.codex/agents/` are
    not loaded. Report it as a blocker with the fix from `docs/agents/README.md`.
+   Confirm both subagents (`story-worker`, `story-reviewer`) are discoverable in
+   the current client; the runners depend on them.
 7. Run the app's existing type/lint/test checks if present. Check ADB/Maestro,
    connected Android devices, and Xcode/iOS tooling only where applicable.
    Codex web/Linux cannot supply a real iPhone or Xcode by assumption. Record

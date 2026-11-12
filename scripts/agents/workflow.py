@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from evidence import evidence_gate, scopes_for
+import evidence_tools
 
 ROOT = Path(__file__).resolve().parents[2]
 PHASES = {"scope", "baseline", "plan", "tests", "implement", "verify", "review", "deliver", "ci", "ready", "blocked", "paused", "awaiting_merge"}
@@ -594,11 +595,30 @@ def main():
     validation.add_argument("--patch", required=True)
     validation.add_argument("--release", action="store_true")
     validation.add_argument("--reassess-legacy", action="store_true")
+    # Offline evidence helpers: no GitHub access, small output.
+    plan = sub.add_parser("plan", help="Classify base...HEAD and write the policy-required plan and seeded deferrals")
+    plan.add_argument("--base", required=True); plan.add_argument("--story", required=True, help="e.g. US-03")
+    plan.add_argument("--ac", default="", help="AC numbers in this task, e.g. 1,2,4,9 (default: all)")
+    plan.add_argument("--flatform", choices=["android", "ios", "both"], default=None)
+    plan.add_argument("--missing-ios-host", action="store_true")
+    plan.add_argument("--dir", required=True, help="Ignored folder, e.g. .agents/workflow-cache/TASK")
+    run = sub.add_parser("run-check", help="Run one check, keep the full log on disk, record one result")
+    run.add_argument("--id", required=True); run.add_argument("--cmd", required=True); run.add_argument("--dir", required=True)
+    run.add_argument("--device", default="host"); run.add_argument("--build"); run.add_argument("--build-kind", choices=["development", "release"])
+    run.add_argument("--runtime", action="store_true"); run.add_argument("--device-kind", choices=["emulator", "physical"])
+    run.add_argument("--artifact", action="append", default=[])
+    patch = sub.add_parser("evidence-patch", help="Merge plan + results, validate locally, write a checkpoint patch")
+    patch.add_argument("--dir", required=True); patch.add_argument("--phase", choices=sorted(PHASES), default="verify")
+    patch.add_argument("--pending", action="append", default=[], help="Development blocker; repeat for each")
+    for name in ("status", "claim", "heartbeat", "checkpoint", "guard"):
+        sub.choices[name].add_argument("--brief", action="store_true", help="Compact output for orchestrators")
     args = parser.parse_args()
     if args.command == "new-owner":
         print(str(uuid.uuid4())); return
     if args.command == "tasks":
         print(dump(backlog_tasks(Path(args.backlog).read_text(encoding="utf-8")))); return
+    if args.command in ("plan", "run-check", "evidence-patch"):
+        offline(args); return
     api = GitHub(args.bridge_dir)
     # A connector-backed command restarts several times. Clock/UUID must be stable
     # for conditional PUT bodies to replay exactly; each operation expires in 5m.
@@ -623,7 +643,40 @@ def main():
     elif args.command == "release-checkpoint": result = workflow.release_checkpoint(args.owner, args.task, read_json(args.patch), args.release, args.reassess_legacy)
     elif args.command == "merge": result = workflow.merge(args.owner)
     else: result = workflow.archive(args.owner)
-    print(dump(result))
+    print(dump(evidence_tools.brief(result, clock()) if getattr(args, "brief", False) else result))
+
+
+def offline(args):
+    config = read_json(args.config)
+    folder = Path(args.dir)
+    if args.command == "plan":
+        numbers = [int(n) for n in args.ac.split(",") if n.strip()] or None
+        result = evidence_tools.plan_skeleton(ROOT, config, args.base, args.story,
+                                              args.flatform or config.get("default_flatform", "android"),
+                                              numbers, args.missing_ios_host)
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "plan.json").write_text(dump(result["patch"]), encoding="utf-8")
+        (folder / "verification.json").write_text(dump(result["verification"]), encoding="utf-8")
+        print(dump({"plan": str(folder / "plan.json"), "scopes": result["patch"]["plan"]["scopes"],
+                    "run": result["run"], "deferred": [c["id"] for c in result["verification"]["checks"]],
+                    "map_ac_by_hand": result["map_ac_by_hand"]}))
+    elif args.command == "run-check":
+        status, summary = evidence_tools.run_check(ROOT, config, folder / "verification.json", args.id, args.cmd,
+                                                   ROOT / ".agents/evidence/logs", args.device, args.build,
+                                                   args.build_kind, args.runtime, args.device_kind, args.artifact)
+        print(summary)
+        if status != "passed":
+            raise SystemExit(2)
+    else:
+        plan_patch = read_json(folder / "plan.json")
+        verification = read_json(folder / "verification.json")
+        patch = evidence_tools.evidence_patch(plan_patch, verification, {"phase": args.phase, "pending": args.pending})
+        result = evidence_gate(patch, config, time.time())
+        if args.pending:
+            result["reasons"].append("development blockers recorded in pending")
+            result["ready"] = False
+        (folder / "patch.json").write_text(dump(patch), encoding="utf-8")
+        print(dump({"patch": str(folder / "patch.json"), "locally_ready": result["ready"], "reasons": result["reasons"]}))
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ Skill gốc ở `.agents/skills/`: Codex đọc trực tiếp, Claude Code thấ
 | Chuyển động | | `expo-animation` |
 | Build, gửi store | | `expo-dev-client`, `eas-app-stores` |
 
-Ba skill điều phối chỉ chạy khi chủ dự án gọi rõ: `/setup-repo`, `/run-story-next`, `/run-story-auto` (Codex dùng `$`). Một yêu cầu viết mã thông thường không cấp quyền tự merge hay chạy hết backlog. Cách dùng và cách bật MCP: `docs/agents/README.md`.
+Ba skill điều phối chỉ chạy khi chủ dự án gọi rõ: `/setup-repo`, `/run-story-next`, `/run-story-auto` (Codex dùng `$`). Một yêu cầu viết mã thông thường không cấp quyền tự merge hay chạy hết backlog. Hai runner chạy phiên hiện tại như phiên điều phối và giao mỗi task cho subagent `story-worker` (`docs/agents/playbooks/orchestrator.md`). Cách dùng và cách bật MCP: `docs/agents/README.md`.
 
 ## Cách làm một story
 
@@ -73,7 +73,7 @@ Ba skill điều phối chỉ chạy khi chủ dự án gọi rõ: `/setup-repo`
 3. Lập kế hoạch ngắn: ánh xạ từng AC với một kiểm chứng.
 4. Viết test từ AC và test vector trước; với hàm tính, viết ví dụ thất bại trước.
 5. Triển khai. Giao diện theo `docs/agents/playbooks/ui-and-design.md`.
-6. Chạy `npm run typecheck`, `npm run lint`, `npm test`; ghi kết quả thật và phần chưa kiểm trên thiết bị.
+6. Chạy kiểm tra qua `python3 scripts/agents/workflow.py run-check` (log nằm trên đĩa, chỉ một dòng vào ngữ cảnh); ghi kết quả thật và phần chưa kiểm trên thiết bị.
 7. Review diff; sửa phát hiện có căn cứ và chạy lại kiểm tra bị ảnh hưởng.
 8. Cập nhật ghi chú trong backlog, commit dạng `US-05: tính lãi sau khuyến mãi`, mở PR.
 9. Kiểm CI và bằng chứng ở commit cuối.

@@ -4,6 +4,15 @@ The user approved separate development merge and release gates. Functional AC,
 calculation correctness, pricing, architecture and full release DoD are unchanged.
 A development merge never means an unrun check passed or a product is ready to ship.
 
+## Helpers
+
+Agents do not build this JSON by hand. `workflow.py plan` classifies the real
+`base...HEAD` diff and lists the required checks, seeding only policy-permitted
+deferrals. `workflow.py run-check` runs one command on a clean committed head and
+records its result with full metadata and the log as artifact. `workflow.py
+evidence-patch` merges both and runs this gate locally. The rest of this file is
+reference for reviewers and unusual cases.
+
 ## Policy and scope
 
 `config/agents/workflow.json:evidence_policy` is the machine policy. The helper

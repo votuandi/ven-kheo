@@ -4,7 +4,4 @@ Phát triển bắt đầu trên Windows WSL và máy ảo Android. Runner mặc
 
 Nguồn chuẩn: `.automation/state.json` trên nhánh `automation/venkheo-state`. Lệnh `python3 scripts/agents/workflow.py ios-regression-status` liệt kê task đang làm hoặc đã merge còn kiểm tra iOS chưa đạt. Bảng dưới chỉ là chỉ mục để tìm lại, không thay cho kết quả thật.
 
-| Task/story | PR | iOS chưa kiểm chứng | Trạng thái |
-|---|---|---|---|
-
-Chưa có task nào. Mỗi runner cập nhật bảng này khi thêm nợ; không ghi đạt chỉ vì Android đã qua. Mỗi khoản nợ trong state cần task, PR, SHA, kiểm tra và AC, lý do, cách làm, `completion_condition` và hạn `before_release`.
+Runner không cập nhật tệp này cho từng task: sổ trên nhánh state đã đủ, và một commit tài liệu mỗi task chỉ tốn thêm thời gian CI. Mỗi khoản nợ trong state có task, PR, SHA, kiểm tra và AC, lý do, cách làm, `completion_condition` và hạn `before_release`. Không ghi đạt chỉ vì Android đã qua.
