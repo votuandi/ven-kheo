@@ -24,7 +24,8 @@ Cùng stack với app lịch âm (`votuandi/luna-calendar`):
 - Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router. Node theo `.nvmrc`, npm.
 - Kiểm thử: Jest với `jest-expo`, React Native Testing Library. Lint: `expo lint`.
 - Lưu trữ: SQLite trên máy (`expo-sqlite`). Không backend, không đăng nhập.
-- Mua trong app: RevenueCat, các sản phẩm không tiêu hao (gói Người bán, gói Trọn bộ).
+- Mua trong app: RevenueCat (chủ dự án đã xác nhận), các sản phẩm không tiêu hao (gói Người bán, gói Trọn bộ).
+- Giao diện: bản 1.0 chỉ có giao diện sáng. Giao diện tối là US-32, làm sau; theme phải sẵn sàng cho nó từ Sprint 0.
 - Font: Be Vietnam Pro qua `@expo-google-fonts/be-vietnam-pro`.
 - Chưa chốt, phải hỏi chủ dự án trước khi thêm: SDK quảng cáo và SDK đo lường (US-09, US-11).
 

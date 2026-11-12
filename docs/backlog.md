@@ -9,6 +9,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 ### Sprint 0 · Nền dự án
 - [ ] Dựng dự án Expo + TypeScript theo stack đã chốt, chạy được trên máy ảo Android, có typecheck, lint, test và CI
 - [ ] Theme từ `design/tokens.json` và component nền: thẻ kính, dòng nhập tiền, khối kết quả, nút, nhãn nhóm
+  - Màu đặt tên theo vai trò (`background`, `text`, `positive`…), màn hình lấy qua `useTheme()`. Bản 1.0 chỉ có bảng sáng, nhưng cấu trúc phải để US-32 thêm bảng tối mà không sửa màn nào.
 - [ ] Khung i18n tiếng Việt và `src/core/money.ts`: định dạng, phân tích, làm tròn tiền đồng
 - [ ] Bộ chạy test vector dùng chung và luật lint của dự án (màu ngoài theme, chuỗi viết cứng, import chéo module)
 
@@ -58,6 +59,10 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-27](stories/US-27.md) Sổ mừng cưới (5)
 - [ ] [US-28](stories/US-28.md) So giá đơn vị (2)
 
+## Nice-to-have (5 điểm), chưa kích hoạt
+- [ ] [US-32](stories/US-32.md) Giao diện tối (5)
+  - Cần token tối và mockup 3 màn mẫu được duyệt trước khi làm. Có thể chen vào bất kỳ bản nào sau 1.0.
+
 ## Hoãn (21 điểm), chỉ làm khi có yêu cầu
 - [ ] [US-29](stories/US-29.md) Quyền lợi bảo hiểm (8)
 - [ ] [US-30](stories/US-30.md) Thuế hộ kinh doanh (8)
@@ -67,7 +72,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 - SDK quảng cáo và SDK đo lường (cần trước US-09 và US-11 phần 2).
 - Bảng phí thật của Shopee, TikTok Shop, Lazada cho tệp cấu hình ở US-10.
-- Mã sản phẩm trên App Store, Google Play và dự án RevenueCat (US-11 phần 2).
+- Mã sản phẩm trên App Store, Google Play và dự án RevenueCat (US-11 phần 2). RevenueCat đã được chủ dự án xác nhận ngày 12/11/2026; chỉ còn thiếu mã và dự án.
 - Giá nâng cấp từ gói Người bán lên Trọn bộ (US-11, AC 10).
-- Token giao diện tối. Bản 1.0 đang khóa giao diện sáng.
+- Bộ token tối và mockup mẫu cho US-32. Bản 1.0 khóa giao diện sáng.
 - Giới hạn bản miễn phí của các module sau 1.0 đang tạm đặt là 3.

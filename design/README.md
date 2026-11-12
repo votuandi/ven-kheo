@@ -59,7 +59,7 @@ Màn 01 đến 12 viết bằng style nội tuyến; màn 13 đến 31 dùng cla
 
 Mockup là HTML vẽ tay: nó quyết định bố cục, thứ bậc nội dung, màu và chữ. Thanh tab, tiêu đề, tấm trượt, công tắc và thanh phân đoạn dựng bằng control của hệ điều hành, không vẽ lại. Bảng chuyển đổi đầy đủ: `docs/agents/playbooks/ui-and-design.md`. Giọng văn: `voice.md`.
 
-Bản 1.0 chỉ có giao diện sáng; chưa có token tối.
+Bản 1.0 chỉ có giao diện sáng. Giao diện tối là US-32 (nice-to-have, làm sau bản 1.0): cần bộ token tối và mockup ba màn 02, 03, 11 được duyệt trước khi làm. Khi có, token tối nằm cạnh token sáng trong `tokens.json` với cùng tên vai trò.
 
 ## Quy tắc
 

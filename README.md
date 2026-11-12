@@ -10,7 +10,7 @@ Repo hiện chứa kế hoạch, user story, thiết kế và bộ khung làm vi
 | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | Hợp đồng cho agent: stack, quy tắc, bảng chọn skill |
 | `docs/backlog.md` | Danh sách task theo thứ tự làm |
-| `docs/stories/US-XX.md` | 31 story, mỗi story một tệp |
+| `docs/stories/US-XX.md` | 32 story, mỗi story một tệp (31 có mockup) |
 | `docs/01-ke-hoach-san-pham.md` | Pool module, kiến trúc, gói bán |
 | `docs/02-ke-hoach-phat-hanh.md` | Các bản phát hành và định nghĩa hoàn thành |
 | `docs/agents/` | Quy tắc, playbook, hướng dẫn dùng skill, MCP và runner |

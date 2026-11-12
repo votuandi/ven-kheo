@@ -11,6 +11,7 @@ Sau bản 1.0 có 5 bản phát hành, tổng 96 điểm; nhóm hoãn thêm 21 �
 | 2.1 | Dịch vụ tự do, thợ xây | US-18 Giá công freelancer, US-19 Dự toán sửa nhà | 11 | Thợ và dịch vụ | Có 30 người mua gói Thợ và dịch vụ |
 | 3.0 | Người làm ca, tài xế | US-20 Lương ca, US-21 Lương gross/net, US-22 Tài xế công nghệ, US-23 Chia tiền trọ | 26 | Đi làm | Bản 2.1 phát hành xong |
 | Đợt 4 | Gia đình, tạp hóa | US-24 Lãi vay thật, US-25 Hụi, US-26 Sổ nợ, US-27 Sổ mừng cưới, US-28 So giá đơn vị | 25 | Trọn bộ | 3.000 người dùng hoạt động mỗi tháng |
+| Nice-to-have |  | US-32 Giao diện tối | 5 | Miễn phí | Token tối và mockup mẫu được duyệt; chen vào bản nào cũng được |
 | Hoãn |  | US-29 Quyền lợi bảo hiểm, US-30 Thuế hộ kinh doanh, US-31 Chi phí xe | 21 |  | Có yêu cầu lặp lại từ người dùng |
 
 Trong đợt 4, mỗi lần chỉ làm 1–2 module có lượt "Báo tôi khi có" cao nhất (sự kiện `module_interest` ở US-02).
@@ -36,6 +37,10 @@ Bản này mở gói Đi làm và là bản đầu tiên dựa nhiều vào qu�
 ## Đợt 4: gia đình và tạp hóa
 
 Năm module độc lập nhau; mỗi lần chỉ làm 1–2 module có nhiều lượt đăng ký quan tâm nhất.
+
+## Nice-to-have: giao diện tối
+
+US-32 không gắn với nhóm nghề nào nên không chờ mốc số liệu. Theme dựng ở Sprint 0 đã tách màu theo vai trò, nên phần việc chủ yếu là duyệt bộ token tối, đổi giá trị và chụp lại các màn. Giao diện tối miễn phí cho mọi người.
 
 ## Nhóm hoãn
 

@@ -23,7 +23,7 @@ src/modules/<ma>/        một module tính toán
   index.ts               đăng ký vào sổ module
 src/core/                money, sổ module, cấu hình phí, lưu trữ, quyền, đo lường
 src/locales/vi.json      mọi chuỗi hiển thị
-src/theme.ts             token từ design/tokens.json
+src/theme.ts             token từ design/tokens.json, màu theo vai trò, useTheme()
 config/fees/             bản cấu hình phí đóng gói sẵn
 tests/maestro/           luồng kiểm giao diện theo AC
 ```
