@@ -11,13 +11,17 @@ Repo hiện chứa kế hoạch, user story và thiết kế. Chưa có mã ngu�
 | `AGENTS.md` | Hướng dẫn cho agent lập trình: đọc gì trước, quy tắc bắt buộc, cách làm một story |
 | `docs/planning/backlog.md` | 31 story, thứ tự làm, bản phát hành, mockup tương ứng, trạng thái |
 | `docs/planning/01-ke-hoach-san-pham.md` | Pool 22 module, kiến trúc, gói bán, lộ trình |
-| `docs/planning/02-user-stories-v1.0.md` | US-01 đến US-12: nền tảng và 4 module của bản 1.0 |
-| `docs/planning/03-ke-hoach-phat-hanh-va-user-stories-sau-v1.0.md` | US-13 đến US-31 và kế hoạch 5 bản phát hành sau |
+| `docs/planning/02-user-stories-v1.0.md` | Mục lục US-01 đến US-12 của bản 1.0 |
+| `docs/planning/03-ke-hoach-phat-hanh-va-user-stories-sau-v1.0.md` | Kế hoạch 5 bản phát hành sau và mục lục US-13 đến US-31 |
+| `docs/stories/US-XX.md` | Mỗi story một tệp: mô tả, user journey, kỳ vọng, AC |
+| `docs/conventions.md` | Quy ước chung cho mọi story |
+| `docs/agents/verification.md` | Cách kiểm chứng, Maestro và bàn giao cho agent |
 | `design/README.md` | Quy ước giao diện và danh sách màn hình |
 | `design/tokens.json` | Màu, chữ, bo góc, khoảng cách, thông số kính mờ |
 | `design/mockups/` | 31 mockup HTML tĩnh, mỗi story một tệp cùng số |
 | `design/screenshots/` | Ảnh PNG của 31 mockup |
 | `spec/test-vectors.json` | Ví dụ tính tay cho từng hàm tính |
+| `spec/README.md`, `spec/vectors.py` | Định dạng vector, helper test dùng chung, xem vector của một module |
 
 ## Bắt đầu
 

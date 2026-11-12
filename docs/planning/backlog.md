@@ -4,7 +4,7 @@
 
 ## Bản 1.0 (phạm vi hiện tại, 49 điểm)
 
-Làm theo đúng thứ tự cột đầu. Chi tiết: `02-user-stories-v1.0.md`.
+Làm theo đúng thứ tự cột đầu. Chi tiết từng story: `docs/stories/US-XX.md`; quy ước chung: `docs/conventions.md`.
 
 | Thứ tự | Story | Nhóm | Điểm | Phụ thuộc | Mockup | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Làm theo đúng thứ tự cột đầu. Chi tiết: `02-user-stories-v1.0.md`.
 
 ## Các bản sau (chưa kích hoạt)
 
-Chi tiết và điều kiện bắt đầu của từng bản: `03-ke-hoach-phat-hanh-va-user-stories-sau-v1.0.md`. Không làm khi chưa được chủ dự án yêu cầu.
+Điều kiện bắt đầu của từng bản: `03-ke-hoach-phat-hanh-va-user-stories-sau-v1.0.md`; chi tiết từng story: `docs/stories/US-XX.md`. Không làm khi chưa được chủ dự án yêu cầu.
 
 | Bản | Story | Điểm | Gói bán | Mockup | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Chi tiết và điều kiện bắt đầu của từng bản: `03-ke-hoach-phat
 
 ## Câu hỏi mở
 
-- Stack công nghệ của app (kế hoạch ghi dùng lại stack của app lịch âm, chưa ghi cụ thể).
+- Stack công nghệ của app: đã ghi trong `AGENTS.md` theo stack hiện tại của app lịch âm; chờ chủ dự án xác nhận. Nhà cung cấp đo lường, quảng cáo và hosting cấu hình chưa chốt.
 - Bảng phí thật của Shopee, TikTok Shop, Lazada cho tệp cấu hình ở US-10.
 - Giá nâng cấp từ gói Người bán lên Trọn bộ (US-11, AC 10).
 - Giới hạn bản miễn phí của các module sau 1.0 đang tạm đặt là 3 (báo giá, khách, phòng trọ, người nợ).
