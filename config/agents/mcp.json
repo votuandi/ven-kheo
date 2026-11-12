@@ -1,0 +1,40 @@
+{
+  "servers": {
+    "context7": {
+      "purpose": "Library documentation; request the installed version and use official docs as final authority.",
+      "default_enabled": true,
+      "codex": {"url": "https://mcp.context7.com/mcp"},
+      "claude": {"type": "http", "url": "https://mcp.context7.com/mcp"}
+    },
+    "maestro": {
+      "purpose": "Local mobile UI tests; install Maestro CLI and connect an emulator/device first.",
+      "default_enabled": false,
+      "codex": {"command": "maestro", "args": ["mcp"]},
+      "claude": {"type": "stdio", "command": "maestro", "args": ["mcp"]}
+    },
+    "expo": {
+      "purpose": "Expo documentation, build diagnostics and tooling; requires OAuth and may require a paid plan.",
+      "default_enabled": false,
+      "codex": {"url": "https://mcp.expo.dev/mcp"},
+      "claude": {"type": "http", "url": "https://mcp.expo.dev/mcp"}
+    },
+    "appllama": {
+      "purpose": "Targeted design research only; requires Appllama Pro and consumes credits.",
+      "default_enabled": false,
+      "codex": {"url": "https://mcp.appllama.io/mcp"},
+      "claude": {"type": "http", "url": "https://mcp.appllama.io/mcp"}
+    },
+    "revenuecat": {
+      "purpose": "US-15 purchase setup and diagnostics; authenticate to the intended RevenueCat project.",
+      "default_enabled": false,
+      "codex": {"url": "https://mcp.revenuecat.ai/mcp"},
+      "claude": {"type": "http", "url": "https://mcp.revenuecat.ai/mcp"}
+    },
+    "github": {
+      "purpose": "Optional GitHub access; gh CLI is sufficient when already authenticated. Token stays in environment.",
+      "default_enabled": false,
+      "codex": {"url": "https://api.githubcopilot.com/mcp/", "bearer_token_env_var": "VENKHEO_GITHUB_MCP_TOKEN"},
+      "claude": {"type": "http", "url": "https://api.githubcopilot.com/mcp/", "headers": {"Authorization": "Bearer ${VENKHEO_GITHUB_MCP_TOKEN:-}"}}
+    }
+  }
+}

@@ -1,0 +1,39 @@
+name: App checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  app-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Detect app manifest
+        id: app
+        run: |
+          if [ -f package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "App not scaffolded yet; skipping app checks."; fi
+      - uses: actions/setup-node@v5
+        if: steps.app.outputs.present == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: steps.app.outputs.present == 'true'
+      - run: npm run typecheck
+        if: steps.app.outputs.present == 'true'
+      - run: npm run lint
+        if: steps.app.outputs.present == 'true'
+      - run: npm test
+        if: steps.app.outputs.present == 'true'
+      - run: npx expo install --check
+        if: steps.app.outputs.present == 'true'

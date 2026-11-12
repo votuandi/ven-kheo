@@ -1,0 +1,73 @@
+# Backlog
+
+Thứ tự trong tệp này là thứ tự làm. Đánh dấu `[x]` khi task đạt đủ định nghĩa hoàn thành (xem `02-ke-hoach-phat-hanh.md`). Ghi chú ngắn ngay dưới task nếu có phần dang dở, quyết định mới, hoặc AC cần chủ dự án xem.
+
+Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiêu đề khi thêm ghi chú. Tiến độ merge và danh sách kiểm chứng phát hành nằm trong sổ `tasks` của `.automation/state.json` trên nhánh `automation/venkheo-state`.
+
+## Bản 1.0 (49 điểm), phạm vi hiện tại
+
+### Sprint 0 · Nền dự án
+- [ ] Dựng dự án Expo + TypeScript theo stack đã chốt, chạy được trên máy ảo Android, có typecheck, lint, test và CI
+- [ ] Theme từ `design/tokens.json` và component nền: thẻ kính, dòng nhập tiền, khối kết quả, nút, nhãn nhóm
+- [ ] Khung i18n tiếng Việt và `src/core/money.ts`: định dạng, phân tích, làm tròn tiền đồng
+- [ ] Bộ chạy test vector dùng chung và luật lint của dự án (màu ngoài theme, chuỗi viết cứng, import chéo module)
+
+### Sprint 1 · Vỏ app và module đầu tiên
+- [ ] [US-02](stories/US-02.md) Trang chủ và Khám phá module (3)
+- [ ] [US-03](stories/US-03.md) phần 1: hàm tính lãi sàn và kiểm thử AC 1, 2, 4, 9
+- [ ] [US-03](stories/US-03.md) phần 2: màn hình Lãi sàn (8)
+- [ ] [US-10](stories/US-10.md) Bảng phí cập nhật từ xa (5)
+- [ ] [US-08](stories/US-08.md) Lưu và xem lại bản ghi (5)
+
+### Sprint 2 · Ba module còn lại
+- [ ] [US-04](stories/US-04.md) Lãi sàn: tính ngược giá bán (3)
+- [ ] [US-05](stories/US-05.md) Khuyến mãi (3)
+- [ ] [US-06](stories/US-06.md) Quảng cáo (2)
+- [ ] [US-07](stories/US-07.md) Giá handmade (3)
+
+### Sprint 3 · Chia sẻ, chọn nghề, kiếm tiền
+- [ ] [US-09](stories/US-09.md) Chia sẻ kết quả thành ảnh (3)
+- [ ] [US-01](stories/US-01.md) Chọn nghề lần đầu (3)
+- [ ] [US-11](stories/US-11.md) phần 1: lớp quyền và giới hạn bản miễn phí
+- [ ] [US-11](stories/US-11.md) phần 2: mua, khôi phục qua store và quảng cáo (8)
+- [ ] [US-12](stories/US-12.md) Cài đặt và dữ liệu (3)
+
+## Bản 1.1 (13 điểm), chưa kích hoạt
+- [ ] [US-13](stories/US-13.md) Giá vốn món (8)
+- [ ] [US-14](stories/US-14.md) Nhập hàng (5)
+
+## Bản 2.0 (21 điểm), chưa kích hoạt
+- [ ] [US-15](stories/US-15.md) Xuất PDF và mã VietQR (5)
+- [ ] [US-16](stories/US-16.md) Báo giá (8)
+- [ ] [US-17](stories/US-17.md) Chủ trọ (8)
+
+## Bản 2.1 (11 điểm), chưa kích hoạt
+- [ ] [US-18](stories/US-18.md) Giá công freelancer (3)
+- [ ] [US-19](stories/US-19.md) Dự toán sửa nhà (8)
+
+## Bản 3.0 (26 điểm), chưa kích hoạt
+- [ ] [US-20](stories/US-20.md) Lương ca (8)
+- [ ] [US-21](stories/US-21.md) Lương gross/net (5)
+- [ ] [US-22](stories/US-22.md) Tài xế công nghệ (8)
+- [ ] [US-23](stories/US-23.md) Chia tiền trọ (5)
+
+## Đợt 4 (25 điểm), chưa kích hoạt
+- [ ] [US-24](stories/US-24.md) Lãi vay thật (5)
+- [ ] [US-25](stories/US-25.md) Hụi (8)
+- [ ] [US-26](stories/US-26.md) Sổ nợ (5)
+- [ ] [US-27](stories/US-27.md) Sổ mừng cưới (5)
+- [ ] [US-28](stories/US-28.md) So giá đơn vị (2)
+
+## Hoãn (21 điểm), chỉ làm khi có yêu cầu
+- [ ] [US-29](stories/US-29.md) Quyền lợi bảo hiểm (8)
+- [ ] [US-30](stories/US-30.md) Thuế hộ kinh doanh (8)
+- [ ] [US-31](stories/US-31.md) Chi phí xe (5)
+
+## Câu hỏi mở cho chủ dự án
+
+- SDK quảng cáo và SDK đo lường (cần trước US-09 và US-11 phần 2).
+- Bảng phí thật của Shopee, TikTok Shop, Lazada cho tệp cấu hình ở US-10.
+- Mã sản phẩm trên App Store, Google Play và dự án RevenueCat (US-11 phần 2).
+- Giá nâng cấp từ gói Người bán lên Trọn bộ (US-11, AC 10).
+- Token giao diện tối. Bản 1.0 đang khóa giao diện sáng.
+- Giới hạn bản miễn phí của các module sau 1.0 đang tạm đặt là 3.

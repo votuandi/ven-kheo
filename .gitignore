@@ -1,2 +1,28 @@
+# Agent credentials, per-machine choices, research and evidence
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.agents/mcp-state.local.json
+.agents/evidence/
+.agents/workflow-cache/
+.agents/workflow-owner.local.json
+research/
+**/__pycache__/
+*.pyc
 .DS_Store
+
+# Expo outputs (the app is scaffolded in Sprint 0)
 node_modules/
+.expo/
+dist/
+coverage/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+# Reproducible prebuild output; generate from app config
+/android/
+/ios/
+expo-env.d.ts

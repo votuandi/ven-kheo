@@ -52,8 +52,14 @@ Màn 01 đến 12 viết bằng style nội tuyến; màn 13 đến 31 dùng cla
 
 - **Màn tính** (03, 05, 06, 07, 13, 14, 16 đến 25, 29 đến 31): thanh tiêu đề có nút quay lại, các thẻ kính chứa trường nhập, và khối kết quả nền xanh bo hai góc trên, luôn dính đáy màn hình. Con số chính nằm trong khối kết quả.
 - **Màn danh sách** (02, 08, 12, 26, 27): tiêu đề lớn, các nhóm thẻ kính có nhãn nhóm viết hoa.
-- **Thanh điều hướng** (02, 08, 12): viên kính mờ nổi, cách mép 20 px, ba mục, mục đang mở có nền bo tròn. Màn tính không có thanh điều hướng.
+- **Thanh điều hướng** (02, 08, 12): ba mục. Mockup vẽ viên kính nổi để minh họa; khi dựng thật dùng thanh tab của hệ điều hành. Màn tính không có thanh điều hướng.
 - **Tấm trượt và màn phủ** (04, 09, 11): nền xanh đậm phía sau.
+
+## Từ mockup sang app thật
+
+Mockup là HTML vẽ tay: nó quyết định bố cục, thứ bậc nội dung, màu và chữ. Thanh tab, tiêu đề, tấm trượt, công tắc và thanh phân đoạn dựng bằng control của hệ điều hành, không vẽ lại. Bảng chuyển đổi đầy đủ: `docs/agents/playbooks/ui-and-design.md`. Giọng văn: `voice.md`.
+
+Bản 1.0 chỉ có giao diện sáng; chưa có token tối.
 
 ## Quy tắc
 

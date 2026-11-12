@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Offline validation of skill discovery, provenance and generated MCP config."""
+import hashlib
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def verify(root=ROOT):
+    errors = []
+    def check(ok, message):
+        if not ok:
+            errors.append(message)
+    canonical = root / ".agents/skills"
+    adapters = root / ".claude/skills"
+    names = set()
+    for skill in sorted(canonical.glob("*/SKILL.md")):
+        content = skill.read_text(encoding="utf-8")
+        name = re.search(r"^name:\s*([a-z0-9-]+)\s*$", content, re.M)
+        check(content.startswith("---\n") and "\n---\n" in content[4:], f"Missing frontmatter: {skill}")
+        check(bool(name) and name.group(1) == skill.parent.name, f"Invalid skill name: {skill}")
+        check(bool(re.search(r"^description:\s*\S", content, re.M)), f"Missing description: {skill}")
+        check(len(content.splitlines()) < 500, f"Oversized skill entry point: {skill}")
+        names.add(skill.parent.name)
+        adapter = adapters / skill.parent.name / "SKILL.md"
+        check(adapter.is_file(), f"Missing Claude adapter: {skill.parent.name}")
+        if adapter.is_file():
+            check(f"../../../.agents/skills/{skill.parent.name}/SKILL.md" in adapter.read_text(encoding="utf-8"), f"Wrong adapter target: {adapter}")
+            check("docs/agents/rules.md" in adapter.read_text(encoding="utf-8"), f"Missing rule precedence: {adapter}")
+        # Check relative Markdown links, outside fenced examples only.
+        prose = re.sub(r"```.*?```", "", content, flags=re.S)
+        for target in re.findall(r"\]\(([^)]+)\)", prose):
+            if "://" in target or target.startswith(("#", "mailto:")):
+                continue
+            target = target.split("#", 1)[0]
+            check((skill.parent / target).exists(), f"Broken skill reference: {skill.parent.name}: {target}")
+    check(names == {p.parent.name for p in adapters.glob("*/SKILL.md")}, "Claude/Codex skill inventory differs")
+    for name in ("setup-repo", "run-story-next", "run-story-auto"):
+        for path in (canonical / name / "SKILL.md", adapters / name / "SKILL.md"):
+            check(path.is_file() and "disable-model-invocation: true" in path.read_text(encoding="utf-8"), f"Runner must be explicitly invoked: {path}")
+        path = canonical / name / "agents/openai.yaml"
+        check(path.is_file() and "allow_implicit_invocation: false" in path.read_text(encoding="utf-8"), f"Missing Codex explicit invocation policy: {name}")
+    workflow = json.loads((root / "config/agents/workflow.json").read_text(encoding="utf-8"))
+    check(workflow["repository"] == "votuandi/ven-kheo" and workflow["base_branch"] == "main", "Unexpected workflow target")
+    check(workflow["state_branch"] != workflow["base_branch"], "Workflow control state must not write main")
+    check(workflow["lease_seconds"] >= 600 and workflow["snapshot_max_age_seconds"] <= 300, "Unsafe workflow timing")
+    check(bool(workflow["required_ci_checks"]) and workflow["successful_ci_conclusions"] == ["success"], "Unsafe CI gate defaults")
+    policy = workflow.get("evidence_policy", {})
+    check(policy.get("version") == 2, "Missing version-2 evidence policy")
+    profiles, evidence_checks = policy.get("scopes", {}), policy.get("checks", {})
+    check(bool(profiles) and bool(evidence_checks) and bool(policy.get("paths")), "Missing scope policy")
+    for scope, profile in profiles.items():
+        check(bool(profile.get("checks")) and set(profile["checks"]).issubset(evidence_checks), f"Invalid policy profile: {scope}")
+    for name, spec in evidence_checks.items():
+        check(spec.get("gate") in ("development", "release"), f"Invalid evidence gate: {name}")
+        check(spec.get("platform") in ("host", "android", "ios"), f"Invalid evidence platform: {name}")
+        check(set(spec.get("defer_scopes", [])).issubset(profiles) and set(spec.get("na_scopes", [])).issubset(profiles), f"Invalid evidence exception scope: {name}")
+        check(not spec.get("defer_scopes") or spec.get("gate") == "release", f"Development checks cannot be deferred: {name}")
+    for rule in policy.get("paths", []):
+        check(rule.get("scope") in profiles and bool(rule.get("patterns")), "Invalid diff classification rule")
+    check(workflow.get("app_ci_checks") == ["app-checks"], "Missing real app CI job policy")
+    lock = json.loads((root / ".agents/skills.lock.json").read_text(encoding="utf-8"))
+    recorded = set()
+    for source in lock["sources"]:
+        check(bool(re.fullmatch(r"[0-9a-f]{40}", source["revision"])), f"Unpinned source: {source['id']}")
+        check(source["repository"].startswith("https://github.com/"), "Unexpected skill source host")
+        for relative, expected in source["files"].items():
+            path = root / relative
+            check(path.is_file(), f"Missing vendored file: {relative}")
+            if path.is_file():
+                check(hashlib.sha256(path.read_bytes()).hexdigest() == expected, f"Skill integrity mismatch: {relative}")
+            recorded.add(relative)
+        for name in source["skill_paths"]:
+            check(name in names, f"Missing vendored skill: {name}")
+            for path in (canonical / name).rglob("*"):
+                if path.is_file():
+                    check(str(path.relative_to(root)) in source["files"], f"Unrecorded vendored file: {path}")
+    registry = json.loads((root / "config/agents/mcp.json").read_text(encoding="utf-8"))["servers"]
+    codex = tomllib.loads((root / ".codex/config.toml").read_text(encoding="utf-8"))["mcp_servers"]
+    claude = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    disabled = json.loads((root / ".claude/settings.json").read_text(encoding="utf-8"))["disabledMcpjsonServers"]
+    for name, server in registry.items():
+        check(claude.get(name) == server["claude"], f"Claude config drift: {name}")
+        check(codex.get(name) == {"enabled": server["default_enabled"], **server["codex"]}, f"Codex config drift: {name}")
+        check((name in disabled) != server["default_enabled"], f"Claude enabled-state drift: {name}")
+        for spec in (server["codex"], server["claude"]):
+            check(not spec.get("args") or spec["args"] == ["mcp"], f"Unexpected MCP execution arguments: {name}")
+            check(not spec.get("url") or spec["url"].startswith("https://"), f"MCP URL must use TLS: {name}")
+    check(not set(codex) - set(registry), "Unregistered Codex server")
+    check(not set(claude) - set(registry), "Unregistered Claude server")
+    for doc in [root / "docs/agents/README.md", root / "docs/agents/rules.md", * (root / "docs/agents/playbooks").glob("*.md")]:
+        for target in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+            if "://" not in target and not target.startswith("#"):
+                check((doc.parent / target.split("#", 1)[0]).exists(), f"Broken doc link: {doc}: {target}")
+    if errors:
+        raise ValueError("\n".join(errors))
+    return len(names), len(recorded)
+
+
+if __name__ == "__main__":
+    try:
+        skills, files = verify()
+        print(f"PASS: {skills} skills discoverable by both clients; {files} pinned source/license files; MCP configs consistent")
+    except (ValueError, KeyError, OSError) as error:
+        print(error, file=sys.stderr)
+        raise SystemExit(1)

@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "expo",
+      "repository": "https://github.com/expo/skills",
+      "revision": "a9e5bd3fa00b4e61f632e43f85da73aee1942582",
+      "skill_paths": {
+        "expo-overview": "plugins/expo/skills/expo-overview",
+        "expo-project-structure": "plugins/expo/skills/expo-project-structure",
+        "expo-router": "plugins/expo/skills/expo-router",
+        "expo-native-ui": "plugins/expo/skills/expo-native-ui",
+        "expo-design-system": "plugins/expo/skills/expo-design-system",
+        "expo-ui": "plugins/expo/skills/expo-ui",
+        "expo-animation": "plugins/expo/skills/expo-animation",
+        "expo-dev-client": "plugins/expo/skills/expo-dev-client",
+        "eas-app-stores": "plugins/expo/skills/eas-app-stores"
+      },
+      "files": {
+        ".agents/skills/expo-overview/SKILL.md": "c63fb61657430f4d4e266ea9f037b4e63ebd78686b57b6a20f98a4047b144c55",
+        ".agents/skills/expo-overview/agents/openai.yaml": "a488fa6e5659f702b5e27d4bcc1ab601cc64c0fc001404d64fcdef1627f81494",
+        ".agents/skills/expo-overview/references/launch-without-dev-menu.md": "d0cdc82285d136f9264fb28d8ce21690d2d12ba83591104109c9cdcb9989af26",
+        ".agents/skills/expo-project-structure/SKILL.md": "f644f8802b6d3b696401dab56c3bb6236531a9882747ed9529ddb14958562822",
+        ".agents/skills/expo-project-structure/agents/openai.yaml": "cd7a9387766af254f9d8f691c332606e71273b8dd1c99c949f0934ed693878e0",
+        ".agents/skills/expo-router/SKILL.md": "8f8c08dfdf3149baebe354c1e22f7e54c407d3c19ebe5c1d8b4c782017817f1f",
+        ".agents/skills/expo-router/agents/openai.yaml": "7b76d9331a33e06e61504db9af069bccc8ab4a02e2f8be92727e8e0f9ad7941d",
+        ".agents/skills/expo-router/references/form-sheet.md": "947de9cf35a15aacf3f02e96e45942b5e4826e536e529570886e5ddbb7ec8591",
+        ".agents/skills/expo-router/references/route-structure.md": "4c3d70edeb7e36d965c4d96fa150f23ee57e01be5f6c57dd3e34c6309aab7e87",
+        ".agents/skills/expo-router/references/search.md": "bb4785df4757d84f1aff09d34cdb84043e7099684b9731a24a1d79cc3c0df172",
+        ".agents/skills/expo-router/references/tabs.md": "c49081529a200bfc62c95d41229e5dd7368f2e35cd5775ccaaab3289ed1fd7eb",
+        ".agents/skills/expo-router/references/toolbar-and-headers.md": "14d9a71dd949bd2b28a5bd531f6b9c1b4f3fa847a86db8c5218fee67b5295769",
+        ".agents/skills/expo-router/references/zoom-transitions.md": "cacc1665e9f3044762765d2cd55fd1ead9627f06478f12dfa2280c6f9ae88ede",
+        ".agents/skills/expo-native-ui/SKILL.md": "a54ee681808bdeece32d9219ce74b5e4f86156d76cc6d00fb21ac2633f44c64f",
+        ".agents/skills/expo-native-ui/agents/openai.yaml": "90bf5d66b1038913fea37bd6d57292eb6ecd0e0ee3b2bc3e283facc033f4b2b0",
+        ".agents/skills/expo-native-ui/references/controls.md": "6ec427731a65ffd66b745733665bb2c00992750c7d3710893d1bbf70b427d541",
+        ".agents/skills/expo-native-ui/references/gradients.md": "63ced0392f67c41bf90e726613d139a389db609799bfcb91124e6e69b9a66e70",
+        ".agents/skills/expo-native-ui/references/icons.md": "2c0622d8a3f61626a72fa7829d3044f3391cbd8ca91806f4752926cf4e66be59",
+        ".agents/skills/expo-native-ui/references/media.md": "c964182dfbcaa5eef00b947e0425f5a39ee2cfc1b2a4e251ba51fc823e87b0dc",
+        ".agents/skills/expo-native-ui/references/storage.md": "265e8bc21adcd698062f18fa442e0e07e99e67868576f18aac2112e5381ffbf1",
+        ".agents/skills/expo-native-ui/references/visual-effects.md": "dcdcaa5e0bf5c20341455e39d91312ca5f3034391908f77eb2e577044283adcc",
+        ".agents/skills/expo-native-ui/references/webgpu-three.md": "3a247a7740e4bab4aea5dec8b81c7782a5918bb221838a05f6a94c669f145679",
+        ".agents/skills/expo-design-system/SKILL.md": "f2f3c6137869b6d4024c372fa608467aa44042b7e25bd5839097213d77f3d138",
+        ".agents/skills/expo-design-system/agents/openai.yaml": "16d7f7f1bb47bc02fa2a816280403bfaccd24e436672cd1503670fcc2a42fd26",
+        ".agents/skills/expo-design-system/references/audit.md": "a0ead76ab904c119a1353d8d91b9138144a97da43fdff683f291f2d45d868915",
+        ".agents/skills/expo-design-system/references/native-slop.md": "5662bd04ac2d6367fc4ca3ae355ec1b970752dcd8693a099a5e0792227eb09c1",
+        ".agents/skills/expo-ui/SKILL.md": "59c0a8c7469d380ddc8499f359a4de8dd53268d5f50dbab896c967f8359ec4d6",
+        ".agents/skills/expo-ui/agents/openai.yaml": "abe551630c5975e13cd06a55a698a880b0663b63436966abdd50053fcccafe5a",
+        ".agents/skills/expo-ui/references/drop-in-replacements.md": "0929fb52954dd0a359a2925a23c392f650d0976f25d93bca190e5b9ff200373f",
+        ".agents/skills/expo-ui/references/jetpack-compose.md": "7322bb663fa260b3521c092f425e5d27589bd87e6a6a653e8864bd6f5f9ad749",
+        ".agents/skills/expo-ui/references/swift-ui.md": "9b2727190bd49dd5ddd495ce702745f9490bd7ed9a42d9bd9c7cb75219084f8e",
+        ".agents/skills/expo-ui/references/universal.md": "9b015890560b41c535f44cf65528acee6bd1a98485e43e240aa4cd89da714d59",
+        ".agents/skills/expo-ui/scripts/list-components.js": "cbc16cdbb2b924a3d73898e1baa3f9c5c634f513383d1a531b2d9ff6f2171f4c",
+        ".agents/skills/expo-animation/LICENSE": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+        ".agents/skills/expo-animation/RECIPES.md": "4db141cb346d49231c94a95aaa50844b85a71c47ec543e9f9f5a1f453abc9883",
+        ".agents/skills/expo-animation/SKILL.md": "7af0f5e9aa4ae6887fc7938cb9ec08f8cfa922a5154e15c355d1ac53e8d659fe",
+        ".agents/skills/expo-animation/agents/openai.yaml": "7667e1a159300ee640ffb6ed4f81281dfdc0e3a789d4f3e5179c32ab3565795a",
+        ".agents/skills/expo-dev-client/SKILL.md": "aef70e6f0fcfb9c80337f2e529da19d440ba0627622376cdc61ab2563525651b",
+        ".agents/skills/expo-dev-client/agents/openai.yaml": "5264dcf91147638731286e38421b65de4bd60858bba93707ab6b4f1f1ad854aa",
+        ".agents/skills/eas-app-stores/SKILL.md": "1c7ee5a20438b30566321d4605baa9f813da8c7f846cc524a1ef5bfc4651aecc",
+        ".agents/skills/eas-app-stores/agents/openai.yaml": "8dbb55d5571607b73dbe33710d5881c6fde148de3d743451cd22dcf4ab79507a",
+        ".agents/skills/eas-app-stores/references/app-store-metadata.md": "6fddf7b8b78bfd90fdcaed5ae0b16db7788a884aee46d1f42e01e4b7b8ad7bfa",
+        ".agents/skills/eas-app-stores/references/ios-app-store.md": "6fe111228c65c0868a162af600973e88b716491420e49908fc54d87d2335a40a",
+        ".agents/skills/eas-app-stores/references/native-ios.md": "89683621bba8ec94cb7eaf69f536844084a2d9af93fead4bbee314253ebae22d",
+        ".agents/skills/eas-app-stores/references/play-store.md": "d8ed6dba46e2849a37ab8c20aae33a3dcad0cb00578ce6581bb9abdbb61fc92e",
+        ".agents/skills/eas-app-stores/references/testflight.md": "aa869407dc0131061f96452f968c4818bda56337c1ed361b6061445149287e57",
+        ".agents/skills/eas-app-stores/references/workflows.md": "2ac6639b3dded64f6b544ed8eb7313c2361c5f7032c716ca1e024c14797e2394",
+        "docs/agents/licenses/expo.txt": "49c5f9c7097c9a940ff663a54c27a4c60e379df6cc2b3052df0d37a09a85df93"
+      }
+    },
+    {
+      "id": "callstack",
+      "repository": "https://github.com/callstackincubator/agent-skills",
+      "revision": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "skill_paths": {
+        "react-native-best-practices": "skills/react-native-best-practices",
+        "react-native-testing": "plugins/vendored/.agents/skills/react-native-testing"
+      },
+      "files": {
+        ".agents/skills/react-native-best-practices/POWER.md": "7e39898ec7b7e3335fbc8d290bd3b806020435fecfbc1c5e98ebfd31b2798999",
+        ".agents/skills/react-native-best-practices/SKILL.md": "abdbb7fc34ad739420fe43632e0baa1d646a01d097c6905211aa8b5b41957bf1",
+        ".agents/skills/react-native-best-practices/agents/openai.yaml": "13d867840f5d10f87256653bc71da8de508ad13b10fd6931e1eb29cdd8ceb9e6",
+        ".agents/skills/react-native-best-practices/references/bundle-analyze-app.md": "1bcf3466dc15d58f344f0661ae86992a09d56e88d26f76e330222e6e00e366eb",
+        ".agents/skills/react-native-best-practices/references/bundle-analyze-js.md": "187efb64dd5b07221115e3e0c0fe366e230e1ec5c675da69010977b971878b34",
+        ".agents/skills/react-native-best-practices/references/bundle-barrel-exports.md": "187ac5a80822d22dbccdf3bb07f0fa60905b494285e735b30d97e79961fdfca5",
+        ".agents/skills/react-native-best-practices/references/bundle-code-splitting.md": "4cf3cae585f9ae7f64fc55af7af71d70e5ac3acb93fa6264a3186cc79d939cd7",
+        ".agents/skills/react-native-best-practices/references/bundle-hermes-mmap.md": "5eca09ae487bce41436461cc7d8d96fa8861b39815a2b930263807591778b757",
+        ".agents/skills/react-native-best-practices/references/bundle-library-size.md": "cb87a2d8a3cddd508b524b6b627ca775f5fc5a613f29d8a0f7e037ba054e4a7e",
+        ".agents/skills/react-native-best-practices/references/bundle-native-assets.md": "766fb2d22a3cb8b5f26969fd4afc3caf1dd32fd8f2da6bf9233aac48c2bbfd42",
+        ".agents/skills/react-native-best-practices/references/bundle-r8-android.md": "9f49269531e906e25f26eeb2a77b9af76bd562065d537c3cc0155301eb7bf9c0",
+        ".agents/skills/react-native-best-practices/references/bundle-tree-shaking.md": "3033f006a07a430ca4e2381b456774e59b3ace4fe0aee38740291cd0f305e9ca",
+        ".agents/skills/react-native-best-practices/references/js-animations-reanimated.md": "b0912deb98d8af8b8bf97d98789e39d467466be28cab9d96def7101b6e799b16",
+        ".agents/skills/react-native-best-practices/references/js-atomic-state.md": "6005f5ba3e46c120d3c3fa38d1ea077bbc026c8c707dea0075025c84a4ff8254",
+        ".agents/skills/react-native-best-practices/references/js-bottomsheet.md": "43eca23b45f2c100d506f51c21e56d72ae501147b5acec7b9fd1cbb92e2d08df",
+        ".agents/skills/react-native-best-practices/references/js-concurrent-react.md": "0b2bab623b62136745e34ce135148f79311c3c4487068b0b0f2fa0b1fab851f2",
+        ".agents/skills/react-native-best-practices/references/js-lists-flatlist-flashlist.md": "c391c053afc5b29175409a5e410142cb2441f887d3abb2bda64460abd7135337",
+        ".agents/skills/react-native-best-practices/references/js-measure-fps.md": "d1e3922a20295aeeb7119914145a2e2654015c1421b18bbdfd33167ca566229e",
+        ".agents/skills/react-native-best-practices/references/js-memory-leaks.md": "1d4488cd9a289b1b2fe59f910ac879f4fe7fd2c2ea67a81a74fde6ff23cfae60",
+        ".agents/skills/react-native-best-practices/references/js-profile-react.md": "c017d19407387592470f68a297404dc09d933cdf96290d2bb4abc97f1a91ecaf",
+        ".agents/skills/react-native-best-practices/references/js-react-compiler.md": "70f873d84646260256e01b93f504468d645a4e57ad5f88eef5d090f63358aa1a",
+        ".agents/skills/react-native-best-practices/references/js-uncontrolled-components.md": "24b7be5a0c34112377563ac63e6e0a8fa91b0604203529ab03bab5d591ca9040",
+        ".agents/skills/react-native-best-practices/references/native-android-16kb-alignment.md": "d61c945db16abf89c03099138febb8be2f228187b94a534eab7c385290938806",
+        ".agents/skills/react-native-best-practices/references/native-measure-tti.md": "f27bc1de4d443a9e49d372806aea91bf793bb4c7125e693db7cae3442eff57a1",
+        ".agents/skills/react-native-best-practices/references/native-memory-leaks.md": "1ce3d3de30cc16dc4639352039a6fb556269266df8ac6ed629cd5504358e7203",
+        ".agents/skills/react-native-best-practices/references/native-memory-patterns.md": "cecf5b6eea44e3de9544976a9077b1b88d11bf5a336bf25cd27e094988ffb17d",
+        ".agents/skills/react-native-best-practices/references/native-platform-setup.md": "767b2d7ee9889fb43eccaec15ef2601cc3e25706f85cef14f264ce052789572e",
+        ".agents/skills/react-native-best-practices/references/native-profiling.md": "7830d1fd35fc52979b34d09646b8d237e895a3894d464ad16d6fd8bb32fe80c9",
+        ".agents/skills/react-native-best-practices/references/native-sdks-over-polyfills.md": "ac9ca06c1f3a3646c4b75d2ca85039ed357cc117522d4d2de112dda5bd75cf2f",
+        ".agents/skills/react-native-best-practices/references/native-threading-model.md": "7543ae88d708a382f0ec4d8fba987e7e89d8f2d2c954586a77a26c449e246b66",
+        ".agents/skills/react-native-best-practices/references/native-turbo-modules.md": "39ca96ce0b787cbff25aa649508cb64ea8bbb1c07ddd08e10c1d6a6ac932ea41",
+        ".agents/skills/react-native-best-practices/references/native-view-flattening.md": "68792879e30f5e4be8f539b3d72d4ca23ab66daaa98b8a9b707c1a02be44b3bb",
+        "docs/agents/licenses/callstack.txt": "6b4d67d192cedc90cabeac71e2fc1e24f158638192b8bf93d639b28bc42b62f1",
+        ".agents/skills/react-native-testing/SKILL.md": "dea54d1d397cbd271a9ee7f6c09e841bb1aa546d9f2a3ee46fd466275061e6e1",
+        ".agents/skills/react-native-testing/references/anti-patterns.md": "1ae7fcef36164093ca259a4192556b6356ba70ec2ac000b08307ffebd89da823",
+        ".agents/skills/react-native-testing/references/api-reference-v13.md": "9099e39b3759de7daa2f6bfcfeb0bd0e19c655698e8e8482106bb5bd7f486e85",
+        ".agents/skills/react-native-testing/references/api-reference-v14.md": "29c3da4628abcc432e42a691b99d02fc1cb2ac019a4deb88a6e6424f6a12e65a"
+      },
+      "external_media": {
+        ".agents/skills/react-native-best-practices/references/images/bundle-treemap-source-map-explorer.png": {
+          "sha256": "280495fc828cde33b0c1a83a02031d3ab484c0af240ab6fc408a313aa445fd3b",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/bundle-treemap-source-map-explorer.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/controlled-textinput-pingpong.png": {
+          "sha256": "883cc345490473110ce93536a39c224f692229f691da1203b084488569f48781",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/controlled-textinput-pingpong.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/devtools-flamegraph.png": {
+          "sha256": "b257c6dbf4304aa6e2ca40ec357a13441cfa2f3cb84d5653af56484861a63c94",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/devtools-flamegraph.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/emerge-xray-ios.png": {
+          "sha256": "41d00a6e90e89bcc941daa41ad2bfc742e3817e421b4cd6e42fb7f43d304c3b2",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/emerge-xray-ios.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/expo-atlas-treemap.png": {
+          "sha256": "3e4ef5894d949f0e6a445329b33e3346dc8bded3855e18afe500584cd4c761a2",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/expo-atlas-treemap.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/flashlight-flatlist-vs-flashlist.png": {
+          "sha256": "a9e57f2673669bed947e57c121ad85088e237f462362382008b3bb46570c72ca",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/flashlight-flatlist-vs-flashlist.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/fps-drop-graph.png": {
+          "sha256": "bb43718e87b140307e37d66dc2a5332e882881c4f8a14629b96072913b2ca580",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/fps-drop-graph.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/memory-heap-snapshot.png": {
+          "sha256": "0cd36795ce16814717cad712b744ad4e523e1acef95263a3b49a8bb24ede8bad",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/memory-heap-snapshot.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/tti-warm-start-diagram.png": {
+          "sha256": "6fc7cbf22a8ce657fe8d31978e7adfec24cd88a9a58c3d2a302f86fb64ff6a8e",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/tti-warm-start-diagram.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/view-hierarchy-flattening.png": {
+          "sha256": "9edaac44f464730d3f5b6c2c0ccd19d2edf24fa358b4470c6ebc4a37b61753d7",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/view-hierarchy-flattening.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/xcode-instruments-templates.png": {
+          "sha256": "5d864f068bb1dc5edf9586a557260aa0f27b2b6fc96e473d8d5a8b3c2c1e836b",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/xcode-instruments-templates.png"
+        },
+        ".agents/skills/react-native-best-practices/references/images/xcode-thread-view.png": {
+          "sha256": "f3e7b75b87ce445e36293fcac070eecdb0609557fffb98a8cd000bcbe3e1b921",
+          "url": "https://raw.githubusercontent.com/callstackincubator/agent-skills/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills/react-native-best-practices/references/images/xcode-thread-view.png"
+        }
+      },
+      "transform": "PNG references are linked to immutable upstream raw URLs; PNG files are not vendored. All other upstream content is unchanged. react-native-testing is the copy vendored upstream from callstack/react-native-testing-library (MIT), unchanged."
+    },
+    {
+      "id": "appllama",
+      "repository": "https://github.com/Appllama/appllama-skills",
+      "revision": "dd5caaec3d5d50ad7fc0324da238119c6b7c3707",
+      "skill_paths": {
+        "appllama-app-design-skill": "skills/appllama-app-design-skill"
+      },
+      "files": {
+        ".agents/skills/appllama-app-design-skill/SKILL.md": "be47c957ad097be96916a088a803281c933513fd98a71aedca7cef25a967d7a5",
+        ".agents/skills/appllama-app-design-skill/references/image-assets.md": "0ad789823718da7410f42a5c4ed3ff14ad4e0af7014f18181e7d5da0349908b8",
+        ".agents/skills/appllama-app-design-skill/references/motion.md": "2b611d67fa3afdf3aa61c259bcb4a604ac099af285eb0057fa9959ca14ab8cc5",
+        ".agents/skills/appllama-app-design-skill/references/native-controls.md": "9d6fd934738e86aba29411511b8e5b20b0ff928d717e9b67245586c7ba2aa302",
+        ".agents/skills/appllama-app-design-skill/references/performance.md": "c6591482adb86e059742a595dafab0f2833da89c0f3e7e16d7ae1c17d16a784b",
+        ".agents/skills/appllama-app-design-skill/references/simulator-loop.md": "65962c40204c946924137c8c4c7cc41f519cccc333ac9413ea926a21750f8f9c",
+        "docs/agents/licenses/appllama.txt": "14cffee850f5c761273dfc49798cddc96786b4520c23f3ed1da727c334f07476"
+      }
+    },
+    {
+      "id": "revenuecat",
+      "repository": "https://github.com/RevenueCat/ai-toolkit",
+      "revision": "f395dbb0eb83a0ecd7f21b22968972727e16350e",
+      "skill_paths": {
+        "integrate-revenuecat": "revenuecat/skills/integrate-revenuecat",
+        "revenuecat-entitlements-gate": "revenuecat/skills/revenuecat-entitlements-gate",
+        "revenuecat-purchase-flow": "revenuecat/skills/revenuecat-purchase-flow",
+        "revenuecat-testing-setup": "revenuecat/skills/revenuecat-testing-setup"
+      },
+      "files": {
+        ".agents/skills/integrate-revenuecat/SKILL.md": "b22cd620cdd95d3964f9e4f3773f126cabde91c5f85b008f70960d3ca58ddbff",
+        ".agents/skills/integrate-revenuecat/platforms/android.md": "878bedca5c6bb5e591c2e67449af87b192cea992dd875db3aba7707b342991fd",
+        ".agents/skills/integrate-revenuecat/platforms/flutter.md": "c0e540785bbccd03f75aa1da7fa0a474478d4bbe80f2b3dd56cca9b407292a1f",
+        ".agents/skills/integrate-revenuecat/platforms/ios.md": "fc1b8000f17df5c914d6eb2746e6ae264b0e395c925de0b5aaa9579cb112af4c",
+        ".agents/skills/integrate-revenuecat/platforms/kmp.md": "560f4999d2b086809dec4ab27b667a7d0aa69e27149426f6a659dd3fa6874f8d",
+        ".agents/skills/integrate-revenuecat/platforms/react-native.md": "d26f50dd7bf91cf2748d8902075649c1aea283e3e0d144d0d2ac59b69daf825c",
+        ".agents/skills/revenuecat-entitlements-gate/SKILL.md": "9d15cad285a8cb42b170ccd33650c0a7714bf3552b1eb27a47f8b8880bd89458",
+        ".agents/skills/revenuecat-entitlements-gate/platforms/android.md": "becafdd51568447632d8bf629a2884cd6eebaa6d984f6d3cd434cd987967a1a1",
+        ".agents/skills/revenuecat-entitlements-gate/platforms/flutter.md": "5ea6af735ca8b43f34a6ecb74a2d615e0321e3717fc4c399114d297fa27a178c",
+        ".agents/skills/revenuecat-entitlements-gate/platforms/ios.md": "dce0d8c0b3b51aa3e271d6a4c917c351f82300d5e7ca17e2fee172b935a6b3ef",
+        ".agents/skills/revenuecat-entitlements-gate/platforms/kmp.md": "3e1c6d019d8faee70fa9a3d8c55bab0a536dcb9e5676319e291f35a36bf808c1",
+        ".agents/skills/revenuecat-entitlements-gate/platforms/react-native.md": "c00bd1a9d26b322262b0f4006eaf55edd12ff7a660ccc4c579a4ed2c1763bac3",
+        ".agents/skills/revenuecat-purchase-flow/SKILL.md": "866ca0966c106a35f10afbd08f680a5c90b48530d500d65a09614fd4e947b630",
+        ".agents/skills/revenuecat-purchase-flow/platforms/android.md": "9163a74c906b6bee31077e9138f3cc838faa961dd2d3662d9cc19f4c54c74c08",
+        ".agents/skills/revenuecat-purchase-flow/platforms/flutter.md": "41d2fa54d90635d4750569e91a9b0cdd27c067f8b8ae66117ed1ecb2b2e63ba8",
+        ".agents/skills/revenuecat-purchase-flow/platforms/ios.md": "e79bce06e362397fe1474c5087a913088dd40de301cf405c7287db1b52b8809d",
+        ".agents/skills/revenuecat-purchase-flow/platforms/kmp.md": "bf0fdcc573853511a28c0fe4e4b6a1c1787c5224d446db748d0e73b6426001b7",
+        ".agents/skills/revenuecat-purchase-flow/platforms/react-native.md": "4be124a534a543694594bdeedc8de1ff41977cbf1244d5cfe355a5b0a63d3702",
+        ".agents/skills/revenuecat-testing-setup/SKILL.md": "187f61e69901fbd434590b8592e1737ba19a7a2626f93e7c52e37f4f435d0b39",
+        ".agents/skills/revenuecat-testing-setup/platforms/android.md": "71f8d52dde7b5089fb128afad21082394ac4be04229449fbdfee4e2df4f9d0db",
+        ".agents/skills/revenuecat-testing-setup/platforms/flutter.md": "b3a8708bfd607a3bcfee54bf15ca7745781726795f39ffb4280c1aa06d6b3fa0",
+        ".agents/skills/revenuecat-testing-setup/platforms/ios.md": "645cd330a8e2d52b6a1440b2fea4c8abe146838c61ee5c86a5d030aa07ced083",
+        ".agents/skills/revenuecat-testing-setup/platforms/kmp.md": "917f41a988e127e9081126a655d4049f72756783359e2de906d82a5c00ffebaa",
+        ".agents/skills/revenuecat-testing-setup/platforms/react-native.md": "c34111efab48b9e207af80f4ffa4b4979d4f6fb030163a965dbb988f15e864df",
+        "docs/agents/licenses/revenuecat.txt": "2e92c72a8e13012a7f53d2bebbee52ab1a1c06cf652092faecf4523a5bc23e3f"
+      }
+    }
+  ]
+}
