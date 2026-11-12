@@ -1,0 +1,6 @@
+# Search-tool ignore list (ripgrep, Claude Code Grep, Codex). Files stay in git.
+# Large generated files: a single grep hit can flood an agent's context.
+package-lock.json
+*.lock
+# Binary design captures; read design/mockups/*.html instead.
+design/screenshots/

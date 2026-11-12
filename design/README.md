@@ -12,6 +12,8 @@
 
 Màn 01 đến 12 viết bằng style nội tuyến; màn 13 đến 31 dùng class trong thẻ `<style>`. Giá trị giống nhau, lấy theo `tokens.json`.
 
+**Dùng cho agent:** mã nguồn HTML là nguồn chính cho bố cục, chuỗi và giá trị style; đọc tệp của đúng màn đang làm. Ảnh PNG chỉ mở khi bố cục trong HTML khó hình dung hoặc khi cần so nhanh một màn, vì ảnh dùng font thay thế và mỗi lần xem tốn khoảng 1.500 token.
+
 ## Danh sách màn hình
 
 | Số | Màn hình | Story |
