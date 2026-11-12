@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lãi vay thật</title>
+<meta name="viewport" content="width=390, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#036AA8}a:hover{color:#035A8F}
+.s{width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B2A3D;background:#EAF4F9}
+.hd{padding:52px 20px 4px 8px;display:flex;align-items:center;gap:4px}
+.bk{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.t{margin:0;font-size:20px;font-weight:700}
+.g{margin:8px 20px 0;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 28px rgba(4,135,217,.08);display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:46px;font-size:15px;border-top:1px solid rgba(4,135,217,.1)}
+.r:first-child{border-top:0}
+.l{flex-grow:1;display:flex;flex-direction:column}
+.m{font-size:12px;color:#48606E}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.cap{margin:14px 20px 0;font-size:13px;font-weight:600;color:#48606E;text-transform:uppercase;letter-spacing:.6px}
+.seg{margin:6px 20px 0;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.9)}
+.sg{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;height:40px;border-radius:10px;text-align:center;font-size:13px;font-weight:500;color:#33505F}
+.on{background:#fff;color:#0B2A3D;font-weight:600;box-shadow:0 1px 3px rgba(4,135,217,.18)}
+.in{all:unset;width:124px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.res{margin-top:auto;padding:18px 20px 28px;border-radius:28px 28px 0 0;color:#fff;background:#0476BF;display:flex;flex-direction:column;gap:12px}
+.big{font-size:40px;line-height:46px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:#EAF6FC}
+.pk{color:#FFE08A;font-weight:700}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cr{display:flex;align-items:center;gap:10px;font-size:13px}
+.cb{height:12px;border-radius:6px;background:rgba(255,255,255,.4)}
+.row{display:flex;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;height:48px;border-radius:14px;text-align:center;font-size:15px;font-weight:600;background:#F2C84B;color:#0B2A3D}
+.bo{background:none;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+</style>
+</head>
+<body>
+<div class="s">
+<div class="hd">
+<a class="bk" href="02-trang-chu.html" aria-label="Quay lại"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="l"><h1 class="t">Lãi vay thật</h1></div>
+</div>
+<div class="seg" role="group" aria-label="Kiểu tính lãi">
+<button type="button" class="sg on" aria-pressed="true">Lãi phẳng</button>
+<button type="button" class="sg" aria-pressed="false">Dư nợ giảm dần</button>
+<button type="button" class="sg" aria-pressed="false">Biết tiền trả</button>
+</div>
+<div class="g">
+<div class="r"><label class="l" for="vay">Số tiền vay</label><input class="in" id="vay" inputmode="numeric" value="12.000.000 đ"></div>
+<div class="r"><label class="l" for="ky">Kỳ hạn</label><input class="in" id="ky" inputmode="numeric" value="12 tháng"></div>
+<div class="r"><label class="l" for="ls">Lãi suất được báo<span class="m">Tính trên số tiền vay ban đầu</span></label><input class="in" id="ls" inputmode="decimal" value="1,5% / tháng"></div>
+<div class="r"><label class="l" for="phi">Phí hồ sơ, bảo hiểm</label><input class="in" id="phi" inputmode="numeric" value="0 đ"></div>
+</div>
+<div class="cap">Bạn sẽ trả</div>
+<div class="g">
+<div class="r"><span class="l">Mỗi tháng</span><span class="n">1.180.000 đ</span></div>
+<div class="r"><span class="l">Tổng tiền lãi</span><span class="n">2.160.000 đ</span></div>
+<div class="r"><span class="l">Tổng phải trả</span><span class="n">14.160.000 đ</span></div>
+</div>
+<div class="m" style="margin: 10px 24px 0">Công cụ tính để so sánh, không phải lời khuyên tài chính.</div>
+<div class="res">
+<div class="l"><span class="sub">Lãi suất thực mỗi năm</span><span class="big">36,8%</span><span class="sub">Tương đương 2,64% mỗi tháng trên dư nợ còn lại</span></div>
+<div class="cmp" role="img" aria-label="Con số được báo 18 phần trăm mỗi năm, thực tế 36,8 phần trăm mỗi năm">
+<div class="cr"><span style="width: 86px">Được báo</span><span class="cb" style="width: 98px"></span><span>18%</span></div>
+<div class="cr"><span style="width: 86px">Thực tế</span><span class="cb" style="width: 200px; background: #F2C84B"></span><span class="pk">36,8%</span></div>
+</div>
+<div class="row"><button type="button" class="btn">So với khoản vay khác</button><button type="button" class="btn bo" style="flex: 0 0 96px">Lưu</button></div>
+</div>
+</div>
+</body>
+</html>

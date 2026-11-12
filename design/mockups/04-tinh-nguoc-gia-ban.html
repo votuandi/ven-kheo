@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tính ngược giá bán</title>
+<meta name="viewport" content="width=390, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#036AA8}a:hover{color:#035A8F}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #035A8F; color: #0B2A3D; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 64px 20px 20px; display: flex; flex-direction: column; gap: 4px; color: rgba(255,255,255,0.85)">
+<div style="font-size: 13px">Lãi sàn · TikTok Shop</div>
+<div style="font-size: 18px; font-weight: 600; color: #FFFFFF">Áo thun cổ tròn</div>
+</div>
+<div style="flex-grow: 1; background: #F4FAFD; border-radius: 24px 24px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column">
+<div aria-hidden="true" style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: rgba(4,135,217,0.28)"></div>
+<h1 style="margin: 16px 0 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px">Tính ngược giá bán</h1>
+<p style="margin: 6px 0 0; font-size: 14px; line-height: 20px; color: #48606E">Nhập mức lãi bạn muốn. Các chi phí lấy từ phép tính đang mở.</p>
+<div role="group" aria-label="Cách đặt mục tiêu" style="margin-top: 16px; display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.45)">
+<button type="button" aria-pressed="true" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 40px; border-radius: 9px; text-align: center; font-size: 14px; font-weight: 600; background: #FFFFFF; box-shadow: 0 1px 2px rgba(4,135,217,0.16)">Theo biên lãi</button>
+<button type="button" aria-pressed="false" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 40px; border-radius: 9px; text-align: center; font-size: 14px; font-weight: 500; color: #33505F">Theo số tiền</button>
+</div>
+<div style="margin-top: 14px; background: rgba(255,255,255,0.7); border: 2px solid #0487D9; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-radius: 20px; padding: 12px 16px; display: flex; align-items: center">
+<label for="bien-lai" style="flex-grow: 1; font-size: 15px; font-weight: 500">Biên lãi mong muốn</label>
+<input id="bien-lai" inputmode="decimal" value="30%" style="all: unset; width: 90px; text-align: right; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">
+</div>
+<div style="margin-top: 10px; display: flex; gap: 8px">
+<button type="button" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 44px; border-radius: 999px; border: 1px solid rgba(4,135,217,0.28); text-align: center; font-size: 14px; font-weight: 500">20%</button>
+<button type="button" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 44px; border-radius: 999px; border: 1px solid rgba(4,135,217,0.28); text-align: center; font-size: 14px; font-weight: 500">25%</button>
+<button type="button" aria-pressed="true" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 44px; border-radius: 999px; background: #0476BF; color: #FFFFFF; box-shadow: 0 8px 32px rgba(4,135,217,0.25); text-align: center; font-size: 14px; font-weight: 600">30%</button>
+<button type="button" style="all: unset; box-sizing: border-box; cursor: pointer; flex: 1 1 0; height: 44px; border-radius: 999px; border: 1px solid rgba(4,135,217,0.28); text-align: center; font-size: 14px; font-weight: 500">40%</button>
+</div>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div style="display: flex"><div style="flex-grow: 1; color: #33505F">Chi phí cố định mỗi đơn</div><div style="font-weight: 500; font-variant-numeric: tabular-nums">98.000 đ</div></div>
+<div style="display: flex"><div style="flex-grow: 1; color: #33505F">Phí sàn tính theo giá bán</div><div style="font-weight: 500; font-variant-numeric: tabular-nums">10%</div></div>
+</div>
+<div style="margin-top: 16px; background: #0476BF; color: #FFFFFF; box-shadow: 0 8px 32px rgba(4,135,217,0.25); border-radius: 20px; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; color: #EAF6FC">Giá bán gợi ý</div>
+<div style="font-size: 40px; line-height: 46px; font-weight: 700; letter-spacing: -0.8px; font-variant-numeric: tabular-nums">164.000 đ</div>
+<div style="display: flex; gap: 16px; font-size: 14px">
+<div>Lãi <span style="font-weight: 600; color: #FFE08A">+49.600 đ</span></div>
+<div>Biên lãi <span style="font-weight: 600; color: #FFE08A">30,2%</span></div>
+</div>
+<div style="font-size: 12px; color: #EAF6FC">Đã làm tròn lên từ 163.333 đ</div>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 4px">
+<a href="03-lai-san.html" style="height: 54px; border-radius: 14px; background: #F2C84B; color: #0B2A3D; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none">Dùng giá này</a>
+<a href="03-lai-san.html" style="height: 44px; font-size: 15px; font-weight: 500; display: flex; align-items: center; justify-content: center; text-decoration: none">Đóng</a>
+</div>
+</div>
+</div>
+</body>
+</html>

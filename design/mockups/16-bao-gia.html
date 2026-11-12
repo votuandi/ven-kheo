@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo giá</title>
+<meta name="viewport" content="width=390, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#036AA8}a:hover{color:#035A8F}
+.s{width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B2A3D;background: #EAF4F9}
+.hd{padding:52px 20px 4px 8px;display:flex;align-items:center;gap:4px}
+.bk{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.t{margin:0;font-size:20px;font-weight:700}
+.g{margin:10px 20px 0;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 28px rgba(4,135,217,.1);display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:50px;font-size:15px;border-top:1px solid rgba(4,135,217,.1)}
+.r:first-child{border-top:0}
+.l{flex-grow:1;display:flex;flex-direction:column}
+.m{font-size:12px;color:#48606E}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.cap{margin:16px 20px 0;font-size:13px;font-weight:600;color:#48606E;text-transform:uppercase;letter-spacing:.6px}
+.chip{font-size:12px;font-weight:600;color:#6B4E00;background:rgba(242,200,75,.55);padding:4px 10px;border-radius:999px}
+.res{margin-top:auto;padding:18px 20px 28px;border-radius:28px 28px 0 0;color:#fff;background:#0476BF;box-shadow:0 -8px 32px rgba(4,135,217,.25);display:flex;flex-direction:column;gap:12px}
+.big{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:#EAF6FC}
+.row{display:flex;gap:8px}
+.qr{width:76px;height:76px;border-radius:12px;background:#fff;color:#0B2A3D;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;gap:2px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;height:48px;border-radius:14px;text-align:center;font-size:15px;font-weight:600;background:#F2C84B;color:#0B2A3D}
+.bo{background:none;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+</style>
+</head>
+<body>
+<div class="s">
+<div class="hd">
+<a class="bk" href="02-trang-chu.html" aria-label="Quay lại"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="l"><span class="m">Báo giá số 0012 · 11/11/2026</span><h1 class="t">Chị Hoa</h1></div>
+<span class="chip">Nháp</span>
+</div>
+<div class="g">
+<div class="r"><span class="l">Chị Hoa<span class="m">0903 000 000 · 12 Lê Văn Sỹ, Quận 3</span></span><button type="button" style="all: unset; cursor: pointer; font-size: 13px; font-weight: 600; color: #036AA8; padding: 12px 0 12px 12px">Đổi khách</button></div>
+</div>
+<div class="cap">Hạng mục</div>
+<div class="g">
+<div class="r"><span class="l">Vệ sinh máy lạnh treo tường<span class="m">2 máy × 150.000 đ</span></span><span class="n">300.000 đ</span></div>
+<div class="r"><span class="l">Nạp gas R32<span class="m">1 lần × 350.000 đ</span></span><span class="n">350.000 đ</span></div>
+<div class="r"><span class="l">Thay tụ quạt<span class="m">1 cái × 180.000 đ</span></span><span class="n">180.000 đ</span></div>
+<button type="button" style="all: unset; box-sizing: border-box; cursor: pointer; min-height: 46px; border-top: 1px solid rgba(4,135,217,.1); font-size: 14px; font-weight: 600; color: #036AA8; display: flex; align-items: center">+ Thêm từ bảng giá của tôi</button>
+</div>
+<div class="g">
+<div class="r" style="min-height: 44px"><span class="l">Tạm tính</span><span class="n">830.000 đ</span></div>
+<div class="r" style="min-height: 44px"><label class="l" for="giam">Giảm giá</label><input id="giam" inputmode="numeric" value="−30.000 đ" style="all: unset; width: 110px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums"></div>
+<div class="r" style="min-height: 44px"><span class="l">Hiệu lực<span class="m">Đến 18/11/2026</span></span><span class="m">7 ngày</span></div>
+</div>
+<div class="res">
+<div class="row" style="align-items: center; gap: 14px">
+<div class="l"><span class="sub">Tổng báo giá</span><span class="big">800.000 đ</span><span class="sub">Khách quét mã để chuyển khoản đúng số tiền</span></div>
+<div class="qr" role="img" aria-label="Vị trí mã VietQR trên báo giá"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0B2A3D" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>VietQR</div>
+</div>
+<div class="row"><button type="button" class="btn">Xuất PDF và gửi</button><button type="button" class="btn bo" style="flex: 0 0 124px">Đã thu tiền</button></div>
+</div>
+</div>
+</body>
+</html>

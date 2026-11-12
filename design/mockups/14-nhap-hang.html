@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhập hàng</title>
+<meta name="viewport" content="width=390, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#036AA8}a:hover{color:#035A8F}
+.s{width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B2A3D;background: #EAF4F9}
+.hd{padding:52px 8px 4px;display:flex;align-items:center;gap:4px}
+.bk{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.t{margin:0;font-size:20px;font-weight:700}
+.g{margin:10px 20px 0;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 28px rgba(4,135,217,.1);display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:46px;font-size:15px;border-top:1px solid rgba(4,135,217,.1)}
+.r:first-child{border-top:0}
+.l{flex-grow:1;display:flex;flex-direction:column}
+.m{font-size:12px;color:#48606E}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.cap{margin:16px 20px 0;font-size:13px;font-weight:600;color:#48606E;text-transform:uppercase;letter-spacing:.6px}
+.res{margin-top:auto;padding:18px 20px 28px;border-radius:28px 28px 0 0;color:#fff;background:#0476BF;box-shadow:0 -8px 32px rgba(4,135,217,.25);display:flex;flex-direction:column;gap:12px}
+.big{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:#EAF6FC}
+.pk{color:#FFE08A;font-weight:700}
+.row{display:flex;gap:8px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;height:48px;border-radius:14px;text-align:center;font-size:15px;font-weight:600;background:#F2C84B;color:#0B2A3D}
+.bo{background:none;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+</style>
+</head>
+<body>
+<div class="s">
+<div class="hd">
+<a class="bk" href="02-trang-chu.html" aria-label="Quay lại"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="l"><span class="m">Nhập hàng</span><h1 class="t">Lô áo thun tháng 11</h1></div>
+</div>
+<div class="g">
+<div class="r"><label class="l" for="sl" style="font-weight: 500">Số lượng</label><input id="sl" inputmode="numeric" value="50 cái" style="all: unset; width: 110px; text-align: right; font-weight: 600"></div>
+<div class="r"><label class="l" for="gia-te" style="font-weight: 500">Giá mỗi cái</label><input id="gia-te" inputmode="decimal" value="25 tệ" style="all: unset; width: 110px; text-align: right; font-weight: 600"></div>
+<div class="r"><label class="l" for="ty-gia" style="font-weight: 500">Tỷ giá<span class="m">Bạn tự nhập theo nơi đổi tiền</span></label><input id="ty-gia" inputmode="numeric" value="3.650 đ" style="all: unset; width: 110px; text-align: right; font-weight: 600"></div>
+</div>
+<div class="cap">Chi phí của lô</div>
+<div class="g">
+<div class="r"><span class="l">Tiền hàng<span class="m">1.250 tệ</span></span><span class="n">4.562.500 đ</span></div>
+<div class="r"><span class="l">Phí mua hộ<span class="m">3% tiền hàng</span></span><span class="n">136.875 đ</span></div>
+<div class="r"><span class="l">Vận chuyển nội địa Trung Quốc<span class="m">30 tệ</span></span><span class="n">109.500 đ</span></div>
+<div class="r"><span class="l">Vận chuyển về Việt Nam<span class="m">12 kg × 28.000 đ</span></span><span class="n">336.000 đ</span></div>
+<div class="r"><span class="l" style="font-weight: 600">Tổng lô</span><span class="n" style="font-size: 17px">5.144.875 đ</span></div>
+</div>
+<div class="res">
+<div class="row" style="align-items: flex-end">
+<div class="l"><span class="sub">Giá vốn mỗi cái</span><span class="big">102.900 đ</span></div>
+<div style="text-align: right; padding-bottom: 4px"><div class="sub">So với giá tệ × tỷ giá</div><div class="pk" style="font-size: 20px">+12,8%</div></div>
+</div>
+<div class="sub">Chỉ nhân tỷ giá thì ra 91.250 đ. Phí mua hộ và vận chuyển cộng thêm 11.650 đ mỗi cái.</div>
+<div class="row"><button type="button" class="btn" style="flex: 0 0 96px">Lưu</button><a class="btn bo" href="03-lai-san.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none">Tính lãi khi bán trên sàn</a></div>
+</div>
+</div>
+</body>
+</html>

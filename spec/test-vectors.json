@@ -1,0 +1,132 @@
+{
+  "_readme": "Ví dụ tính tay lấy từ AC của từng story. Tiền là số nguyên đồng. Tỷ lệ viết dạng thập phân (0.1 = 10%). Mức phí, thuế suất và hệ số ở đây là số minh họa để kiểm công thức, không phải mức thật. Trường 'assumption': true nghĩa là tham số pháp lý chưa được đối chiếu văn bản hiện hành.",
+  "US-03_lai_san": [
+    {
+      "name": "TikTok Shop, áo thun",
+      "input": {
+        "price": 150000, "cost": 70000, "voucher": 10000, "adsPerOrder": 12000, "packaging": 3000,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 3000 }
+        ]
+      },
+      "expected": { "feeTotal": 18000, "totalCost": 113000, "profit": 37000, "marginPercent": 24.7 }
+    },
+    {
+      "name": "Chỉ nhập giá bán và giá vốn, các trường khác bằng 0",
+      "input": { "price": 150000, "cost": 70000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 3000 }
+        ] },
+      "expected": { "feeTotal": 18000, "totalCost": 88000, "profit": 62000, "marginPercent": 41.3 }
+    }
+  ],
+  "US-04_tinh_nguoc": [
+    { "name": "Theo biên lãi", "input": { "fixedCost": 98000, "percentFees": 0.10, "targetMargin": 0.30 },
+      "expected": { "rawPrice": 163333, "suggestedPrice": 164000, "profit": 49600, "marginPercent": 30.2 },
+      "rounding": "Làm tròn lên bội số 1.000 đ" },
+    { "name": "Theo số tiền lãi", "input": { "fixedCost": 98000, "percentFees": 0.10, "targetProfit": 40000 },
+      "expected": { "suggestedPrice": 154000 } },
+    { "name": "Không có nghiệm", "input": { "fixedCost": 98000, "percentFees": 0.10, "targetMargin": 0.90 },
+      "expected": { "error": "NO_PRICE" } }
+  ],
+  "US-05_khuyen_mai": [
+    { "name": "Giảm 20%",
+      "input": { "price": 150000, "cost": 70000, "percentFees": 0.10, "fixedFee": 3000, "adsPerOrder": 12000, "packaging": 3000, "discount": { "type": "percent", "value": 0.20 } },
+      "expected": { "priceAfter": 120000, "profitBefore": 47000, "profitAfter": 20000, "marginAfterPercent": 16.7, "maxDiscountPercent": 34.8, "orderMultiplier": 2.35 } },
+    { "name": "Mua 2 tặng 1",
+      "input": { "price": 150000, "cost": 70000, "percentFees": 0.10, "fixedFee": 3000, "adsPerOrder": 12000, "packaging": 3000, "discount": { "type": "buyXgetY", "x": 2, "y": 1 } },
+      "expected": { "orderProfit": 42000 } }
+  ],
+  "US-06_quang_cao": [
+    { "input": { "price": 150000, "profitBeforeAds": 49000, "targetProfit": 20000, "runningRoas": 4.0, "dailyBudget": 500000 },
+      "expected": { "breakEvenRoas": 3.06, "maxSpendPerOrder": 49000, "targetSpendPerOrder": 29000, "targetRoas": 5.17, "actualSpendPerOrder": 37500, "profitAfterAds": 11500, "dailyProfitApprox": 153000, "status": "PROFIT_BELOW_TARGET" } }
+  ],
+  "US-07_gia_handmade": [
+    { "name": "Nến thơm 200 g",
+      "input": { "materials": [24000, 30000, 18000, 5000], "laborMinutes": 20, "laborRatePerHour": 60000, "overheadRate": 0.10, "wholesaleFactor": 1.5, "retailFactor": 2 },
+      "expected": { "materialTotal": 77000, "labor": 20000, "overhead": 9700, "unitCost": 106700, "wholesalePrice": 160000, "retailPrice": 213000, "wholesaleProfit": 53300, "wholesaleMarginPercent": 33.3, "retailProfit": 106300, "retailMarginPercent": 49.9 },
+      "rounding": "Giá sỉ và giá lẻ làm tròn đến 1.000 đ gần nhất" },
+    { "name": "Chi phí một dòng vật tư", "input": { "packPrice": 120000, "packSize": 1, "packUnit": "kg", "used": 200, "usedUnit": "g" }, "expected": { "lineCost": 24000 } }
+  ],
+  "US-13_gia_von_mon": [
+    { "name": "Trà sữa trân châu M",
+      "input": { "ingredients": [2400, 2700, 500, 2400], "wasteRate": 0.05, "packaging": 1800, "price": 30000, "channelCommission": 0.25, "targetCostRatio": 0.30 },
+      "expected": { "unitCost": 10200, "costRatioPercent": 34, "grossProfit": 19800, "grossProfitViaChannel": 12300, "suggestedPrice": 34000 } }
+  ],
+  "US-14_nhap_hang": [
+    { "input": { "quantity": 50, "unitPriceCny": 25, "exchangeRate": 3650, "buyingFeeRate": 0.03, "domesticShippingCny": 30, "weightKg": 12, "shippingPerKg": 28000 },
+      "expected": { "goods": 4562500, "buyingFee": 136875, "domesticShipping": 109500, "internationalShipping": 336000, "total": 5144875, "unitCost": 102900 },
+      "rounding": "Giá vốn mỗi sản phẩm làm tròn lên 100 đ" }
+  ],
+  "US-16_bao_gia": [
+    { "input": { "items": [ { "qty": 2, "unitPrice": 150000 }, { "qty": 1, "unitPrice": 350000 }, { "qty": 1, "unitPrice": 180000 } ], "discount": 30000 },
+      "expected": { "subtotal": 830000, "total": 800000 } }
+  ],
+  "US-17_chu_tro": [
+    { "input": { "rent": 2500000, "electricOld": 1250, "electricNew": 1338, "electricRate": 3800, "people": 2, "waterPerPerson": 100000, "fixedFees": 150000 },
+      "expected": { "electricUsed": 88, "electric": 334400, "water": 200000, "total": 3184400 } }
+  ],
+  "US-18_gia_cong": [
+    { "input": { "targetIncome": 20000000, "fixedCosts": 3000000, "workDays": 20, "billableHoursPerDay": 5, "projectHours": 30, "contingency": 0.20 },
+      "expected": { "billableHours": 100, "hourlyRate": 230000, "projectBase": 6900000, "projectPrice": 8280000 } }
+  ],
+  "US-19_du_toan": [
+    { "name": "Lát nền", "input": { "length": 5, "width": 4, "tileSizeM": 0.6, "wasteRate": 0.05, "tilesPerBox": 4 }, "expected": { "area": 20, "tiles": 59, "boxes": 15 } },
+    { "name": "Sơn tường", "input": { "wallArea": 54, "openingsArea": 4, "coats": 2, "coverageM2PerLitre": 10 }, "expected": { "paintArea": 50, "litres": 10 } }
+  ],
+  "US-20_luong_ca": [
+    { "input": { "monthlySalary": 7800000, "standardDays": 26, "hoursPerDay": 8, "overtimeWeekdayHours": 10, "nightHours": 40, "overtimeRestDayHours": 8, "allowance": 500000,
+        "factors": { "overtimeWeekday": 1.5, "overtimeRestDay": 2.0, "overtimeHoliday": 3.0, "nightExtra": 0.3 } },
+      "expected": { "hourlyRate": 37500, "overtimeWeekday": 562500, "night": 450000, "overtimeRestDay": 600000, "total": 9912500 } }
+  ],
+  "US-21_gross_net": [
+    { "assumption": true,
+      "input": { "gross": 20000000, "dependants": 0, "insuranceRate": 0.105, "personalDeduction": 15500000, "firstBracketRate": 0.05 },
+      "expected": { "insurance": 2100000, "incomeBeforeTax": 17900000, "taxableIncome": 2400000, "tax": 120000, "net": 17780000 } }
+  ],
+  "US-22_tai_xe": [
+    { "input": { "revenue": 620000, "commissionRate": 0.25, "km": 120, "hours": 9, "fuel": 55000, "depreciationPerKm": 350, "otherCosts": 40000 },
+      "expected": { "commission": 155000, "depreciation": 42000, "profit": 328000, "profitPerHour": 36400, "profitPerKm": 2700 },
+      "rounding": "Mỗi giờ và mỗi km làm tròn xuống 100 đ" }
+  ],
+  "US-23_chia_tien_tro": [
+    { "input": { "total": 5000000, "method": "byDays", "people": [ { "name": "An", "days": 30 }, { "name": "Bình", "days": 30 }, { "name": "Chi", "days": 15 } ] },
+      "expected": { "shares": [2000000, 2000000, 1000000] } }
+  ],
+  "US-24_lai_vay": [
+    { "name": "Lãi phẳng 1,5% mỗi tháng",
+      "input": { "principal": 12000000, "months": 12, "flatMonthlyRate": 0.015, "fees": 0 },
+      "expected": { "monthlyPayment": 1180000, "totalInterest": 2160000, "totalPaid": 14160000, "effectiveMonthlyPercent": 2.64, "effectiveAnnualPercent": 36.8 },
+      "note": "Lãi suất thực năm = (1 + lãi tháng)^12 − 1, với lãi tháng là tỷ suất hoàn vốn của dòng tiền" },
+    { "name": "Lãi 0%, không phí", "input": { "principal": 12000000, "months": 12, "flatMonthlyRate": 0, "fees": 0 }, "expected": { "effectiveAnnualPercent": 0 } }
+  ],
+  "US-25_hui": [
+    { "input": { "shares": 10, "amountPerShare": 2000000, "period": 3, "bid": 150000, "organiserFee": 1000000 },
+      "expected": { "paidByAlreadyDrawn": 4000000, "paidByNotDrawn": 12950000, "collected": 16950000, "payout": 15950000 } }
+  ],
+  "US-26_so_no": [
+    { "input": { "balances": [1250000, 430000, 1500000] }, "expected": { "total": 3180000 } }
+  ],
+  "US-28_so_gia": [
+    { "input": { "options": [ { "price": 32000, "amount": 900, "unit": "ml" }, { "price": 49000, "amount": 1.5, "unit": "l" } ] },
+      "expected": { "per100ml": [3556, 3267], "cheaperIndex": 1, "cheaperByPercent": 8.1 } }
+  ],
+  "US-29_bao_hiem_that_nghiep": [
+    { "assumption": true,
+      "input": { "averageSalary": 8000000, "monthsContributed": 50, "benefitRate": 0.60, "baseMonths": 3, "baseThresholdMonths": 36, "extraMonthPerMonths": 12 },
+      "expected": { "monthlyBenefit": 4800000, "months": 4, "total": 19200000 } }
+  ],
+  "US-30_thue_ho_kinh_doanh": [
+    { "assumption": true,
+      "input": { "annualRevenue": 1200000000, "vatRate": 0.01, "pitRate": 0.005 },
+      "expected": { "vat": 12000000, "pit": 6000000, "total": 18000000, "monthlyReserve": 1500000 } }
+  ],
+  "US-31_chi_phi_xe": [
+    { "input": { "litres": 28, "km": 420, "fuelCost": 588000, "maintenanceCost": 1200000, "maintenanceKm": 5000, "monthKm": 1250, "oilIntervalKm": 5000, "lastOilChangeKm": 42000, "odometerKm": 46300 },
+      "expected": { "litresPer100km": 6.7, "fuelPerKm": 1400, "maintenancePerKm": 240, "costPerKm": 1640, "monthCost": 2050000, "kmUntilOilChange": 700 } }
+  ]
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giá vốn món</title>
+<meta name="viewport" content="width=390, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#036AA8}a:hover{color:#035A8F}
+.s{width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#0B2A3D;background: #EAF4F9}
+.hd{padding:52px 8px 4px;display:flex;align-items:center;gap:4px}
+.bk{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.t{margin:0;font-size:20px;font-weight:700}
+.g{margin:10px 20px 0;padding:0 14px;border-radius:20px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);box-shadow:0 8px 28px rgba(4,135,217,.1);display:flex;flex-direction:column}
+.r{display:flex;align-items:center;gap:10px;min-height:46px;font-size:15px;border-top:1px solid rgba(4,135,217,.1)}
+.r:first-child{border-top:0}
+.l{flex-grow:1;display:flex;flex-direction:column}
+.m{font-size:12px;color:#48606E}
+.n{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.cap{font-size:13px;font-weight:600;color:#48606E;text-transform:uppercase;letter-spacing:.6px}
+.res{margin-top:auto;padding:18px 20px 28px;border-radius:28px 28px 0 0;color:#fff;background:#0476BF;box-shadow:0 -8px 32px rgba(4,135,217,.25);display:flex;flex-direction:column;gap:12px}
+.big{font-size:34px;line-height:40px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:#EAF6FC}
+.pk{color:#FFE08A;font-weight:700}
+.row{display:flex;gap:8px}
+.tile{flex:1 1 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;flex-direction:column;gap:2px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;height:48px;border-radius:14px;text-align:center;font-size:15px;font-weight:600;background:#F2C84B;color:#0B2A3D}
+.bo{background:none;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+</style>
+</head>
+<body>
+<div class="s">
+<div class="hd">
+<a class="bk" href="02-trang-chu.html" aria-label="Quay lại"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B2A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="l"><span class="m">Giá vốn món</span><h1 class="t">Trà sữa trân châu M</h1></div>
+</div>
+<div class="g">
+<div class="r"><span class="l cap">Nguyên liệu</span><span class="n">8.000 đ</span></div>
+<div class="r"><span class="l">Trà đen<span class="m">8 g · gói 500 g giá 150.000 đ</span></span><span class="n">2.400 đ</span></div>
+<div class="r"><span class="l">Bột kem<span class="m">30 g · gói 1 kg giá 90.000 đ</span></span><span class="n">2.700 đ</span></div>
+<div class="r"><span class="l">Đường<span class="m">20 g · gói 1 kg giá 25.000 đ</span></span><span class="n">500 đ</span></div>
+<div class="r"><span class="l">Trân châu<span class="m">40 g · gói 1 kg giá 60.000 đ</span></span><span class="n">2.400 đ</span></div>
+<button type="button" class="r" style="all: unset; box-sizing: border-box; cursor: pointer; min-height: 44px; border-top: 1px solid rgba(4,135,217,.1); font-size: 14px; font-weight: 600; color: #036AA8; display: flex; align-items: center">+ Thêm nguyên liệu từ kho</button>
+</div>
+<div class="g">
+<div class="r"><span class="l">Hao hụt<span class="m">5% của nguyên liệu</span></span><span class="n">400 đ</span></div>
+<div class="r"><span class="l">Bao bì<span class="m">Ly, nắp, ống hút</span></span><span class="n">1.800 đ</span></div>
+<div class="r"><label class="l" for="gia-ban-mon" style="font-weight: 500">Giá bán</label><input id="gia-ban-mon" inputmode="numeric" value="30.000 đ" style="all: unset; width: 110px; text-align: right; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums"></div>
+</div>
+<div class="res">
+<div class="row" style="align-items: flex-end">
+<div class="l"><span class="sub">Giá vốn một ly</span><span class="big">10.200 đ</span></div>
+<div style="text-align: right; padding-bottom: 4px"><div class="sub">Tỷ lệ giá vốn</div><div class="pk" style="font-size: 20px">34%</div></div>
+</div>
+<div class="row">
+<div class="tile"><span class="sub">Bán tại quán</span><span class="n" style="font-size: 20px">+19.800 đ</span><span class="sub">Lãi gộp mỗi ly</span></div>
+<div class="tile"><span class="sub">App giao đồ ăn · −25%</span><span class="n" style="font-size: 20px">+12.300 đ</span><span class="sub">Lãi gộp mỗi ly</span></div>
+</div>
+<div class="sub">Muốn tỷ lệ giá vốn 30%: bán <span class="pk">34.000 đ</span></div>
+<div class="row"><button type="button" class="btn">Lưu món</button><a class="btn bo" href="09-chia-se-anh.html" style="display: flex; align-items: center; justify-content: center; text-decoration: none">Chia sẻ</a></div>
+</div>
+</div>
+</body>
+</html>
