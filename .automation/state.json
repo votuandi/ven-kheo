@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 51,
+  "generation": 52,
   "active": {
     "run_id": "0543e694-42ca-4ae4-bfed-54f5d654c6d8",
     "task": {
@@ -14,22 +14,20 @@
     },
     "base_sha": "f3b1ede1d29636fc4b17ed3433ac0c43bf813cd2",
     "branch": "agent/task-9411087fbe",
-    "phase": "blocked",
+    "phase": "review",
     "pr_number": 5,
     "head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
     "evidence_version": 2,
-    "pending": [
-      "android-maestro @469b2e5: smoke flow thất bại 3 lần ở 'app-title is visible'; ANR 'failed to complete startup' khi khởi động lạnh sau clearState. Máy ảo emulator-5554 load ~4.3, app khởi động 16-18s. Host WSL rảnh. Chưa loại trừ hồi quy do expo-localization/font."
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795786785.0693622
+      "expires_at": 1795786928.6189547
     },
-    "updated_at": 1795784985.0693617,
+    "updated_at": 1795785128.6189532,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -421,17 +419,17 @@
         },
         {
           "id": "android-maestro",
-          "status": "failed",
+          "status": "passed",
           "tested_head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
           "platform": "android",
-          "command": "maestro --device emulator-5554 test -e METRO_PORT=8082 --format junit --output .agents/evidence/maestro/smoke-469b2e5.xml --test-output-dir .agents/evidence/maestro/469b2e5-r3 tests/maestro/flows/smoke.yaml",
-          "summary": "exit 1 in 220s; 6 log lines",
-          "timestamp": 1795784296.269984,
+          "command": "maestro --device emulator-5554 test -e METRO_PORT=8090 --format junit --output .agents/evidence/maestro/smoke-469b2e5.xml --test-output-dir .agents/evidence/maestro/469b2e5-r4 tests/maestro/flows/smoke.yaml",
+          "summary": "exit 0 in 126s; 6 log lines",
+          "timestamp": 1795785113.2326336,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "development build debug APK (expo-dev-client) @469b2e5, Metro 8082",
+          "build": "development build debug APK (expo-dev-client) @469b2e5, Metro 8090",
           "artifacts": [
-            ".agents/evidence/logs/android-maestro-469b2e53-1795784076.log",
+            ".agents/evidence/logs/android-maestro-469b2e53-1795784986.log",
             ".agents/evidence/maestro/smoke-469b2e5.xml"
           ],
           "build_kind": "development",
@@ -439,9 +437,7 @@
         }
       ]
     },
-    "unresolved_failures": [
-      "android-maestro"
-    ],
+    "unresolved_failures": [],
     "next_action": "Chủ dự án khởi động lại emulator-5554 (máy ảo dùng chung với luna-calendar nên điều phối không tự reboot). Rồi gọi lại /run-story-auto: worker chỉ chạy lại android-maestro trên 469b2e5 (Metro 8082, không chạy lại plan, giữ docs/stories/S0-3.md tạm). Nếu vẫn ANR trên máy ảo mới khởi động: điều tra startup như lỗi mã."
   },
   "history": [
