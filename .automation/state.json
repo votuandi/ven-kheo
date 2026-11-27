@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 52,
+  "generation": 53,
   "active": {
     "run_id": "0543e694-42ca-4ae4-bfed-54f5d654c6d8",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795786928.6189547
+      "expires_at": 1795786945.2957737
     },
-    "updated_at": 1795785128.6189532,
+    "updated_at": 1795785145.2957733,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -438,7 +438,7 @@
       ]
     },
     "unresolved_failures": [],
-    "next_action": "Chủ dự án khởi động lại emulator-5554 (máy ảo dùng chung với luna-calendar nên điều phối không tự reboot). Rồi gọi lại /run-story-auto: worker chỉ chạy lại android-maestro trên 469b2e5 (Metro 8082, không chạy lại plan, giữ docs/stories/S0-3.md tạm). Nếu vẫn ANR trên máy ảo mới khởi động: điều tra startup như lỗi mã."
+    "next_action": null
   },
   "history": [
     {
