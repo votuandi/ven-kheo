@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 29,
+  "generation": 30,
   "active": {
     "run_id": "e9034fa7-3d0e-4b35-9947-d39e71e92353",
     "task": {
@@ -14,22 +14,19 @@
     },
     "base_sha": "ca71db39b6a2bfa234066d582f45dc75bc53c558",
     "branch": "agent/task-9d8ec5b41c",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 4,
     "head_sha": "70056ae403ec6a51df721b849a2cbb738104ca4f",
     "evidence_version": 2,
     "pending": [
-      "android-maestro: Maestro báo emulator-5554 not connected dù adb thấy device; thiết bị OVQCZLDISC7SIB4H offline trên adb server Windows. Cần chủ dự án rút/cắm lại hoặc gỡ thiết bị offline (không kill-server), rồi chạy lại smoke.yaml ở 70056ae"
+      "android-maestro @70056ae: Maestro báo emulator-5554 not connected trong khi adb thấy máy ảo; nghi do điện thoại OVQCZLDISC7SIB4H offline trên adb server Windows (adb reconnect offline không giúp)"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795783382.3909683
-    },
-    "updated_at": 1795781582.3909676,
+    "lease": null,
+    "updated_at": 1795781623.439778,
     "unresolved_failures": [
       "android-maestro"
     ],
@@ -413,7 +410,8 @@
           "device_kind": "emulator"
         }
       ]
-    }
+    },
+    "next_action": "Chủ dự án rút/cắm lại hoặc mở khóa và cho phép USB debugging trên OVQCZLDISC7SIB4H (hoặc rút hẳn). Rồi gọi lại /run-story-auto: worker chạy Metro 8082, adb -s emulator-5554 reverse tcp:8082 tcp:8082, run-check android-maestro trên 70056ae (không chạy lại plan; giữ docs/stories/S0-2.md tạm)."
   },
   "history": [
     {
