@@ -1,0 +1,108 @@
+// Nơi duy nhất định dạng, phân tích và làm tròn tiền. Tiền là số nguyên đồng.
+// Mọi hàm ở đây là hàm thuần, không đọc ngôn ngữ máy hay cấu hình.
+
+const CURRENCY = 'đ';
+const THOUSANDS = '.';
+const DECIMAL = ',';
+
+export type RoundMode = 'up' | 'down' | 'nearest';
+
+export type RoundOptions = {
+  /** Bội số làm tròn, số nguyên dương đồng: 1, 100, 1000… */
+  step?: number;
+  /** `up` và `down` theo trục số; `nearest` lấy nửa ra xa số 0. */
+  mode?: RoundMode;
+};
+
+function assertMoney(value: number): void {
+  if (!Number.isSafeInteger(value)) {
+    throw new RangeError(`Tiền phải là số nguyên đồng an toàn, nhận ${value}`);
+  }
+}
+
+function groupDigits(digits: string): string {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, THOUSANDS);
+}
+
+/** `150000` → `150.000`. Dùng cho ô nhập và chỗ đã có chữ "đ" riêng. */
+export function formatNumber(value: number): string {
+  assertMoney(value);
+  if (value === 0) return '0';
+  const sign = value < 0 ? '-' : '';
+  return sign + groupDigits(String(Math.abs(value)));
+}
+
+/** `150000` → `150.000 đ`; `-37000` → `-37.000 đ`. */
+export function formatMoney(value: number): string {
+  return `${formatNumber(value)} ${CURRENCY}`;
+}
+
+/**
+ * Đọc số tiền người dùng gõ hoặc dán: `150000`, `150.000`, `150.000 đ`, `1 500 000`, `-37.000`.
+ * Bỏ trống trả `null`. Chuỗi không phải số nguyên đồng (chữ, dấu phẩy thập phân,
+ * nhóm nghìn sai, vượt số an toàn) cũng trả `null`.
+ */
+export function parseMoney(text: string): number | null {
+  const compact = text.replace(/\s/g, '').replace(/[đ₫]$/i, '');
+  if (compact === '') return null;
+  if (!/^-?(\d+|\d{1,3}(\.\d{3})+)$/.test(compact)) return null;
+  const value = Number(compact.replaceAll(THOUSANDS, ''));
+  if (!Number.isSafeInteger(value)) return null;
+  return value === 0 ? 0 : value;
+}
+
+/** Như `parseMoney`, nhưng ô bỏ trống hoặc không hợp lệ tính là 0. */
+export function parseMoneyOrZero(text: string): number {
+  return parseMoney(text) ?? 0;
+}
+
+/** Số chữ số tối đa của ô nhập, để giá trị luôn là số nguyên an toàn. */
+const MAX_INPUT_DIGITS = 15;
+
+/**
+ * Định dạng lại chuỗi trong ô nhập khi đang gõ: chỉ giữ chữ số, bỏ số 0 đầu, thêm dấu chấm.
+ * `1500` → `1.500`; `''` → `''`. Ô nhập tiền chỉ nhận số không âm.
+ */
+export function formatMoneyInput(text: string): string {
+  const digits = text.replace(/\D/g, '').slice(0, MAX_INPUT_DIGITS);
+  if (digits === '') return '';
+  return groupDigits(digits.replace(/^0+(?=\d)/, ''));
+}
+
+/** Sai số số thực cho phép khi so một thương với số nguyên gần nhất. */
+function snapToInteger(quotient: number): number {
+  const nearest = Math.round(quotient);
+  const tolerance = Math.max(1e-9, Math.abs(quotient) * Number.EPSILON * 16);
+  return Math.abs(quotient - nearest) <= tolerance ? nearest : quotient;
+}
+
+/**
+ * Làm tròn một giá trị (có thể là số thực sau phép nhân phần trăm) về số nguyên đồng,
+ * bội số `step`. Gọi một lần ở cuối phép tính. Mặc định gần nhất đến 1 đ.
+ */
+export function roundMoney(value: number, { step = 1, mode = 'nearest' }: RoundOptions = {}): number {
+  if (!Number.isFinite(value)) throw new RangeError(`Không làm tròn được ${value}`);
+  if (!Number.isSafeInteger(step) || step <= 0) {
+    throw new RangeError(`Bội số làm tròn phải là số nguyên dương, nhận ${step}`);
+  }
+  const quotient = snapToInteger(value / step);
+  let units: number;
+  if (mode === 'up') units = Math.ceil(quotient);
+  else if (mode === 'down') units = Math.floor(quotient);
+  else units = Math.sign(quotient) * Math.round(Math.abs(quotient));
+  const result = units * step;
+  assertMoney(result);
+  return result === 0 ? 0 : result;
+}
+
+/** Tỷ lệ thập phân → phần trăm một chữ số thập phân: `0.2467` → `24,7%`, `0.1` → `10%`. */
+export function formatPercent(rate: number): string {
+  if (!Number.isFinite(rate)) throw new RangeError(`Tỷ lệ không hợp lệ: ${rate}`);
+  const tenths = Math.sign(rate) * Math.round(snapToInteger(Math.abs(rate) * 1000));
+  if (tenths === 0) return '0%';
+  const sign = tenths < 0 ? '-' : '';
+  const abs = Math.abs(tenths);
+  const whole = groupDigits(String(Math.floor(abs / 10)));
+  const fraction = abs % 10;
+  return `${sign}${whole}${fraction === 0 ? '' : DECIMAL + fraction}%`;
+}

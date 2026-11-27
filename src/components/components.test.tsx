@@ -59,6 +59,9 @@ describe('MoneyInputRow', () => {
     await userEvent.setup().type(input, '150');
     expect(onChangeText).toHaveBeenLastCalledWith('150');
     expect(input).toHaveDisplayValue('150');
+    await userEvent.setup().type(input, '000');
+    expect(onChangeText).toHaveBeenLastCalledWith('150.000');
+    expect(input).toHaveDisplayValue('150.000');
   });
 
   it('hiện giá trị được truyền vào', async () => {

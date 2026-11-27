@@ -1,12 +1,14 @@
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
 
+import { formatMoneyInput } from '@/core/money';
 import { fontFamilies, useTheme } from '@/theme';
 
 type Props = {
   label: string;
-  /** Chuỗi đang hiển thị trong ô. Phân tích và định dạng tiền làm ở src/core/money.ts. */
+  /** Chuỗi đang hiển thị trong ô. Đọc ra số bằng `parseMoney` trong src/core/money.ts. */
   value: string;
+  /** Nhận chuỗi đã định dạng lại khi gõ (`150000` → `150.000`), chỉ gồm chữ số không âm. */
   onChangeText: (text: string) => void;
   /** Ô chính (giá bán, giá vốn) đậm hơn ô phụ. */
   emphasis?: 'primary' | 'secondary';
@@ -53,7 +55,7 @@ export function MoneyInputRow({
         testID={testID}
         accessibilityLabel={label}
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(text) => onChangeText(formatMoneyInput(text))}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textSecondary}
         keyboardType="number-pad"
