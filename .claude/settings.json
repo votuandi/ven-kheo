@@ -1,0 +1,9 @@
+{
+  "disabledMcpjsonServers": [
+    "maestro",
+    "expo",
+    "appllama",
+    "revenuecat",
+    "github"
+  ]
+}

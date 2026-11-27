@@ -1,107 +1,106 @@
 # Hướng dẫn cho agent
 
-Repo này chứa kế hoạch, user story và thiết kế của **Vén Khéo**, một app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Chưa có mã nguồn app. Việc của bạn là xây app theo các tài liệu ở đây.
+**Vén Khéo** là app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Kế hoạch, user story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong backlog. Phạm vi hiện tại là **Bản 1.0** (US-01 đến US-12); không làm story của bản sau khi chủ dự án chưa yêu cầu.
+
+Tệp này được nạp vào mọi phiên, nên chỉ chứa những gì luôn cần. Chi tiết nằm ở các tệp được trỏ tới; chỉ mở khi việc đang làm cần đến.
 
 ## Đọc gì, khi nào
 
-Chỉ đọc phần cần cho việc đang làm. Không đọc lại tệp chưa đổi trong cùng session.
+| Khi | Đọc |
+| --- | --- |
+| Bắt đầu một việc | `docs/backlog.md`, rồi đúng một tệp `docs/stories/US-XX.md` |
+| Trước khi viết mã | `docs/agents/rules.md` |
+| Làm giao diện | `design/mockups/NN-*.html` của đúng màn đó, `design/tokens.json`, `design/voice.md` |
+| Viết hàm tính | `python3 spec/vectors.py US-XX` (không mở cả `spec/test-vectors.json`), `spec/README.md` cho helper test |
+| Chạy kiểm tra, viết luồng Maestro | `docs/agents/verification.md` |
+| Cần bối cảnh sản phẩm hoặc gói bán | `docs/01-ke-hoach-san-pham.md` |
+| Làm story sau bản 1.0 | `docs/02-ke-hoach-phat-hanh.md` |
 
-**Luôn đọc khi làm một story**
+Không đọc cả thư mục `docs/stories/`, `design/mockups/` hay `.agents/skills/`.
 
-1. `docs/planning/backlog.md`: thứ tự làm, phụ thuộc, mockup, trạng thái. Đây là nguồn duy nhất về thứ tự.
-2. `docs/conventions.md`: quy ước chung cho mọi story.
-3. `docs/stories/US-XX.md`: **chỉ story đang làm**. Không mở story khác trừ khi story này phụ thuộc trực tiếp và cần đối chiếu một AC cụ thể.
-4. Vector của đúng module: `python3 spec/vectors.py US-03` (xem `spec/README.md`). Không đọc cả `spec/test-vectors.json`.
+## Công nghệ đã chốt
 
-**Đọc khi làm giao diện**
+Cùng stack với app lịch âm (`votuandi/luna-calendar`):
 
-- `design/README.md`, `design/tokens.json` và mockup HTML cùng số trong `design/mockups/`. Quy tắc dùng mockup và ảnh ở mục "Mockup và ảnh" bên dưới.
+- Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict (`extends: expo/tsconfig.base`), Expo Router. Node theo `.nvmrc`, npm.
+- Development build (`expo-dev-client`); không dùng Expo Go làm bằng chứng native. Control native: `@expo/ui`.
+- Kiểm thử: `tsc --noEmit`, `expo lint` (`eslint-config-expo`), Jest với `jest-expo`, React Native Testing Library.
+- Lưu trữ: SQLite trên máy (`expo-sqlite`). Không backend, không đăng nhập. Ngôn ngữ: `expo-localization` và tệp dịch của app.
+- Mua trong app: RevenueCat (chủ dự án đã xác nhận), các sản phẩm không tiêu hao (gói Người bán, gói Trọn bộ).
+- Giao diện: bản 1.0 chỉ có giao diện sáng. Giao diện tối là US-32, làm sau; theme phải sẵn sàng cho nó từ Sprint 0.
+- Font: Be Vietnam Pro qua `expo-font` và `@expo-google-fonts/be-vietnam-pro`.
 
-**Chỉ đọc khi cần**
+**Khác với luna-calendar:** Luna cấm SDK phân tích và quảng cáo; quy tắc đó không áp dụng ở đây. Vén Khéo gửi sự kiện đo lường (chỉ mã module và loại thao tác), có quảng cáo ở bản miễn phí, và tải tệp cấu hình từ hosting tĩnh. Nhà cung cấp cho ba việc này chưa chốt; hỏi chủ dự án trước khi chọn.
 
-- `docs/planning/01-ke-hoach-san-pham.md`: bối cảnh sản phẩm, gói bán, sự kiện đo lường. Phần kiến trúc đã tóm tắt ở mục "Stack và kiến trúc" bên dưới.
-- `docs/planning/03-ke-hoach-phat-hanh-va-user-stories-sau-v1.0.md`: kế hoạch và điều kiện của các bản sau 1.0.
-- `docs/agents/verification.md`: khi chạy kiểm tra, viết Maestro flow hoặc bàn giao cho reviewer.
+## Câu hỏi mở không chặn triển khai
 
-**Không cần đọc**
+Chúng chặn phát hành. Danh sách đầy đủ ở cuối `docs/backlog.md`.
 
-- Repo `votuandi/luna-calendar`: stack đã ghi bên dưới. Chỉ mở `package.json` của repo đó khi cần đối chiếu phiên bản.
-- `design/screenshots/`: chỉ mở theo mục "Mockup và ảnh".
+- **Mức phí sàn thật** (US-10): dùng bảng phí minh họa từ mockup và test vector, đánh dấu `"sample": true` trong tệp cấu hình. Không phát hành khi còn `sample`.
+- **Mã sản phẩm mua trong app** (US-11): giá trị giữ chỗ trong cấu hình. Không phát hành khi còn giá trị giữ chỗ.
+- **Nhà cung cấp đo lường, quảng cáo, hosting cấu hình**: đi qua một lớp giao diện duy nhất, bản hiện tại ghi cục bộ hoặc không làm gì; URL cấu hình đặt được. Không cài SDK của bên nào khi chưa chốt.
+- **Giá nâng cấp Người bán lên Trọn bộ** (US-11, AC 10): hỏi khi bắt đầu US-11.
+- Số liệu pháp lý ở US-21, US-29, US-30 là giả định minh họa; US-25 (Hụi) cần rà soát pháp luật và chính sách store trước khi làm.
 
-## Phạm vi hiện tại
+Thêm thư viện bằng `npx expo install`. Không đổi stack, không thêm thư viện trạng thái hay bộ UI kit khi chưa có lý do ghi trong PR.
 
-Chỉ làm **bản 1.0: US-01 đến US-12**, theo đúng thứ tự trong `backlog.md`. Không làm story của bản sau khi chưa được chủ dự án yêu cầu. Các bản sau có điều kiện kích hoạt dựa trên số liệu người dùng.
+## Môi trường
 
-## Stack và kiến trúc
+- Code trên Windows WSL. Mặc định phát triển và kiểm trên máy ảo Android.
+- iOS build trên Mac sau; phần kiểm iOS chưa chạy được ghi thành nợ, không ghi là đã đạt (`docs/agents/ios-regression.md`).
+- Apple ID miễn phí không cho dùng In-App Purchase. Đặt entitlement này sau một biến cấu hình trong `app.config.ts`.
 
-Theo kế hoạch (`01-ke-hoach-san-pham.md`, mục Kiến trúc), dùng lại stack và quy trình build của `votuandi/luna-calendar`. Không chọn công nghệ mới. Tại thời điểm 12/11/2026, stack đó là:
+## Quy tắc không được phá
 
-- Expo SDK 58 (`expo ~58.0.24`), React Native 0.88, React 19.3, TypeScript strict (`extends: expo/tsconfig.base`).
-- Development build (`expo-dev-client`), không dựa vào Expo Go cho kiểm chứng native.
-- Lưu trữ cục bộ: `expo-sqlite`. Ngôn ngữ: `expo-localization` cùng tệp dịch của app. Font: `expo-font` và `@expo-google-fonts/be-vietnam-pro`. Control native: `@expo/ui`.
-- Kiểm tra: `tsc --noEmit`, `expo lint` (`eslint-config-expo`), Jest với `jest-expo` và `@testing-library/react-native`.
-- Mua trong app: RevenueCat, mua một lần (US-11).
-- Thêm thư viện bằng `npx expo install` để có phiên bản tương thích với SDK.
+1. **Hàm tính là hàm thuần**, mỗi module một tệp `calc.ts`, không đọc trạng thái toàn cục, giờ máy hay cấu hình. Mọi tham số đi qua đối số.
+2. **Test trước giao diện.** Hàm tính phải qua toàn bộ vector của story trong `spec/test-vectors.json` trước khi dựng màn hình.
+3. **Tiền là số nguyên đồng.** Không cộng trừ tiền bằng số thực. Hiển thị dạng `150.000 đ`. Quy tắc làm tròn theo AC và test vector.
+4. **Không viết cứng mức phí, hệ số, thuế suất.** Chúng nằm trong tệp cấu hình có số phiên bản (US-10), kèm một bản đóng gói sẵn.
+5. **Chạy được khi mất mạng**, trừ mua gói và tải cấu hình mới.
+6. **Không gửi tên sản phẩm hay số tiền của người dùng đi đâu.** Sự kiện đo lường chỉ mang mã module và loại thao tác.
+7. **Thêm module không sửa vỏ app.** Module đăng ký vào sổ module (US-02).
+8. **Mọi màu, cỡ chữ, khoảng cách đi qua theme.** Không viết mã màu trong màn hình. Chuỗi hiển thị nằm trong tệp ngôn ngữ.
+9. **Một lớp quyền duy nhất** quyết định tính năng trả phí; màn hình không tự kiểm gói.
 
-Kiến trúc: vỏ app và sổ module; mỗi module khai báo trường nhập, một hàm tính thuần, màn kết quả và kiểu bản ghi. Dữ liệu lưu trên máy, không đăng nhập. Bảng phí và hệ số nằm trong tệp JSON có số phiên bản, có bản đóng gói sẵn. Bản 1.0 không có backend.
+## Skill
 
-**Khác với luna-calendar.** Luna cấm SDK phân tích và quảng cáo; quy tắc đó **không** áp dụng ở đây. Vén Khéo cần gửi sự kiện đo lường (chỉ mã module và loại thao tác) và tải tệp cấu hình từ hosting tĩnh. Hỏi chủ dự án trước khi chọn nhà cung cấp đo lường, quảng cáo hoặc hosting, và trước khi thêm thư viện có phí hoặc gửi dữ liệu ra khỏi máy.
+Skill gốc ở `.agents/skills/`: Codex đọc trực tiếp, Claude Code thấy qua adapter trong `.claude/skills/`. Subagent review `story-reviewer` có ở cả hai (`.claude/agents/`, `.codex/agents/`). Chỉ nạp skill liên quan.
 
-## Câu hỏi còn mở và cách xử lý
+| Việc | Skill của dự án | Skill bên ngoài đi kèm |
+| --- | --- | --- |
+| Làm một story | `venkheo-story-delivery` | Skill theo lĩnh vực bên dưới |
+| Hàm tính, làm tròn, test vector | `venkheo-calc-correctness` | `react-native-testing` |
+| Thêm một module mới | `venkheo-new-module` | `expo-project-structure` |
+| Màn hình, điều hướng, thiết kế | `venkheo-ui-review` | `expo-overview`, rồi `expo-router`, `expo-ui`, `expo-native-ui`, `expo-design-system`; `appllama-app-design-skill` để soát |
+| Mua gói, quyền, quảng cáo | `venkheo-purchase-validation` | Các skill `revenuecat-*` |
+| Review hoặc gỡ lỗi | `venkheo-review-and-debug` | `react-native-best-practices` khi có số đo |
+| Chuyển động | | `expo-animation` |
+| Build, gửi store | | `expo-dev-client`, `eas-app-stores` |
 
-Không câu hỏi nào dưới đây chặn việc triển khai. Chúng chặn phát hành.
-
-- **Mức phí sàn thật** (US-10). Dùng bảng phí minh họa từ mockup và test vector, đánh dấu `"sample": true` trong tệp cấu hình. Bảng phí thật do chủ dự án cung cấp từ trang chính sách người bán của từng sàn. Không phát hành khi tệp cấu hình còn `sample`.
-- **Mã sản phẩm mua trong app** (US-11). Để trong cấu hình với giá trị giữ chỗ. Không phát hành khi còn giá trị giữ chỗ.
-- **Giá nâng cấp từ gói Người bán lên Trọn bộ** (US-11, AC 10). Hỏi khi bắt đầu US-11.
-- **Nhà cung cấp đo lường và hosting cấu hình.** Cho tới khi được chốt, sự kiện đi qua một lớp giao diện duy nhất có bản ghi cục bộ hoặc bản không làm gì. Bảng phí tải từ một URL cấu hình được.
-
-## Quy tắc bắt buộc
-
-- **Hàm tính là hàm thuần**, tách khỏi giao diện, không đọc trạng thái toàn cục. Mỗi module một tệp hàm tính.
-- **Viết test trước giao diện.** Mỗi hàm tính phải qua toàn bộ vector của module đó trong `spec/test-vectors.json` rồi mới làm màn hình.
-- **Tiền là số nguyên đồng.** Không dùng số thực để lưu hoặc cộng trừ tiền. Hiển thị dạng `150.000 đ`. Quy tắc làm tròn của từng kết quả ghi trong test vector và AC.
-- **Không viết cứng mức phí, hệ số, thuế suất trong mã.** Chúng nằm trong tệp cấu hình có số phiên bản (US-10), kèm một bản đóng gói sẵn để chạy khi mất mạng.
-- **Chạy được khi mất mạng**, trừ mua gói và tải cấu hình mới.
-- **Không gửi tên sản phẩm hay số tiền của người dùng đi đâu.** Sự kiện đo lường chỉ mang mã module và loại thao tác.
-- **Thêm module không sửa vỏ app.** Module đăng ký vào sổ module (US-02).
-- Vùng chạm tối thiểu 44 px. Lãi và lỗ phân biệt bằng dấu, chữ và màu, không chỉ bằng màu.
-- Giao diện tiếng Việt; chuỗi hiển thị để trong tệp ngôn ngữ, không viết cứng trong component.
+Ba skill điều phối chỉ chạy khi chủ dự án gọi rõ: `/setup-repo`, `/run-story-next`, `/run-story-auto` (Codex dùng `$`). Một yêu cầu viết mã thông thường không cấp quyền tự merge hay chạy hết backlog. Hai runner chạy phiên hiện tại như phiên điều phối và giao mỗi task cho subagent `story-worker` (`docs/agents/playbooks/orchestrator.md`). Cách dùng và cách bật MCP: `docs/agents/README.md`.
 
 ## Cách làm một story
 
-1. Đọc `docs/stories/US-XX.md` và các AC của nó. AC là định nghĩa "xong".
-2. Đọc mã nguồn HTML của mockup cùng số trong `design/mockups/`. Ảnh chụp chỉ mở theo mục "Mockup và ảnh".
-3. Viết hàm tính, rồi test chạy thẳng trên vector của module qua helper chung (`spec/README.md`). Không chép số từ vector vào mã test.
-4. Dựng màn hình theo mockup, dùng token trong `design/tokens.json`.
-5. Kiểm từng AC theo `docs/agents/verification.md`. AC nào chưa đạt thì ghi rõ trong mô tả commit hoặc PR, không báo xong.
-6. Một story một nhánh và một PR. Cập nhật cột trạng thái trong `backlog.md`.
+1. Xác định đúng checkbox trong `docs/backlog.md`; đọc story, AC, mockup và phụ thuộc.
+2. Xem mã và test hiện có.
+3. Lập kế hoạch ngắn: ánh xạ từng AC với một kiểm chứng.
+4. Viết test từ AC và test vector trước; với hàm tính, viết ví dụ thất bại trước.
+5. Triển khai. Giao diện theo `docs/agents/playbooks/ui-and-design.md`.
+6. Chạy kiểm tra qua `python3 scripts/agents/workflow.py run-check` (log nằm trên đĩa, chỉ một dòng vào ngữ cảnh); ghi kết quả thật và phần chưa kiểm trên thiết bị.
+7. Review diff; sửa phát hiện có căn cứ và chạy lại kiểm tra bị ảnh hưởng.
+8. Cập nhật ghi chú trong backlog, commit dạng `US-05: tính lãi sau khuyến mãi`, mở PR.
+9. Kiểm CI và bằng chứng ở commit cuối.
 
-**Sau khi US-03 xong**, trước khi làm module tiếp theo: tạo khuôn module (script hoặc skill `add-module`) sinh sẵn phần đăng ký sổ module, form, khối kết quả, bản ghi lưu, test vector và chuỗi dịch theo hợp đồng module đã chốt ở US-02 và US-03. Các module sau dùng khuôn này, chỉ điền trường nhập, công thức và chuỗi hiển thị. Thay đổi khuôn đi PR riêng.
+Định nghĩa hoàn thành nằm trong `docs/02-ke-hoach-phat-hanh.md`. AC nào chưa đạt thì ghi rõ, không báo xong.
 
-## Mockup và ảnh
+**Sau khi US-03 xong**, trước module tiếp theo: tạo khuôn module (skill `venkheo-new-module`) sinh sẵn phần đăng ký sổ module, form, khối kết quả, bản ghi lưu, test vector và chuỗi dịch theo hợp đồng đã chốt ở US-02 và US-03. Thay đổi khuôn đi PR riêng.
 
-- Mã nguồn HTML là nguồn chính cho bố cục, chuỗi và giá trị style. Người dựng màn đọc tệp HTML của màn mình một lần. Màn 01 đến 12 dùng style nội tuyến, nên hãy đọc theo cấu trúc thẻ và đối chiếu giá trị với `design/tokens.json`.
-- Ảnh trong `design/screenshots/` dùng font thay thế. Chỉ mở khi bố cục trong HTML khó hình dung, hoặc khi reviewer cần so nhanh một màn. Mỗi lần xem ảnh 780 × 1688 tốn khoảng 1.500 token.
-- Không mở trình duyệt chỉ để xem font. Không chụp lại mockup.
+Thay đổi hướng dẫn agent, skill hoặc script công cụ đi PR riêng, không trộn vào PR story. Tìm kiếm bằng `rg`; `.ignore` đã loại lockfile và ảnh chụp.
 
 ## Khi tài liệu mâu thuẫn
 
-Thứ tự ưu tiên: AC trong story, rồi `spec/test-vectors.json`, rồi mockup. Nếu AC và test vector khác nhau, dừng lại và hỏi chủ dự án. Mockup là hướng dẫn bố cục, không phải nguồn số liệu.
+Thứ tự ưu tiên: AC trong story, rồi `spec/test-vectors.json`, rồi mockup. Nếu AC và test vector khác nhau, dừng lại và hỏi chủ dự án. Mockup quyết định bố cục và thứ bậc nội dung, không phải nguồn số liệu.
 
-## Tiết kiệm token
+## Hỏi chủ dự án trước khi
 
-Các quy tắc này không bỏ bớt AC, test hay review.
-
-- Tìm kiếm bằng `rg`; tệp `.ignore` đã loại các tệp lớn sinh tự động.
-- Lệnh có log dài (build, test, lint, Maestro) ghi log ra tệp, chỉ in lệnh, mã thoát, đường dẫn log và đoạn lỗi liên quan. Chi tiết ở `docs/agents/verification.md`.
-- Bàn giao và mô tả PR ngắn: AC đã kiểm, lệnh đã chạy và kết quả, phần chưa kiểm, đường dẫn log. Không dán lại log hay toàn bộ diff.
-- Reviewer nhận story, base/head, diff và đường dẫn bằng chứng, không nhận cả lịch sử hội thoại.
-- Thay đổi hướng dẫn agent, skill hoặc script công cụ đi PR riêng, không trộn vào PR story.
-- Khi thêm runner, skill hoặc playbook, không chép nguyên bộ công cụ của luna-calendar. Chỉ lấy phần cần cho app này và theo `docs/agents/verification.md`.
-
-## Lưu ý về tài liệu
-
-- Mockup là HTML tĩnh khổ 390 × 844, không có logic. Ảnh chụp dùng font thay thế vì máy dựng ảnh không tải được Be Vietnam Pro; mở tệp HTML khi có mạng để thấy đúng font.
-- Số liệu pháp lý ở US-21, US-29 và US-30 là giả định minh họa, chưa đối chiếu văn bản hiện hành. Không phát hành các module đó khi chưa được xác minh.
-- US-25 (Hụi) cần rà soát quy định pháp luật và chính sách store trước khi làm.
+Thêm thư viện có phí hoặc gửi dữ liệu ra ngoài; đổi stack; đổi giá hoặc ranh giới miễn phí và trả phí; bỏ qua một AC; dùng mức phí sàn, thuế suất hay hệ số pháp lý chưa được chủ dự án cung cấp (số trong mockup và test vector là số minh họa).

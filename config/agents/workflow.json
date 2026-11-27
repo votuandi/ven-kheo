@@ -1,0 +1,297 @@
+{
+  "repository": "votuandi/ven-kheo",
+  "base_branch": "main",
+  "state_branch": "automation/venkheo-state",
+  "state_path": ".automation/state.json",
+  "backlog_path": "docs/backlog.md",
+  "branch_prefix": "agent/",
+  "release_scope": "Bản 1.0",
+  "max_review_rounds": 3,
+  "lease_seconds": 1800,
+  "snapshot_max_age_seconds": 300,
+  "required_ci_checks": [
+    "verify"
+  ],
+  "successful_ci_conclusions": [
+    "success"
+  ],
+  "merge_method": "squash",
+  "app_ci_checks": [
+    "app-checks"
+  ],
+  "evidence_policy": {
+    "version": 2,
+    "scopes": {
+      "logic": {
+        "checks": [
+          "typecheck",
+          "lint",
+          "unit",
+          "fixtures",
+          "invariants",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "shared_ui": {
+        "checks": [
+          "typecheck",
+          "lint",
+          "unit",
+          "component",
+          "android-build",
+          "android-maestro",
+          "ios-runtime",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "android_native": {
+        "checks": [
+          "typecheck",
+          "lint",
+          "unit",
+          "android-build",
+          "android-maestro",
+          "android-device",
+          "ios-device"
+        ]
+      },
+      "ios_native": {
+        "checks": [
+          "typecheck",
+          "lint",
+          "unit",
+          "ios-build",
+          "android-device",
+          "ios-device",
+          "ios-native-runtime"
+        ]
+      },
+      "device_sensitive": {
+        "checks": [
+          "typecheck",
+          "lint",
+          "unit",
+          "android-build",
+          "android-maestro",
+          "ios-build",
+          "android-device",
+          "ios-device",
+          "ios-native-runtime"
+        ]
+      },
+      "account_release": {
+        "checks": [
+          "account-authorization"
+        ]
+      },
+      "tooling": {
+        "checks": [
+          "agent-tests"
+        ]
+      }
+    },
+    "checks": {
+      "typecheck": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "lint": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "unit": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "fixtures": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "invariants": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "component": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "agent-tests": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "account-authorization": {
+        "gate": "development",
+        "platform": "host"
+      },
+      "android-build": {
+        "gate": "development",
+        "platform": "android",
+        "native": true
+      },
+      "android-maestro": {
+        "gate": "development",
+        "platform": "android",
+        "native": true,
+        "runtime_required": true
+      },
+      "ios-build": {
+        "gate": "development",
+        "platform": "ios",
+        "native": true
+      },
+      "ios-runtime": {
+        "gate": "release",
+        "platform": "ios",
+        "native": true,
+        "defer_scopes": [
+          "shared_ui",
+          "tooling",
+          "logic",
+          "android_native"
+        ],
+        "na_scopes": [],
+        "runtime_required": true
+      },
+      "ios-native-runtime": {
+        "gate": "development",
+        "platform": "ios",
+        "native": true,
+        "runtime_required": true
+      },
+      "android-device": {
+        "gate": "release",
+        "platform": "android",
+        "physical": true,
+        "defer_scopes": [
+          "logic",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
+        "native": true,
+        "runtime_required": true
+      },
+      "ios-device": {
+        "gate": "release",
+        "platform": "ios",
+        "physical": true,
+        "defer_scopes": [
+          "logic",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
+        "native": true,
+        "runtime_required": true
+      }
+    },
+    "paths": [
+      {
+        "scope": "tooling",
+        "patterns": [
+          "AGENTS.md",
+          "CLAUDE.md",
+          "README.md",
+          "docs/*",
+          "design/*",
+          ".agents/*",
+          ".claude/*",
+          ".codex/*",
+          "config/agents/*",
+          "scripts/agents/*",
+          ".github/*",
+          ".gitignore",
+          ".ignore",
+          ".gitattributes",
+          ".nvmrc",
+          ".mcp.json"
+        ]
+      },
+      {
+        "scope": "logic",
+        "patterns": [
+          "src/core/*.ts",
+          "src/modules/*.ts",
+          "src/utils/*.ts",
+          "spec/*",
+          "config/fees/*"
+        ]
+      },
+      {
+        "scope": "shared_ui",
+        "patterns": [
+          "App.tsx",
+          "index.ts",
+          "src/*.tsx",
+          "src/theme.ts",
+          "src/locales/*",
+          "src/hooks/*.ts",
+          "src/app/*.ts",
+          "assets/*",
+          "tsconfig.json",
+          "eslint.config.js",
+          "jest.config.js",
+          "jest.setup.*",
+          "babel.config.js",
+          "metro.config.js",
+          "tests/maestro/*"
+        ]
+      },
+      {
+        "scope": "android_native",
+        "patterns": [
+          "android/*",
+          "modules/*/android/*",
+          "*.android.*",
+          "app.json",
+          "app.config.*",
+          "plugins/*",
+          "package.json",
+          "package-lock.json"
+        ]
+      },
+      {
+        "scope": "ios_native",
+        "patterns": [
+          "ios/*",
+          "*.swift",
+          "*.entitlements",
+          "modules/*/ios/*",
+          "app.json",
+          "app.config.*",
+          "plugins/*",
+          "package.json",
+          "package-lock.json",
+          "*.ios.*"
+        ]
+      },
+      {
+        "scope": "device_sensitive",
+        "patterns": [
+          "src/core/purchases/*",
+          "src/core/ads/*",
+          "src/core/notifications/*"
+        ]
+      },
+      {
+        "scope": "account_release",
+        "patterns": [
+          "eas.json",
+          ".eas/*",
+          "store/*"
+        ]
+      }
+    ]
+  },
+  "default_flatform": "android"
+}

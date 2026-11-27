@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: soát giao diện"
+  short_description: "Dựng hoặc soát màn hình theo mockup, token và giọng văn"
+  default_prompt: "Use $venkheo-ui-review to build or review this screen against its mockup, tokens and voice guide."

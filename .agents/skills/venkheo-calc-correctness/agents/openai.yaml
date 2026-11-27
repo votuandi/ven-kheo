@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: hàm tính"
+  short_description: "Hàm tính thuần, tiền đồng, làm tròn và test vector"
+  default_prompt: "Use $venkheo-calc-correctness to implement or review this calc.ts against spec/test-vectors.json."

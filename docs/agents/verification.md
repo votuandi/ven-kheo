@@ -7,7 +7,7 @@ Mục tiêu: kiểm đủ mọi AC với chi phí thấp nhất. Kiểm trên m�
 - `npm run typecheck`, `npm run lint`, `npm test` (khi app đã có các script này).
 - Hàm tính: test chạy trên vector qua helper chung (`spec/README.md`), cộng test cho mọi AC tính toán chưa có vector.
 - Màn hình: component test với `@testing-library/react-native` cho trạng thái, nhập liệu, hiển thị kết quả, lãi/lỗ, chuỗi dịch.
-- Ghi log ra tệp trong thư mục bị git bỏ qua (`.agents/evidence/<story>/`). Chỉ in lệnh, mã thoát, đường dẫn log; khi lỗi in dòng lỗi đầu tiên và tối đa khoảng 25 dòng cuối.
+- Chạy mọi kiểm tra qua `python3 scripts/agents/workflow.py run-check`: log đầy đủ ghi vào `.agents/evidence/logs/` (git bỏ qua), chỉ in lệnh, mã thoát và đường dẫn log; khi lỗi in thêm 30 dòng cuối. Danh sách kiểm tra bắt buộc lấy từ `workflow.py plan`.
 
 ## Kiểm trên emulator hoặc thiết bị
 
@@ -32,7 +32,7 @@ Bảng trên là mặc định đề xuất. AC của story quyết định cu�
 - Trong vòng sửa lỗi, dừng ở flow lỗi đầu tiên. Không chạy lại ma trận đã đạt khi không có thay đổi mới.
 - `takeScreenshot` lưu ảnh ra đĩa, không cần mở. Chỉ mở ảnh khi log không đủ để chẩn đoán lỗi, khi so màn mới với mockup lần đầu (một chế độ), hoặc khi chủ dự án yêu cầu. Thu nhỏ ảnh xuống tối đa 480 px trước khi mở.
 - Khi lỗi, đọc bước lỗi và vài id gần đó, không mở cả tệp view hierarchy.
-- Không bật Maestro MCP cho việc thường ngày; chạy Maestro CLI qua script bọc ghi log ra tệp.
+- Không bật Maestro MCP cho việc thường ngày; chạy Maestro CLI qua `run-check` (thêm `--device`, `--build`, `--build-kind development`, `--runtime`, `--artifact`).
 - Code trên WSL với emulator trên Windows: cần chuyển tiếp cả cổng ADB/Metro (`adb reverse`) lẫn cổng driver của Maestro. Gom việc kiểm tra và sửa môi trường vào một script (ví dụ `scripts/android_doctor.py --fix`) in một dòng kết quả, thay vì chẩn đoán lại ở mỗi session.
 
 ## Review và bàn giao

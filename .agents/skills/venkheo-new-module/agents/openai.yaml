@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vén Khéo: thêm module"
+  short_description: "Thêm module theo khuôn schema, calc, screen, sổ module"
+  default_prompt: "Use $venkheo-new-module to add the module for this story without changing the app shell."
