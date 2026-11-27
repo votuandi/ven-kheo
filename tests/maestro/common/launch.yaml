@@ -1,10 +1,14 @@
-# Mở development build và nạp bundle từ Metro (cổng 8081, cần `adb reverse tcp:8081 tcp:8081`).
+# Mở development build và nạp bundle từ Metro.
+# Cổng mặc định 8081; đổi bằng `maestro test -e METRO_PORT=8082 ...`.
+# Máy ảo trên Windows, mã trong WSL: cần `adb reverse tcp:<cổng> tcp:<cổng>`.
 appId: com.venkheo.app
+env:
+  METRO_PORT: "8081"
 ---
 - launchApp:
     clearState: true
     stopApp: true
-- openLink: "venkheo://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+- openLink: "venkheo://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${METRO_PORT}"
 - extendedWaitUntil:
     visible:
       id: "app-title"
