@@ -27,3 +27,12 @@ coverage/
 /android/
 /ios/
 expo-env.d.ts
+web-build/
+.kotlin/
+*.orig.*
+*.p8
+*.key
+*.pem
+.metro-health-check*
+npm-debug.*
+*.tsbuildinfo
