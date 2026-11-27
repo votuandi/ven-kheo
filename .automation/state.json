@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 11,
+  "generation": 12,
   "active": {
     "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "c81466864eeb2802e02b385b3f73b10bf9a4eafc",
     "branch": "agent/task-1bfe5bb0de",
-    "phase": "scope",
+    "phase": "review",
     "pr_number": 3,
     "head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
     "evidence_version": 2,
@@ -25,10 +25,407 @@
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795777451.4226124
+      "expires_at": 1795777597.7813857
     },
-    "updated_at": 1795775651.422612,
-    "unresolved_failures": []
+    "updated_at": 1795775797.7813852,
+    "unresolved_failures": [],
+    "plan": {
+      "policy_version": 2,
+      "changed_files": [
+        ".gitignore",
+        "README.md",
+        "app.config.ts",
+        "assets/expo.icon/Assets/expo-symbol 2.svg",
+        "assets/expo.icon/Assets/grid.png",
+        "assets/expo.icon/icon.json",
+        "assets/images/android-icon-background.png",
+        "assets/images/android-icon-foreground.png",
+        "assets/images/android-icon-monochrome.png",
+        "assets/images/icon.png",
+        "assets/images/splash-icon.png",
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "src/app/_layout.tsx",
+        "src/app/index.tsx",
+        "src/screens/home/index.test.tsx",
+        "src/screens/home/index.tsx",
+        "tests/maestro/common/launch.yaml",
+        "tests/maestro/flows.json",
+        "tests/maestro/flows/smoke.yaml",
+        "tsconfig.json"
+      ],
+      "scopes": [
+        "android_native",
+        "ios_native",
+        "shared_ui",
+        "tooling"
+      ],
+      "ac_ids": [
+        "S0-1-AC1",
+        "S0-1-AC2",
+        "S0-1-AC3",
+        "S0-1-AC4",
+        "S0-1-AC5",
+        "S0-1-AC6"
+      ],
+      "checks": [
+        {
+          "id": "agent-tests",
+          "type": "agent-tests",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "android-build",
+          "type": "android-build",
+          "gate": "development",
+          "platform": "android",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2"
+          ]
+        },
+        {
+          "id": "android-device",
+          "type": "android-device",
+          "gate": "release",
+          "platform": "android",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "android-maestro",
+          "type": "android-maestro",
+          "gate": "development",
+          "platform": "android",
+          "ac_ids": [
+            "S0-1-AC2"
+          ]
+        },
+        {
+          "id": "component",
+          "type": "component",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "S0-1-AC5"
+          ]
+        },
+        {
+          "id": "ios-build",
+          "type": "ios-build",
+          "gate": "development",
+          "platform": "ios",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "ios-device",
+          "type": "ios-device",
+          "gate": "release",
+          "platform": "ios",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "ios-native-runtime",
+          "type": "ios-native-runtime",
+          "gate": "development",
+          "platform": "ios",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "ios-runtime",
+          "type": "ios-runtime",
+          "gate": "release",
+          "platform": "ios",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "lint",
+          "type": "lint",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "typecheck",
+          "type": "typecheck",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC2",
+            "S0-1-AC3",
+            "S0-1-AC4",
+            "S0-1-AC5",
+            "S0-1-AC6"
+          ]
+        },
+        {
+          "id": "unit",
+          "type": "unit",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "S0-1-AC1",
+            "S0-1-AC5"
+          ]
+        }
+      ]
+    },
+    "verification": {
+      "head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+      "checks": [
+        {
+          "id": "android-device",
+          "status": "deferred",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "android",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: android-device on a physical device.",
+          "timestamp": 1795768283.969753,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "Release-gate check; development runs on the emulator.",
+          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+          "completion_condition": "android-device passed with artifacts for every mapped AC.",
+          "deadline": "before_release"
+        },
+        {
+          "id": "ios-build",
+          "status": "deferred",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "ios",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: ios-build on ios native runtime.",
+          "timestamp": 1795768283.969765,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "Platform not selected for this development run.",
+          "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
+          "completion_condition": "ios-build passed with artifacts for every mapped AC.",
+          "deadline": "before_release",
+          "defer_reason": "platform_not_selected"
+        },
+        {
+          "id": "ios-device",
+          "status": "deferred",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "ios",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: ios-device on a physical device.",
+          "timestamp": 1795768283.9697683,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "Platform not selected for this development run.",
+          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+          "completion_condition": "ios-device passed with artifacts for every mapped AC.",
+          "deadline": "before_release",
+          "defer_reason": "platform_not_selected"
+        },
+        {
+          "id": "ios-native-runtime",
+          "status": "deferred",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "ios",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
+          "timestamp": 1795768283.969771,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "Platform not selected for this development run.",
+          "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
+          "completion_condition": "ios-native-runtime passed with artifacts for every mapped AC.",
+          "deadline": "before_release",
+          "defer_reason": "platform_not_selected"
+        },
+        {
+          "id": "ios-runtime",
+          "status": "deferred",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "ios",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: ios-runtime on ios native runtime.",
+          "timestamp": 1795768283.9697733,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "Platform not selected for this development run.",
+          "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
+          "completion_condition": "ios-runtime passed with artifacts for every mapped AC.",
+          "deadline": "before_release",
+          "defer_reason": "platform_not_selected"
+        },
+        {
+          "id": "typecheck",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "host",
+          "command": "npm run typecheck",
+          "summary": "exit 0 in 2s; 4 log lines",
+          "timestamp": 1795770084.8367047,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@94255e030dc6",
+          "artifacts": [
+            ".agents/evidence/logs/typecheck-94255e03-1795770083.log"
+          ]
+        },
+        {
+          "id": "lint",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "host",
+          "command": "npm run lint",
+          "summary": "exit 0 in 2s; 4 log lines",
+          "timestamp": 1795770087.2853644,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@94255e030dc6",
+          "artifacts": [
+            ".agents/evidence/logs/lint-94255e03-1795770084.log"
+          ]
+        },
+        {
+          "id": "unit",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "host",
+          "command": "npm test -- --silent",
+          "summary": "exit 0 in 2s; 9 log lines",
+          "timestamp": 1795770089.387451,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@94255e030dc6",
+          "artifacts": [
+            ".agents/evidence/logs/unit-94255e03-1795770087.log"
+          ]
+        },
+        {
+          "id": "component",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "host",
+          "command": "npm test -- --silent src/screens",
+          "summary": "exit 0 in 2s; 9 log lines",
+          "timestamp": 1795770091.2255466,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@94255e030dc6",
+          "artifacts": [
+            ".agents/evidence/logs/component-94255e03-1795770089.log"
+          ]
+        },
+        {
+          "id": "agent-tests",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "host",
+          "command": "python3 scripts/agents/verify.py && timeout 300 python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py",
+          "summary": "exit 0 in 40s; 63 log lines",
+          "timestamp": 1795774819.549826,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@94255e030dc6",
+          "artifacts": [
+            ".agents/evidence/logs/agent-tests-94255e03-1795774779.log"
+          ]
+        },
+        {
+          "id": "android-build",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "android",
+          "command": "npx expo prebuild --platform android --no-install && cd android && ./gradlew :app:assembleDebug --console=plain",
+          "summary": "exit 0 in 388s; 891 log lines",
+          "timestamp": 1795775216.608677,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build debug APK (expo-dev-client) @94255e0",
+          "artifacts": [
+            ".agents/evidence/logs/android-build-94255e03-1795774828.log",
+            "android/app/build/outputs/apk/debug/app-debug.apk"
+          ],
+          "build_kind": "development"
+        },
+        {
+          "id": "android-maestro",
+          "status": "passed",
+          "tested_head_sha": "94255e030dc61a1f845d73e21e2c35b0a45428a3",
+          "platform": "android",
+          "command": "maestro --device emulator-5554 test -e METRO_PORT=8082 --format junit --output .agents/evidence/maestro/smoke-94255e0.xml --test-output-dir .agents/evidence/maestro/94255e0 tests/maestro/flows/smoke.yaml",
+          "summary": "exit 0 in 120s; 6 log lines",
+          "timestamp": 1795775772.477491,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build debug APK (expo-dev-client) @94255e0, Metro 8082",
+          "artifacts": [
+            ".agents/evidence/logs/android-maestro-94255e03-1795775652.log",
+            ".agents/evidence/maestro/smoke-94255e0.xml"
+          ],
+          "build_kind": "development",
+          "runtime": true
+        }
+      ]
+    }
   },
   "history": [],
   "tasks": {},
