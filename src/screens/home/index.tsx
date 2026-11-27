@@ -1,13 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Màn chờ của Sprint 0. Trang chủ thật là US-02; theme và chuỗi dịch có ở các task
-// Sprint 0 tiếp theo, nên màn này chưa đặt màu hay cỡ chữ riêng.
+import { useTheme } from '@/theme';
+
+// Màn chờ của Sprint 0. Trang chủ thật là US-02. Tên app chuyển vào tệp ngôn ngữ ở task i18n.
 export function Home() {
+  const theme = useTheme();
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <View style={styles.center}>
-        <Text accessibilityRole="header" testID="app-title">
+        <Text accessibilityRole="header" testID="app-title" style={[theme.type.display, { color: theme.colors.text }]}>
           Vén Khéo
         </Text>
       </View>

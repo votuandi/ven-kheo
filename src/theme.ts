@@ -1,0 +1,134 @@
+// Nơi duy nhất chứa giá trị màu, chữ, khoảng cách. Mọi giá trị lấy từ design/tokens.json;
+// màn hình và component đọc qua useTheme() theo tên vai trò, không theo giá trị.
+//
+// Bản 1.0 chỉ có bảng sáng. Giao diện tối (US-32) chỉ cần thêm một bảng màu cùng bộ vai trò
+// vào `palettes` và một tên vào `colorSchemes`; không màn nào phải sửa.
+import { createContext, createElement, useContext, type ReactNode } from 'react';
+import type { TextStyle } from 'react-native';
+
+import tokens from '../design/tokens.json';
+
+export const colorSchemes = ['light'] as const;
+export type ColorScheme = (typeof colorSchemes)[number];
+
+export type ColorRole = keyof typeof tokens.color;
+export type Palette = Record<ColorRole, string>;
+
+const palettes: Record<ColorScheme, Palette> = {
+  light: tokens.color,
+};
+
+// Be Vietnam Pro trên Android cần một họ font cho mỗi độ đậm, nên chữ chọn họ font
+// thay vì đặt fontWeight. Tên khớp với khóa nạp trong src/app/_layout.tsx.
+export const fontFamilies = {
+  400: 'BeVietnamPro_400Regular',
+  500: 'BeVietnamPro_500Medium',
+  600: 'BeVietnamPro_600SemiBold',
+  700: 'BeVietnamPro_700Bold',
+} as const;
+export type FontWeight = keyof typeof fontFamilies;
+
+type TypeToken = {
+  size: number;
+  weight: number;
+  lineHeight?: number;
+  letterSpacing?: number;
+  transform?: string;
+};
+
+function textStyle(token: TypeToken): TextStyle {
+  const weight = token.weight as FontWeight;
+  return {
+    fontFamily: fontFamilies[weight] ?? fontFamilies[400],
+    fontSize: token.size,
+    ...(token.lineHeight !== undefined ? { lineHeight: token.lineHeight } : null),
+    ...(token.letterSpacing !== undefined ? { letterSpacing: token.letterSpacing } : null),
+    ...(token.transform === 'uppercase' ? { textTransform: 'uppercase' as const } : null),
+  };
+}
+
+const typeTokens: Record<keyof typeof tokens.type, TypeToken> = tokens.type;
+
+function buildType() {
+  const base = Object.fromEntries(
+    Object.entries(typeTokens).map(([name, token]) => [name, textStyle(token)]),
+  ) as Record<keyof typeof tokens.type, TextStyle>;
+  return {
+    ...base,
+    // Số tiền trong dòng nhập: cỡ 16 như mockup, chữ số cùng độ rộng để cột số thẳng hàng.
+    money: { fontFamily: fontFamilies[400], fontSize: 16, fontVariant: ['tabular-nums'] } as TextStyle,
+    moneyStrong: { fontFamily: fontFamilies[600], fontSize: 16, fontVariant: ['tabular-nums'] } as TextStyle,
+    // Nhãn trong khối kết quả và chữ nút lớn: cỡ theo mockup, chưa có tên riêng trong tokens.
+    resultLabel: { fontFamily: fontFamilies[400], fontSize: 13 } as TextStyle,
+    buttonLarge: { fontFamily: fontFamilies[600], fontSize: 16 } as TextStyle,
+  };
+}
+
+/** Tách "1px solid rgba(...)" của tokens thành độ rộng và màu viền. */
+export function parseBorder(css: string): { width: number; color: string } {
+  const match = /^(\d+(?:\.\d+)?)px\s+solid\s+(.+)$/.exec(css.trim());
+  if (!match?.[1] || !match[2]) throw new Error(`Viền không hợp lệ trong tokens: ${css}`);
+  return { width: Number(match[1]), color: match[2] };
+}
+
+const glassBorder = parseBorder(tokens.glass.border);
+const glassOnPrimaryBorder = parseBorder(tokens.glass.onPrimaryBorder);
+
+// Khoảng cách theo bậc: dòng < nhóm < mục. Các giá trị có tên lấy từ tokens.
+const space = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 28,
+  screenX: tokens.screen.paddingX,
+  cardX: tokens.size.cardPaddingX,
+  cardGap: tokens.size.cardGap,
+} as const;
+
+function buildTheme(scheme: ColorScheme) {
+  const colors = palettes[scheme];
+  return {
+    scheme,
+    colors,
+    type: buildType(),
+    space,
+    radius: tokens.radius,
+    size: tokens.size,
+    glass: {
+      fill: tokens.glass.fill,
+      // Android không làm mờ nền (tốn hiệu năng): thẻ kính dùng nền đặc này.
+      solidFill: colors.onPrimary,
+      borderWidth: glassBorder.width,
+      borderColor: glassBorder.color,
+      shadow: tokens.glass.shadow,
+      blur: tokens.glass.blur,
+      onPrimaryFill: tokens.glass.onPrimaryFill,
+      onPrimaryBorderWidth: glassOnPrimaryBorder.width,
+      onPrimaryBorderColor: glassOnPrimaryBorder.color,
+    },
+    // Tối đa hai mức nổi.
+    elevation: {
+      card: tokens.glass.shadow,
+      raised: '0 8px 32px rgba(4,135,217,0.25)',
+    },
+  };
+}
+
+export type Theme = ReturnType<typeof buildTheme>;
+
+export const themes: Record<ColorScheme, Theme> = {
+  light: buildTheme('light'),
+};
+
+const ThemeContext = createContext<Theme>(themes.light);
+
+export function ThemeProvider({ scheme = 'light', children }: { scheme?: ColorScheme; children: ReactNode }) {
+  return createElement(ThemeContext.Provider, { value: themes[scheme] }, children);
+}
+
+export function useTheme(): Theme {
+  return useContext(ThemeContext);
+}
