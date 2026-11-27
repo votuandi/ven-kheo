@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 48,
+  "generation": 49,
   "active": {
     "run_id": "0543e694-42ca-4ae4-bfed-54f5d654c6d8",
     "task": {
@@ -14,22 +14,19 @@
     },
     "base_sha": "f3b1ede1d29636fc4b17ed3433ac0c43bf813cd2",
     "branch": "agent/task-9411087fbe",
-    "phase": "review",
+    "phase": "blocked",
     "pr_number": 5,
     "head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
     "evidence_version": 2,
     "pending": [
-      "android-maestro: smoke thất bại 3 lần vì ANR 'failed to complete startup' sau clearState; máy ảo emulator-5554 quá chậm (Settings mở lạnh 4,5 s, app 16-18 s). Mở tay app hiện app-title 'Vén Khéo' từ vi.json. Cần khởi động lại máy ảo hoặc giảm tải rồi chạy lại check android-maestro."
+      "android-maestro @469b2e5: smoke flow thất bại 3 lần ở 'app-title is visible'; ANR 'failed to complete startup' khi khởi động lạnh sau clearState. Máy ảo emulator-5554 load ~4.3, app khởi động 16-18s. Host WSL rảnh. Chưa loại trừ hồi quy do expo-localization/font."
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795786219.9409914
-    },
-    "updated_at": 1795784419.9409904,
+    "lease": null,
+    "updated_at": 1795784454.346401,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -441,7 +438,8 @@
     },
     "unresolved_failures": [
       "android-maestro"
-    ]
+    ],
+    "next_action": "Chủ dự án khởi động lại emulator-5554 (máy ảo dùng chung với luna-calendar nên điều phối không tự reboot). Rồi gọi lại /run-story-auto: worker chỉ chạy lại android-maestro trên 469b2e5 (Metro 8082, không chạy lại plan, giữ docs/stories/S0-3.md tạm). Nếu vẫn ANR trên máy ảo mới khởi động: điều tra startup như lỗi mã."
   },
   "history": [
     {
