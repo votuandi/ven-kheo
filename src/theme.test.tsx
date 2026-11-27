@@ -47,6 +47,6 @@ describe('theme', () => {
         <Probe />
       </ThemeProvider>,
     );
-    expect(screen.getByTestId('probe')).toHaveTextContent('light:');
+    expect(screen.getByTestId('probe')).toHaveTextContent(`light:${themes.light.colors.background}`);
   });
 });

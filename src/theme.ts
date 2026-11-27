@@ -38,14 +38,13 @@ type TypeToken = {
 
 function textStyle(token: TypeToken): TextStyle {
   const weight = token.weight as FontWeight;
-  const style: TextStyle = {
+  return {
     fontFamily: fontFamilies[weight] ?? fontFamilies[400],
     fontSize: token.size,
+    ...(token.lineHeight !== undefined ? { lineHeight: token.lineHeight } : null),
+    ...(token.letterSpacing !== undefined ? { letterSpacing: token.letterSpacing } : null),
+    ...(token.transform === 'uppercase' ? { textTransform: 'uppercase' as const } : null),
   };
-  if (token.lineHeight !== undefined) style.lineHeight = token.lineHeight;
-  if (token.letterSpacing !== undefined) style.letterSpacing = token.letterSpacing;
-  if (token.transform === 'uppercase') style.textTransform = 'uppercase';
-  return style;
 }
 
 const typeTokens: Record<keyof typeof tokens.type, TypeToken> = tokens.type;

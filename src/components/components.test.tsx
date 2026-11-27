@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { useState } from 'react';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -38,11 +39,26 @@ describe('GlassCard', () => {
 describe('MoneyInputRow', () => {
   it('ô nhập có nhãn đọc được, bàn phím số và báo chữ đã gõ', async () => {
     const onChangeText = jest.fn();
-    await render(<MoneyInputRow label="Giá bán" value="" onChangeText={onChangeText} emphasis="primary" />);
+    function Field() {
+      const [text, setText] = useState('');
+      return (
+        <MoneyInputRow
+          label="Giá bán"
+          value={text}
+          onChangeText={(next) => {
+            setText(next);
+            onChangeText(next);
+          }}
+          emphasis="primary"
+        />
+      );
+    }
+    await render(<Field />);
     const input = screen.getByLabelText('Giá bán');
     expect(input).toHaveProp('keyboardType', 'number-pad');
     await userEvent.setup().type(input, '150');
     expect(onChangeText).toHaveBeenLastCalledWith('150');
+    expect(input).toHaveDisplayValue('150');
   });
 
   it('hiện giá trị được truyền vào', async () => {

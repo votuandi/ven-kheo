@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
 
 import { fontFamilies, useTheme } from '@/theme';
@@ -28,7 +28,7 @@ export function MoneyInputRow({
   onSubmitEditing,
 }: Props) {
   const theme = useTheme();
-  const input = useRef<TextInput>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const primary = emphasis === 'primary';
 
   return (
