@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 34,
+  "generation": 35,
   "active": {
     "run_id": "e9034fa7-3d0e-4b35-9947-d39e71e92353",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795784080.009793
+      "expires_at": 1795784088.9149444
     },
-    "updated_at": 1795782280.0097926,
+    "updated_at": 1795782288.9149432,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -410,7 +410,7 @@
         }
       ]
     },
-    "next_action": "Chủ dự án rút/cắm lại hoặc mở khóa và cho phép USB debugging trên OVQCZLDISC7SIB4H (hoặc rút hẳn). Rồi gọi lại /run-story-auto: worker chạy Metro 8082, adb -s emulator-5554 reverse tcp:8082 tcp:8082, run-check android-maestro trên 70056ae (không chạy lại plan; giữ docs/stories/S0-2.md tạm)."
+    "next_action": null
   },
   "history": [
     {
