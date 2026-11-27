@@ -13,6 +13,20 @@ records its result with full metadata and the log as artifact. `workflow.py
 evidence-patch` merges both and runs this gate locally. The rest of this file is
 reference for reviewers and unusual cases.
 
+`plan` options that matter:
+
+- `--story US-03 --ac 1,2,4` takes AC IDs from `docs/stories/US-03.md`; omitting
+  `--ac` takes every AC. A `US-XX` story without its file fails closed.
+- A backlog task with no story file (Sprint 0) passes its own ID and AC list, with
+  no temporary story file: `--story S0-4 --ac S0-4-AC1,S0-4-AC2,S0-4-AC3` (bare
+  numbers `--ac 1,2,3` give the same IDs). Without `--ac` it plans one AC, `S0-4-AC1`,
+  meaning the checkbox title. List one AC per checkbox sub-requirement when a task
+  has several, so review can check coverage.
+- Re-running `plan` on the same head keeps recorded results for checks still in the
+  new plan (a recorded failure is never replaced by a seeded deferral) and drops
+  results for checks the plan no longer requires. On a different head only seeded
+  deferrals remain. Its `run` output lists what still needs a passing result.
+
 ## Policy and scope
 
 `config/agents/workflow.json:evidence_policy` is the machine policy. The helper

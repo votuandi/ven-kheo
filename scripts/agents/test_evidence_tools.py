@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 import evidence_tools
-from evidence import evidence_gate
+from evidence import evidence_gate, scopes_for
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / "config/agents/workflow.json").read_text(encoding="utf-8"))
@@ -129,6 +129,67 @@ class EvidenceToolsTests(unittest.TestCase):
         self.commit("src/modules/demo/screen.tsx")
         with self.assertRaisesRegex(ValueError, "native"):
             evidence_tools.run_check(self.repo, CONFIG, self.repo / ".agents/v.json", "android-maestro", "true", self.repo / ".agents/logs")
+
+    def test_sprint0_paths_are_classified(self):
+        policy = CONFIG["evidence_policy"]
+        for path, scope in [("lint/venkheo-plugin.js", "shared_ui"), ("lint/rules/no-color-literal.js", "shared_ui"),
+                            ("lint/rules.test.js", "shared_ui"), ("src/test/vectors.ts", "logic"),
+                            ("src/test/vectors.test.ts", "logic"), ("src/core/money.ts", "logic"),
+                            ("src/locales/vi.json", "shared_ui"), ("tests/maestro/flows/smoke.yaml", "shared_ui")]:
+            scopes, unknown = scopes_for([path], policy)
+            self.assertEqual((scopes, unknown), ({scope}, []), path)
+
+    def test_task_without_story_file_plans_from_explicit_or_single_ac(self):
+        self.commit("src/test/vectors.ts")
+        plan = evidence_tools.plan_skeleton(self.repo, CONFIG, self.base, "S0-4", "android",
+                                            evidence_tools.parse_ac("S0-4", "S0-4-AC1,S0-4-AC2,3"))["patch"]["plan"]
+        self.assertEqual(plan["ac_ids"], ["S0-4-AC1", "S0-4-AC2", "S0-4-AC3"])
+        single = evidence_tools.plan_skeleton(self.repo, CONFIG, self.base, "S0-4", "android")["patch"]["plan"]
+        self.assertEqual(single["ac_ids"], ["S0-4-AC1"])
+        self.assertFalse((self.repo / "docs/stories/S0-4.md").exists())
+
+    def test_missing_us_story_file_still_fails_closed(self):
+        self.commit("src/test/vectors.ts")
+        with self.assertRaisesRegex(ValueError, "story file missing"):
+            evidence_tools.plan_skeleton(self.repo, CONFIG, self.base, "US-99", "android")
+
+    def test_parse_ac_rejects_ids_of_another_task(self):
+        self.assertEqual(evidence_tools.parse_ac("US-03", "1, 2,4"), [1, 2, 4])
+        self.assertIsNone(evidence_tools.parse_ac("S0-4", ""))
+        with self.assertRaisesRegex(ValueError, "expected a number"):
+            evidence_tools.parse_ac("S0-4", "S0-3-AC1")
+
+    def test_replan_same_head_keeps_results_still_in_plan(self):
+        self.commit("src/modules/demo/calc.ts")
+        out = self.repo / ".agents/cache/verification.json"
+        out.parent.mkdir(parents=True)
+        first = self.plan()
+        out.write_text(json.dumps(first["verification"]), encoding="utf-8")
+        evidence_tools.run_check(self.repo, CONFIG, out, "unit", "true", self.repo / ".agents/logs")
+        evidence_tools.run_check(self.repo, CONFIG, out, "lint", "false", self.repo / ".agents/logs")
+        recorded = json.loads(out.read_text(encoding="utf-8"))
+        recorded["checks"].append({"id": "component", "status": "passed", "tested_head_sha": recorded["head_sha"]})
+        again = self.plan()
+        merged, kept = evidence_tools.replan_verification(
+            recorded, again["verification"], {c["id"] for c in again["patch"]["plan"]["checks"]})
+        status = {c["id"]: c["status"] for c in merged["checks"]}
+        self.assertEqual(kept, 2)
+        self.assertEqual(status, {"unit": "passed", "lint": "failed", "android-device": "deferred", "ios-device": "deferred"})
+
+    def test_replan_never_turns_a_recorded_failure_into_a_deferral(self):
+        self.commit("src/modules/demo/calc.ts")
+        seeded = self.plan()["verification"]
+        head = seeded["head_sha"]
+        previous = {"head_sha": head, "checks": [{"id": "ios-device", "status": "failed", "tested_head_sha": head}]}
+        merged, _ = evidence_tools.replan_verification(previous, seeded, {"ios-device", "android-device"})
+        self.assertEqual({c["id"]: c["status"] for c in merged["checks"]}, {"ios-device": "failed", "android-device": "deferred"})
+
+    def test_replan_other_head_drops_old_results(self):
+        self.commit("src/modules/demo/calc.ts")
+        seeded = self.plan()["verification"]
+        previous = {"head_sha": "0" * 40, "checks": [{"id": "unit", "status": "passed", "tested_head_sha": "0" * 40}]}
+        merged, kept = evidence_tools.replan_verification(previous, seeded, {"unit", "android-device", "ios-device"})
+        self.assertEqual((merged, kept), (seeded, 0))
 
     def test_brief_drops_plans_and_evidence(self):
         active = {"task": {"id": "us-03-abc", "title": "T"}, "phase": "verify", "lease": {"owner": "o", "expires_at": 1060},

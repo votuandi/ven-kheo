@@ -43,6 +43,8 @@ python3 scripts/agents/workflow.py evidence-patch --dir $W --phase review
 - Chạy đúng các id trong mục `run` của `plan`. Các check được gieo sẵn trạng thái hoãn là những check chính sách cho phép hoãn; không thêm hoãn bằng tay.
 - Một check thất bại: đọc phần đuôi log helper in ra, mở log đầy đủ chỉ khi phần đuôi không đủ, sửa, commit, chạy lại check đó. Commit mới làm kết quả cũ hết hiệu lực; helper tự xóa và bạn chạy lại các check bị ảnh hưởng.
 - Thiếu Mac hoặc Xcode mà flatform có iOS: chạy `plan` với `--missing-ios-host`.
+- Task không có tệp story (Sprint 0): không tạo tệp story tạm; chạy `plan --story S0-4 --ac S0-4-AC1,S0-4-AC2 ...` (mỗi yêu cầu con của checkbox một AC). Bỏ `--ac` thì có một AC `S0-4-AC1` cho cả tiêu đề checkbox.
+- Chạy lại `plan` trên cùng head giữ kết quả đã ghi của các check còn trong plan; chỉ chạy các id còn trong `run`.
 - Không thể chạy một check bắt buộc của cổng phát triển (thiếu máy ảo, thiếu quyền): dừng, ghi vào `pending`, trả `blocked`. Không ghi hoãn, không ghi đạt.
 
 ## Đẩy và checkpoint
