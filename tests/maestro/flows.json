@@ -1,0 +1,3 @@
+{
+  "flows/smoke.yaml": ["src/app/_layout.tsx", "src/app/index.tsx", "src/screens/home/", "app.config.ts", "package.json"]
+}

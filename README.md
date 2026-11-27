@@ -29,3 +29,16 @@ python3 scripts/agents/verify.py
 ```
 
 Sau đó mở agent ở gốc repo và gọi `/setup-repo`, rồi `/run-story-next`. Chi tiết: `docs/agents/README.md`.
+
+## Chạy app
+
+Node theo `.nvmrc`, npm. App dùng development build (`expo-dev-client`), không dùng Expo Go.
+
+```bash
+npm ci
+npm run android        # prebuild, build bản debug và cài lên máy ảo Android đang mở
+npm start              # Metro cho development build đã cài
+npm run typecheck && npm run lint && npm test
+```
+
+Luồng Maestro nằm ở `tests/maestro/` (ánh xạ flow với mã nguồn trong `tests/maestro/flows.json`). Với máy ảo trên Windows và mã trong WSL, chạy `adb reverse tcp:8081 tcp:8081` trước khi chạy flow.
