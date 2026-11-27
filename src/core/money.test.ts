@@ -1,0 +1,173 @@
+import { formatMoney, formatMoneyInput, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, roundMoney } from '@/core/money';
+
+describe('formatMoney', () => {
+  it.each([
+    [0, '0 đ'],
+    [999, '999 đ'],
+    [1000, '1.000 đ'],
+    [150000, '150.000 đ'],
+    [1234567890, '1.234.567.890 đ'],
+    [-37000, '-37.000 đ'],
+  ])('%p → %p', (value, text) => {
+    expect(formatMoney(value)).toBe(text);
+  });
+
+  it('không hiện "-0"', () => {
+    expect(formatMoney(-0)).toBe('0 đ');
+  });
+
+  it.each([1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 2])(
+    'từ chối giá trị không phải số nguyên đồng an toàn: %p',
+    (value) => {
+      expect(() => formatMoney(value)).toThrow(RangeError);
+    },
+  );
+
+  it('formatNumber bỏ chữ đ', () => {
+    expect(formatNumber(150000)).toBe('150.000');
+  });
+});
+
+describe('parseMoney', () => {
+  it.each([
+    ['150000', 150000],
+    ['150.000', 150000],
+    ['150.000 đ', 150000],
+    ['150.000đ', 150000],
+    [' 1 500 000 ', 1500000],
+    ['007', 7],
+    ['-37.000 đ', -37000],
+    ['0', 0],
+  ])('%p → %p', (text, value) => {
+    expect(parseMoney(text)).toBe(value);
+  });
+
+  it.each(['', '   ', 'đ'])('bỏ trống %p là null', (text) => {
+    expect(parseMoney(text)).toBeNull();
+  });
+
+  it.each(['abc', '1,5', '12a', '--5', '5-', '1.5.0.0.0.0.0.0.0.0.0.0.0.0.0.0'])('chuỗi không hợp lệ %p là null', (text) => {
+    expect(parseMoney(text)).toBeNull();
+  });
+
+  it('parseMoneyOrZero coi bỏ trống là 0, giữ nguyên số đã gõ', () => {
+    expect(parseMoneyOrZero('')).toBe(0);
+    expect(parseMoneyOrZero('abc')).toBe(0);
+    expect(parseMoneyOrZero('12.000')).toBe(12000);
+  });
+});
+
+describe('formatMoneyInput', () => {
+  it.each([
+    ['', ''],
+    ['1', '1'],
+    ['1500', '1.500'],
+    ['150.0000', '1.500.000'],
+    ['0012', '12'],
+    ['000', '0'],
+    ['12a3', '123'],
+  ])('%p → %p', (text, shown) => {
+    expect(formatMoneyInput(text)).toBe(shown);
+  });
+});
+
+describe('roundMoney', () => {
+  // Các quy tắc trong spec/test-vectors.json: US-04 lên 1.000 đ, US-07 gần nhất 1.000 đ,
+  // US-13 lên 100 đ, US-20 xuống 100 đ.
+  it.each([
+    [148351.6, 1000, 'up', 149000],
+    [149000, 1000, 'up', 149000],
+    [62500.4, 1000, 'nearest', 63000],
+    [62499.9, 1000, 'nearest', 62000],
+    [62500, 1000, 'nearest', 63000],
+    [7333.33, 100, 'up', 7400],
+    [31250.99, 100, 'down', 31200],
+    [-1250, 1000, 'nearest', -1000],
+    [-1500, 1000, 'nearest', -2000],
+    [-1200, 1000, 'up', -1000],
+    [-1200, 1000, 'down', -2000],
+    [37.5, 1, 'nearest', 38],
+  ] as const)('%p, bội %p, %p → %p', (value, step, mode, expected) => {
+    expect(roundMoney(value, { step, mode })).toBe(expected);
+  });
+
+  it('không lệch vì sai số số thực', () => {
+    // 150000 * 0.04 = 6000.000000000001 trong số thực; làm tròn lên không được ra 7.000.
+    expect(roundMoney(150000 * 0.04, { step: 1000, mode: 'up' })).toBe(6000);
+    // 0.1 * 3 * 10000 = 3000.0000000000005.
+    expect(roundMoney(0.1 * 3 * 10000, { step: 100, mode: 'up' })).toBe(3000);
+    // 1.15 * 100 = 114.99999999999999; làm tròn xuống phải ra 115.
+    expect(roundMoney(1.15 * 100, { step: 1, mode: 'down' })).toBe(115);
+  });
+
+  it('mặc định làm tròn gần nhất đến 1 đ', () => {
+    expect(roundMoney(1234.5)).toBe(1235);
+    expect(roundMoney(1234.4)).toBe(1234);
+  });
+
+  it.each([0, -100, 1.5, Number.NaN])('từ chối bội số %p', (step) => {
+    expect(() => roundMoney(1000, { step, mode: 'up' })).toThrow(RangeError);
+  });
+
+  it('từ chối giá trị không hữu hạn', () => {
+    expect(() => roundMoney(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe('formatPercent', () => {
+  it.each([
+    [37000 / 150000, '24,7%'],
+    [0.1, '10%'],
+    [0, '0%'],
+    [-0.0123, '-1,2%'],
+    [-0.0001, '0%'],
+    [1.2345, '123,5%'],
+  ])('%p → %p', (rate, text) => {
+    expect(formatPercent(rate)).toBe(text);
+  });
+});
+
+// Bất biến trên dãy giả ngẫu nhiên cố định, để lỗi tái hiện được.
+function* samples(count: number, seed = 20261127): Generator<number> {
+  let state = seed;
+  for (let i = 0; i < count; i += 1) {
+    state = (state * 48271) % 2147483647;
+    const magnitude = 10 ** (state % 13);
+    yield ((state % 2 === 0 ? 1 : -1) * (state * 7919)) % magnitude + (state % 1000) / 1000;
+  }
+}
+
+describe('bất biến', () => {
+  it('phân tích lại chuỗi đã định dạng ra đúng số ban đầu', () => {
+    const edges = [0, 1, -1, 999, 1000, -1000, Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER];
+    for (const value of [...edges, ...[...samples(500)].map(Math.trunc)]) {
+      expect(parseMoney(formatMoney(value))).toBe(value === 0 ? 0 : value);
+      expect(parseMoney(formatNumber(value))).toBe(value === 0 ? 0 : value);
+      expect(formatMoney(value)).toMatch(/^-?\d{1,3}(\.\d{3})* đ$/);
+    }
+  });
+
+  it('kết quả làm tròn là số nguyên, là bội số và nằm đúng phía', () => {
+    for (const value of samples(500)) {
+      for (const step of [1, 100, 1000]) {
+        const up = roundMoney(value, { step, mode: 'up' });
+        const down = roundMoney(value, { step, mode: 'down' });
+        const nearest = roundMoney(value, { step, mode: 'nearest' });
+        for (const result of [up, down, nearest]) {
+          expect(Number.isSafeInteger(result)).toBe(true);
+          expect(Math.abs(result % step)).toBe(0);
+        }
+        expect(up).toBeGreaterThanOrEqual(value - 1e-6);
+        expect(down).toBeLessThanOrEqual(value + 1e-6);
+        expect(up - down).toBeLessThanOrEqual(step);
+        expect(Math.abs(nearest - value)).toBeLessThanOrEqual(step / 2 + 1e-6);
+      }
+    }
+  });
+
+  it('định dạng khi gõ rồi phân tích giữ nguyên các chữ số đã gõ', () => {
+    for (const value of [...samples(300)].map((n) => Math.abs(Math.trunc(n)))) {
+      expect(parseMoney(formatMoneyInput(String(value)))).toBe(value);
+    }
+  });
+});
