@@ -2,7 +2,11 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Button, GlassCard, GroupLabel, MoneyInputRow, ResultPanel } from '@/components';
+import { Button } from '@/components/button';
+import { GlassCard } from '@/components/glass-card';
+import { GroupLabel } from '@/components/group-label';
+import { MoneyInputRow } from '@/components/money-input-row';
+import { ResultPanel } from '@/components/result-panel';
 import { themes } from '@/theme';
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
