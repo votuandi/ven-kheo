@@ -45,9 +45,9 @@ def parse_ac(story, text):
     for token in (t.strip() for t in text.split(",")):
         if not token:
             continue
-        match = re.fullmatch(rf"(?:{re.escape(story)}-AC)?(\d+)", token)
+        match = re.fullmatch(rf"(?:{re.escape(story)}-AC)?([1-9]\d*)", token)
         if not match:
-            raise ValueError(f"--ac {token!r}: expected a number or {story}-AC<n>")
+            raise ValueError(f"--ac {token!r}: expected a number >= 1 or {story}-AC<n>")
         numbers.append(int(match[1]))
     return numbers or None
 
@@ -55,10 +55,10 @@ def parse_ac(story, text):
 def story_ac_ids(root, story, numbers=None):
     path = Path(root) / "docs/stories" / f"{story}.md"
     if not path.exists():
-        # Backlog tasks without a story file (Sprint 0) declare AC by checkbox; a US-XX
-        # task always has a story, so a missing one is a typo and fails closed.
-        if re.fullmatch(r"US-\d+", story):
-            raise ValueError(f"{path}: story file missing")
+        # Only sprint tasks without a story file (S0-4) declare AC by checkbox; any
+        # other name (US-03, us-03, "US-03 ") is a missing story or a typo: fail closed.
+        if not re.fullmatch(r"S\d+-\d+", story):
+            raise ValueError(f"{path}: story file missing (only S<sprint>-<n> tasks may plan without one)")
         return [f"{story}-AC{n}" for n in (numbers or [1])]
     text = path.read_text(encoding="utf-8")
     section = text.split("\n## AC", 1)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline evidence helpers: plan skeleton, run-check and compact output."""
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -148,16 +149,18 @@ class EvidenceToolsTests(unittest.TestCase):
         self.assertEqual(single["ac_ids"], ["S0-4-AC1"])
         self.assertFalse((self.repo / "docs/stories/S0-4.md").exists())
 
-    def test_missing_us_story_file_still_fails_closed(self):
+    def test_missing_story_file_fails_closed_unless_sprint_task(self):
         self.commit("src/test/vectors.ts")
-        with self.assertRaisesRegex(ValueError, "story file missing"):
-            evidence_tools.plan_skeleton(self.repo, CONFIG, self.base, "US-99", "android")
+        for story in ("US-99", "us-03", "US-03 ", "S0", "s0-4", "S0-4-x"):
+            with self.assertRaisesRegex(ValueError, "story file missing", msg=story):
+                evidence_tools.plan_skeleton(self.repo, CONFIG, self.base, story, "android")
 
     def test_parse_ac_rejects_ids_of_another_task(self):
         self.assertEqual(evidence_tools.parse_ac("US-03", "1, 2,4"), [1, 2, 4])
         self.assertIsNone(evidence_tools.parse_ac("S0-4", ""))
-        with self.assertRaisesRegex(ValueError, "expected a number"):
-            evidence_tools.parse_ac("S0-4", "S0-3-AC1")
+        for bad in ("S0-3-AC1", "0", "-1", "S0-4-AC0", "01"):
+            with self.assertRaisesRegex(ValueError, "expected a number", msg=bad):
+                evidence_tools.parse_ac("S0-4", bad)
 
     def test_replan_same_head_keeps_results_still_in_plan(self):
         self.commit("src/modules/demo/calc.ts")
@@ -190,6 +193,33 @@ class EvidenceToolsTests(unittest.TestCase):
         previous = {"head_sha": "0" * 40, "checks": [{"id": "unit", "status": "passed", "tested_head_sha": "0" * 40}]}
         merged, kept = evidence_tools.replan_verification(previous, seeded, {"unit", "android-device", "ios-device"})
         self.assertEqual((merged, kept), (seeded, 0))
+
+    def test_cli_replan_same_head_keeps_passed_results_out_of_run(self):
+        # workflow.py resolves the repo from its own path, so run a copy inside the temp repo.
+        scripts = self.repo / "scripts/agents"
+        scripts.mkdir(parents=True)
+        for name in ("workflow.py", "evidence.py", "evidence_tools.py"):
+            shutil.copy(ROOT / "scripts/agents" / name, scripts / name)
+        (self.repo / "config/agents").mkdir(parents=True)
+        shutil.copy(ROOT / "config/agents/workflow.json", self.repo / "config/agents/workflow.json")
+        sh(self.repo, "git", "add", "-A")
+        sh(self.repo, "git", "commit", "-qm", "tooling")
+        folder = self.repo / ".agents/cache"
+
+        def cli(*args):
+            proc = subprocess.run([sys.executable, "-B", str(scripts / "workflow.py"), *args, "--dir", str(folder)],
+                                  cwd=self.repo, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return proc.stdout
+
+        plan = ("plan", "--base", self.base, "--story", "S0-9", "--ac", "S0-9-AC1,2")
+        first = json.loads(cli(*plan))
+        self.assertEqual((first["ac_ids"], first["run"], first["kept_results"]), (["S0-9-AC1", "S0-9-AC2"], ["agent-tests"], 0))
+        cli("run-check", "--id", "agent-tests", "--cmd", "true")
+        again = json.loads(cli(*plan))
+        self.assertEqual((again["run"], again["kept_results"]), ([], 1))
+        checks = json.loads((folder / "verification.json").read_text(encoding="utf-8"))["checks"]
+        self.assertEqual([(c["id"], c["status"]) for c in checks], [("agent-tests", "passed")])
 
     def test_brief_drops_plans_and_evidence(self):
         active = {"task": {"id": "us-03-abc", "title": "T"}, "phase": "verify", "lease": {"owner": "o", "expires_at": 1060},
