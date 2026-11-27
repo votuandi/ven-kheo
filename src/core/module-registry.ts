@@ -1,0 +1,72 @@
+// Sổ module: vỏ app chỉ đọc danh sách ở đây, không biết tên module cụ thể (quy tắc 7).
+// Thêm module mới = thêm một thư mục src/modules/<ma>/ và một dòng trong src/modules/index.ts.
+import type { ComponentType } from 'react';
+import type { AndroidSymbol } from 'expo-symbols';
+import type { SFSymbol } from 'sf-symbols-typescript';
+
+import type { TranslationKey } from '@/core/i18n';
+import type { TradeId, TradeSelection } from '@/core/trades';
+
+/** Tham số màn tính nhận từ vỏ app. `recordId` có khi mở lại một bản ghi đã lưu. */
+export type ModuleScreenProps = { recordId?: string };
+
+export type ModuleIcon = { ios: SFSymbol; android: AndroidSymbol };
+
+type ModuleBase = {
+  /** Mã module: chữ thường, gạch nối, trùng tên thư mục. Dùng trong route, bản ghi và đo lường. */
+  id: string;
+  /** Tên hiện trên thẻ. */
+  title: TranslationKey;
+  /** Mô tả một dòng. */
+  summary: TranslationKey;
+  icon: ModuleIcon;
+  /** Các nghề có dùng module này. */
+  trades: readonly TradeId[];
+};
+
+export type AvailableModule = ModuleBase & {
+  status: 'available';
+  Screen: ComponentType<ModuleScreenProps>;
+};
+
+export type ComingSoonModule = ModuleBase & { status: 'coming-soon' };
+
+export type ModuleDefinition = AvailableModule | ComingSoonModule;
+
+export type ModuleRegistry = {
+  readonly all: readonly ModuleDefinition[];
+  get(id: string): ModuleDefinition | undefined;
+};
+
+const MODULE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Dựng sổ từ danh sách đăng ký. Thứ tự trong danh sách là thứ tự hiện trên Trang chủ. */
+export function createModuleRegistry(definitions: readonly ModuleDefinition[]): ModuleRegistry {
+  const byId = new Map<string, ModuleDefinition>();
+  for (const definition of definitions) {
+    if (!MODULE_ID.test(definition.id)) throw new Error(`Mã module không hợp lệ: "${definition.id}"`);
+    if (byId.has(definition.id)) throw new Error(`Mã module bị trùng: "${definition.id}"`);
+    if (definition.trades.length === 0) throw new Error(`Module "${definition.id}" chưa khai báo nghề`);
+    byId.set(definition.id, definition);
+  }
+  return { all: [...definitions], get: (id) => byId.get(id) };
+}
+
+export type HomeSections = {
+  /** "Của bạn": module đang có của các nghề đã chọn. Phần tử đầu là module được tô nổi. */
+  yours: AvailableModule[];
+  /** "Khám phá": module đang có ngoài nghề đã chọn, rồi module sắp có. */
+  explore: ModuleDefinition[];
+};
+
+/** Chia module thành hai mục của Trang chủ theo lựa chọn nghề (US-02, AC 1 và 2). */
+export function homeSections(registry: ModuleRegistry, selection: TradeSelection): HomeSections {
+  const available = registry.all.filter((m): m is AvailableModule => m.status === 'available');
+  const comingSoon = registry.all.filter((m) => m.status === 'coming-soon');
+  const chosen = selection.kind === 'chosen' ? new Set(selection.trades) : null;
+  const yours = chosen ? available.filter((m) => m.trades.some((trade) => chosen.has(trade))) : available;
+  // Chỉ chọn nghề chưa có module: hiện mọi module đang có (US-01, AC 6).
+  if (yours.length === 0) return { yours: available, explore: comingSoon };
+  const others = available.filter((m) => !yours.includes(m));
+  return { yours, explore: [...others, ...comingSoon] };
+}

@@ -37,6 +37,14 @@ export function formatMoney(value: number): string {
   return `${formatNumber(value)} ${CURRENCY}`;
 }
 
+/** Lãi/lỗ theo design/voice.md: `+37.000 đ`, `−4.000 đ` (dấu trừ U+2212), `0 đ`. */
+export function formatSignedMoney(value: number): string {
+  assertMoney(value);
+  if (value === 0) return formatMoney(0);
+  const sign = value > 0 ? '+' : '−';
+  return `${sign}${formatMoney(Math.abs(value))}`;
+}
+
 /**
  * Đọc số tiền người dùng gõ hoặc dán: `150000`, `150.000`, `150.000 đ`, `1 500 000`, `-37.000`.
  * Bỏ trống trả `null`. Chuỗi không phải số nguyên đồng (chữ, dấu phẩy thập phân,

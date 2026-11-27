@@ -1,0 +1,23 @@
+# US-02 AC 7: thanh điều hướng 3 mục, mỗi mục giữ trạng thái khi chuyển qua lại.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+- assertVisible: "Trang chủ"
+- assertVisible: "Đã lưu"
+- assertVisible: "Cài đặt"
+# Trạng thái của Trang chủ: cuộn xuống tới "Khám phá" trước khi đổi tab.
+- scrollUntilVisible:
+    element:
+      id: "explore-tile-nhap-hang"
+    direction: DOWN
+- tapOn: "Đã lưu"
+- assertVisible:
+    id: "saved-screen"
+- tapOn: "Cài đặt"
+- assertVisible:
+    id: "settings-screen"
+- tapOn: "Trang chủ"
+# Quay lại Trang chủ: màn còn nguyên, vẫn ở chỗ đã cuộn tới.
+- assertVisible:
+    id: "explore-tile-nhap-hang"
+- takeScreenshot: us02-tabs-return

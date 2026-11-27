@@ -1,5 +1,61 @@
 {
   "app": {
     "name": "Vén Khéo"
+  },
+  "tabs": {
+    "home": "Trang chủ",
+    "saved": "Đã lưu",
+    "settings": "Cài đặt"
+  },
+  "home": {
+    "title": "Hôm nay tính gì?",
+    "yours": "Của bạn",
+    "recent": "Gần đây",
+    "explore": "Khám phá",
+    "comingSoon": "Sắp có",
+    "feeNotice": "Phí {platform} vừa đổi. Bảng phí cập nhật {date}",
+    "loss": "Lỗ {amount}",
+    "recentSubtitle": "{module} · {detail}"
+  },
+  "comingSoon": {
+    "notify": "Báo tôi khi có",
+    "willNotify": "Sẽ báo bạn khi có"
+  },
+  "module": {
+    "notFound": "Không tìm thấy phép tính này.",
+    "pending": "Màn tính này đang được làm.",
+    "recordNotFound": "Bản ghi này không còn trên máy."
+  },
+  "saved": {
+    "empty": "Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu."
+  },
+  "settings": {
+    "pending": "Cài đặt sẽ có ở bản tới."
+  },
+  "modules": {
+    "lai-san": {
+      "title": "Lãi sàn",
+      "summary": "Lãi thật sau phí sàn và quảng cáo"
+    },
+    "khuyen-mai": {
+      "title": "Khuyến mãi",
+      "summary": "Giảm bao nhiêu thì còn lãi"
+    },
+    "quang-cao": {
+      "title": "Quảng cáo",
+      "summary": "ROAS hòa vốn, chi tối đa mỗi đơn"
+    },
+    "gia-handmade": {
+      "title": "Giá handmade",
+      "summary": "Vật tư cộng công ra giá bán"
+    },
+    "gia-von-mon": {
+      "title": "Giá vốn món",
+      "summary": "Giá vốn từng món từ công thức, đủ lãi cả khi bán qua app giao đồ ăn"
+    },
+    "nhap-hang": {
+      "title": "Nhập hàng",
+      "summary": "Cộng mọi chi phí một lô hàng ra giá vốn từng sản phẩm"
+    }
   }
 }

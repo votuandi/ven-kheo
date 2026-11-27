@@ -1,4 +1,4 @@
-import { formatMoney, formatMoneyInput, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, roundMoney } from '@/core/money';
+import { formatMoney, formatMoneyInput, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -25,6 +25,18 @@ describe('formatMoney', () => {
 
   it('formatNumber bỏ chữ đ', () => {
     expect(formatNumber(150000)).toBe('150.000');
+  });
+});
+
+describe('formatSignedMoney', () => {
+  it('lãi có dấu cộng, lỗ có dấu trừ thật, không lãi không dấu', () => {
+    expect(formatSignedMoney(37000)).toBe('+37.000 đ');
+    expect(formatSignedMoney(-4000)).toBe('\u22124.000 đ');
+    expect(formatSignedMoney(0)).toBe('0 đ');
+  });
+
+  it('từ chối số không phải tiền đồng', () => {
+    expect(() => formatSignedMoney(1.5)).toThrow();
   });
 });
 

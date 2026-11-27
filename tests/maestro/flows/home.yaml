@@ -1,0 +1,50 @@
+# US-02 AC 2, 3, 4, 5: Trang chủ khi chưa chọn nghề và chưa có bản ghi.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+- assertVisible: "Hôm nay tính gì?"
+# AC 2: chưa chọn nghề (US-01 chưa làm) nên "Của bạn" có mọi module đang có.
+- assertVisible: "Của bạn"
+- assertVisible:
+    id: "module-tile-lai-san"
+- assertVisible:
+    id: "module-tile-khuyen-mai"
+- assertVisible:
+    id: "module-tile-quang-cao"
+- assertVisible:
+    id: "module-tile-gia-handmade"
+# AC 5: chưa có bản ghi nào thì không có mục "Gần đây".
+- assertNotVisible: "Gần đây"
+- assertNotVisible:
+    id: "home-recent"
+# AC 2: "Khám phá" chỉ còn module sắp có.
+- scrollUntilVisible:
+    element:
+      id: "explore-tile-nhap-hang"
+    direction: DOWN
+- assertVisible:
+    id: "explore-tile-gia-von-mon"
+- takeScreenshot: us02-home
+# AC 4: chạm module sắp có thì hiện mô tả ngắn và nút "Báo tôi khi có".
+- tapOn:
+    id: "explore-tile-gia-von-mon"
+- assertVisible:
+    id: "coming-soon-sheet"
+- assertVisible: "Giá vốn từng món từ công thức, đủ lãi cả khi bán qua app giao đồ ăn"
+- tapOn: "Báo tôi khi có"
+- assertVisible: "Sẽ báo bạn khi có"
+- takeScreenshot: us02-coming-soon
+- back
+- assertNotVisible:
+    id: "coming-soon-sheet"
+# AC 3: chạm thẻ module đang có thì mở màn tính của module đó.
+- scrollUntilVisible:
+    element:
+      id: "module-tile-quang-cao"
+    direction: UP
+- tapOn:
+    id: "module-tile-quang-cao"
+- assertVisible: "Quảng cáo"
+- assertVisible: "Màn tính này đang được làm."
+- back
+- assertVisible: "Hôm nay tính gì?"
