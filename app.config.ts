@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import tokens from './design/tokens.json';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Vén Khéo',
@@ -18,7 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'com.venkheo.app',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: tokens.color.background,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -31,7 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: tokens.color.background,
         image: './assets/images/splash-icon.png',
         imageWidth: 76,
       },
