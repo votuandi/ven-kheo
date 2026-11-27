@@ -18,6 +18,12 @@ appId: com.venkheo.app
 - tapOn:
     text: "Close"
     optional: true
+# Cỡ chữ lớn đẩy nút Close ra ngoài màn: đóng menu nhà phát triển bằng nút Back.
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - back
 - extendedWaitUntil:
     visible:
       id: "app-title"
