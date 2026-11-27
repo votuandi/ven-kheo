@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 
 import { t } from '@/core/i18n';
 import { useTheme } from '@/theme';
@@ -7,7 +8,11 @@ import { useTheme } from '@/theme';
 export default function TabsLayout() {
   const theme = useTheme();
   return (
-    <NativeTabs tintColor={theme.colors.link} backgroundColor={theme.colors.onPrimary}>
+    <NativeTabs
+      tintColor={theme.colors.link}
+      backgroundColor={Platform.OS === 'android' ? theme.tabBar.solidFill : theme.tabBar.fill}
+      indicatorColor={theme.tabBar.activeFill}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t('tabs.home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />

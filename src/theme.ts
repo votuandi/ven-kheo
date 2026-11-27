@@ -61,6 +61,14 @@ function buildType() {
     // Nhãn trong khối kết quả và chữ nút lớn: cỡ theo mockup, chưa có tên riêng trong tokens.
     resultLabel: { fontFamily: fontFamilies[400], fontSize: 13 } as TextStyle,
     buttonLarge: { fontFamily: fontFamilies[600], fontSize: 16 } as TextStyle,
+    // Trang chủ (mockup 02): chữ thương hiệu, thẻ module, ô Khám phá, dòng Gần đây, dải báo.
+    brand: { fontFamily: fontFamilies[600], fontSize: 14 } as TextStyle,
+    tileTitle: { fontFamily: fontFamilies[600], fontSize: 16 } as TextStyle,
+    tileSummary: { fontFamily: fontFamilies[400], fontSize: 12, lineHeight: 17 } as TextStyle,
+    compactTitle: { fontFamily: fontFamilies[600], fontSize: 14 } as TextStyle,
+    rowTitle: { fontFamily: fontFamilies[500], fontSize: 15 } as TextStyle,
+    rowValue: { fontFamily: fontFamilies[600], fontSize: 15, fontVariant: ['tabular-nums'] } as TextStyle,
+    notice: { fontFamily: fontFamilies[500], fontSize: 13 } as TextStyle,
   };
 }
 
@@ -96,7 +104,12 @@ function buildTheme(scheme: ColorScheme) {
     type: buildType(),
     space,
     radius: tokens.radius,
-    size: tokens.size,
+    size: {
+      ...tokens.size,
+      // Thẻ module trên Trang chủ và dòng hai tầng chữ (Gần đây), theo mockup 02.
+      tileMinHeight: 112,
+      twoLineRowMinHeight: 60,
+    },
     glass: {
       fill: tokens.glass.fill,
       // Android không làm mờ nền (tốn hiệu năng): thẻ kính dùng nền đặc này.
@@ -108,6 +121,12 @@ function buildTheme(scheme: ColorScheme) {
       onPrimaryFill: tokens.glass.onPrimaryFill,
       onPrimaryBorderWidth: glassOnPrimaryBorder.width,
       onPrimaryBorderColor: glassOnPrimaryBorder.color,
+    },
+    tabBar: {
+      fill: tokens.tabBar.fill,
+      // Android không làm mờ nền: thanh tab dùng nền đặc như thẻ kính.
+      solidFill: colors.onPrimary,
+      activeFill: tokens.tabBar.activeFill,
     },
     // Tối đa hai mức nổi.
     elevation: {

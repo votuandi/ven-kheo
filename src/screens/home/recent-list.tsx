@@ -5,7 +5,7 @@ import { t } from '@/core/i18n';
 import type { ModuleRegistry } from '@/core/module-registry';
 import { formatMoney, formatSignedMoney } from '@/core/money';
 import type { SavedRecord } from '@/core/records';
-import { fontFamilies, useTheme, type Theme } from '@/theme';
+import { useTheme, type Theme } from '@/theme';
 
 type Props = {
   records: readonly SavedRecord[];
@@ -41,19 +41,19 @@ export function RecentList({ records, modules, onOpen }: Props) {
             android_ripple={{ color: theme.colors.primaryTint }}
             style={({ pressed }) => [
               styles.row,
-              { minHeight: 60, paddingHorizontal: theme.space.cardX, gap: theme.space.md },
+              { minHeight: theme.size.twoLineRowMinHeight, paddingHorizontal: theme.space.cardX, gap: theme.space.md },
               pressed ? { backgroundColor: theme.colors.primaryTint } : null,
             ]}
           >
             <View style={[styles.text, { gap: theme.space.xxs }]}>
-              <Text numberOfLines={1} style={[theme.type.body, styles.name, { color: theme.colors.text }]}>
+              <Text numberOfLines={1} style={[theme.type.rowTitle, { color: theme.colors.text }]}>
                 {record.name}
               </Text>
               <Text numberOfLines={1} style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
                 {subtitle}
               </Text>
             </View>
-            <Text style={[theme.type.moneyStrong, styles.value, { color: result.color }]}>{result.text}</Text>
+            <Text style={[theme.type.rowValue, { color: result.color }]}>{result.text}</Text>
           </Pressable>
         );
       })}
@@ -64,6 +64,4 @@ export function RecentList({ records, modules, onOpen }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   text: { flex: 1 },
-  name: { fontFamily: fontFamilies[500] },
-  value: { fontSize: 15 },
 });

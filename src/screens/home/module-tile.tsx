@@ -35,22 +35,20 @@ export function ModuleTile({ module, featured = false, onPress }: Props) {
       android_ripple={{ color: featured ? theme.glass.onPrimaryFill : theme.colors.primaryTint, foreground: true }}
       style={({ pressed }) => [
         styles.tile,
-        { borderRadius: theme.radius.card, padding: theme.space.cardX, gap: theme.space.md },
+        { borderRadius: theme.radius.card, padding: theme.space.cardX, gap: theme.space.md, minHeight: theme.size.tileMinHeight },
         surface,
         pressed && Platform.OS === 'ios' ? { opacity: 0.85 } : null,
       ]}
     >
       <ModuleIcon icon={module.icon} color={featured ? theme.colors.onPrimary : theme.colors.primary} />
       <View style={{ gap: theme.space.xxs }}>
-        <Text style={[theme.type.bodyStrong, styles.title, { color: titleColor }]}>{t(module.title)}</Text>
-        <Text style={[theme.type.caption, styles.summary, { color: summaryColor }]}>{t(module.summary)}</Text>
+        <Text style={[theme.type.tileTitle, { color: titleColor }]}>{t(module.title)}</Text>
+        <Text style={[theme.type.tileSummary, { color: summaryColor }]}>{t(module.summary)}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  tile: { flex: 1, minHeight: 112, overflow: 'hidden', justifyContent: 'space-between' },
-  title: { fontSize: 16 },
-  summary: { lineHeight: 17 },
+  tile: { flex: 1, overflow: 'hidden', justifyContent: 'space-between' },
 });

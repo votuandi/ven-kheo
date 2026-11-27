@@ -64,7 +64,7 @@ export function Home() {
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.lg, paddingBottom: theme.space.xxl }}
       >
         <View style={{ gap: theme.space.xs + 2 }}>
-          <Text testID="app-title" style={[theme.type.bodyStrong, styles.brand, { color: theme.colors.link }]}>
+          <Text testID="app-title" style={[theme.type.brand, { color: theme.colors.link }]}>
             {t('app.name')}
           </Text>
           <Text accessibilityRole="header" style={[theme.type.screenTitleLarge, { color: theme.colors.text }]}>
@@ -106,7 +106,6 @@ export function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  brand: { fontSize: 14 },
   row: { flexDirection: 'row' },
   spacer: { flex: 1 },
 });

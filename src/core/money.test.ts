@@ -33,6 +33,7 @@ describe('formatSignedMoney', () => {
     expect(formatSignedMoney(37000)).toBe('+37.000 đ');
     expect(formatSignedMoney(-4000)).toBe('\u22124.000 đ');
     expect(formatSignedMoney(0)).toBe('0 đ');
+    expect(formatSignedMoney(-0)).toBe('0 đ');
   });
 
   it('từ chối số không phải tiền đồng', () => {

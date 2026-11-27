@@ -31,7 +31,7 @@ export function ExploreTile({ module, onPress }: Props) {
         pressed ? { backgroundColor: theme.colors.primaryTint } : null,
       ]}
     >
-      <Text style={[theme.type.bodyStrong, styles.title, { color: theme.colors.text }]}>{t(module.title)}</Text>
+      <Text style={[theme.type.compactTitle, { color: theme.colors.text }]}>{t(module.title)}</Text>
       <Text
         numberOfLines={2}
         style={[theme.type.caption, { color: comingSoon ? theme.colors.goldText : theme.colors.textSecondary }]}
@@ -44,5 +44,4 @@ export function ExploreTile({ module, onPress }: Props) {
 
 const styles = StyleSheet.create({
   tile: { flex: 1, borderWidth: 1, borderStyle: 'dashed', overflow: 'hidden' },
-  title: { fontSize: 14 },
 });
