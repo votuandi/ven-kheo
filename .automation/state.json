@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 63,
+  "generation": 64,
   "active": {
     "run_id": "fefdceaf-e2ee-49d0-8d9d-6c9ae9a654cc",
     "task": {
@@ -27,9 +27,9 @@
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795788287.4650834
+      "expires_at": 1795788369.9824362
     },
-    "updated_at": 1795786487.465083,
+    "updated_at": 1795786569.9824355,
     "unresolved_failures": [],
     "next_action": "Chủ dự án duyệt một PR tooling riêng: thêm lint/* vào phạm vi shared_ui (cạnh eslint.config.js) và src/test/* vào phạm vi logic. Merge xong thì gọi lại /run-story-auto: worker rebase nhánh agent/task-54c604e759 lên main, chạy plan, run-check typecheck/lint/unit, evidence-patch, rồi review."
   },
