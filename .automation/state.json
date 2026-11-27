@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 69,
-  "active": null,
+  "generation": 70,
+  "active": {
+    "run_id": "a875fd52-6eed-4d67-9fcb-7ae907f3a2d7",
+    "task": {
+      "id": "us-02-ef97515d97",
+      "title": "[US-02](stories/US-02.md) Trang chủ và Khám phá module (3)",
+      "section": "Sprint 1 · Vỏ app và module đầu tiên",
+      "release": "Bản 1.0",
+      "line": 17,
+      "done": false
+    },
+    "base_sha": "324b61d52fb53c954c8b31d8facfa635bbc74a9e",
+    "branch": "agent/us-02-ef97515d97",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "5f9110c1-b990-4694-887a-d52718f56695",
+      "expires_at": 1795788713.915911
+    },
+    "updated_at": 1795786913.915911
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
