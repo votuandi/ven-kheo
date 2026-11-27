@@ -61,6 +61,8 @@ Mỗi lúc chỉ một task đang làm. State chỉ có một task active với 
 
 Tối đa 10 dòng: các task đã merge (PR, head), task đang dừng và lý do, nợ kiểm chứng phát hành mới (iOS, máy thật), việc cần chủ dự án làm. Không dán kết quả của subagent nguyên văn.
 
+Câu hỏi mở trong backlog không phải lý do dừng: worker dùng bảng phí `sample` và giá trị giữ chỗ theo `AGENTS.md`. Chỉ dừng khi một AC của task cần quyết định đó mới kiểm được.
+
 ## Không bao giờ
 
 Merge bằng quyền admin, force-push `main`, bật auto-merge trễ, gửi store, tiêu tiền, đổi AC, ghi một check chưa chạy là đạt, giành lease còn hạn của phiên khác, hay sang bản phát hành sau `Bản 1.0`.

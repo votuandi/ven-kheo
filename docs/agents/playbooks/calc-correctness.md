@@ -2,8 +2,8 @@
 
 Sai một con số là mất người dùng. Mỗi hàm tính đi qua các bước sau, theo thứ tự.
 
-1. **Đọc AC và nhóm vector** `US-XX_*` trong `spec/test-vectors.json`. Trường `rounding` và `note` trong vector là một phần của yêu cầu.
-2. **Viết test trước.** Một test chạy toàn bộ vector của story bằng vòng lặp, không chép số vào từng test. Thêm trường hợp biên từ AC: bỏ trống được tính là 0, chia cho 0, không có nghiệm, kết quả âm.
+1. **Đọc AC và nhóm vector** bằng `python3 spec/vectors.py US-XX`, không mở cả `spec/test-vectors.json`. Trường `rounding` và `note` trong vector là một phần của yêu cầu.
+2. **Viết test trước.** Test chạy toàn bộ vector của story qua helper chung `runVectors` (hợp đồng ở `spec/README.md`), không chép số vào từng test. Thêm trường hợp biên từ AC: bỏ trống được tính là 0, chia cho 0, không có nghiệm, kết quả âm.
 3. **Thêm ít nhất một bất biến.** Ví dụ:
    - Lãi sàn: tổng chi phí cộng lãi bằng giá bán.
    - Tính ngược: đưa giá gợi ý vào hàm tính xuôi phải ra lãi không thấp hơn mục tiêu.

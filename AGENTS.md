@@ -1,6 +1,6 @@
 # Hướng dẫn cho agent
 
-**Vén Khéo** là app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Kế hoạch, user story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong backlog.
+**Vén Khéo** là app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Kế hoạch, user story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong backlog. Phạm vi hiện tại là **Bản 1.0** (US-01 đến US-12); không làm story của bản sau khi chủ dự án chưa yêu cầu.
 
 Tệp này được nạp vào mọi phiên, nên chỉ chứa những gì luôn cần. Chi tiết nằm ở các tệp được trỏ tới; chỉ mở khi việc đang làm cần đến.
 
@@ -11,7 +11,8 @@ Tệp này được nạp vào mọi phiên, nên chỉ chứa những gì luôn
 | Bắt đầu một việc | `docs/backlog.md`, rồi đúng một tệp `docs/stories/US-XX.md` |
 | Trước khi viết mã | `docs/agents/rules.md` |
 | Làm giao diện | `design/mockups/NN-*.html` của đúng màn đó, `design/tokens.json`, `design/voice.md` |
-| Viết hàm tính | Nhóm `US-XX_*` trong `spec/test-vectors.json` |
+| Viết hàm tính | `python3 spec/vectors.py US-XX` (không mở cả `spec/test-vectors.json`), `spec/README.md` cho helper test |
+| Chạy kiểm tra, viết luồng Maestro | `docs/agents/verification.md` |
 | Cần bối cảnh sản phẩm hoặc gói bán | `docs/01-ke-hoach-san-pham.md` |
 | Làm story sau bản 1.0 | `docs/02-ke-hoach-phat-hanh.md` |
 
@@ -21,13 +22,25 @@ Không đọc cả thư mục `docs/stories/`, `design/mockups/` hay `.agents/sk
 
 Cùng stack với app lịch âm (`votuandi/luna-calendar`):
 
-- Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict, Expo Router. Node theo `.nvmrc`, npm.
-- Kiểm thử: Jest với `jest-expo`, React Native Testing Library. Lint: `expo lint`.
-- Lưu trữ: SQLite trên máy (`expo-sqlite`). Không backend, không đăng nhập.
+- Expo SDK 58, React Native 0.88, React 19.3, TypeScript strict (`extends: expo/tsconfig.base`), Expo Router. Node theo `.nvmrc`, npm.
+- Development build (`expo-dev-client`); không dùng Expo Go làm bằng chứng native. Control native: `@expo/ui`.
+- Kiểm thử: `tsc --noEmit`, `expo lint` (`eslint-config-expo`), Jest với `jest-expo`, React Native Testing Library.
+- Lưu trữ: SQLite trên máy (`expo-sqlite`). Không backend, không đăng nhập. Ngôn ngữ: `expo-localization` và tệp dịch của app.
 - Mua trong app: RevenueCat (chủ dự án đã xác nhận), các sản phẩm không tiêu hao (gói Người bán, gói Trọn bộ).
 - Giao diện: bản 1.0 chỉ có giao diện sáng. Giao diện tối là US-32, làm sau; theme phải sẵn sàng cho nó từ Sprint 0.
-- Font: Be Vietnam Pro qua `@expo-google-fonts/be-vietnam-pro`.
-- Chưa chốt, phải hỏi chủ dự án trước khi thêm: SDK quảng cáo và SDK đo lường (US-09, US-11).
+- Font: Be Vietnam Pro qua `expo-font` và `@expo-google-fonts/be-vietnam-pro`.
+
+**Khác với luna-calendar:** Luna cấm SDK phân tích và quảng cáo; quy tắc đó không áp dụng ở đây. Vén Khéo gửi sự kiện đo lường (chỉ mã module và loại thao tác), có quảng cáo ở bản miễn phí, và tải tệp cấu hình từ hosting tĩnh. Nhà cung cấp cho ba việc này chưa chốt; hỏi chủ dự án trước khi chọn.
+
+## Câu hỏi mở không chặn triển khai
+
+Chúng chặn phát hành. Danh sách đầy đủ ở cuối `docs/backlog.md`.
+
+- **Mức phí sàn thật** (US-10): dùng bảng phí minh họa từ mockup và test vector, đánh dấu `"sample": true` trong tệp cấu hình. Không phát hành khi còn `sample`.
+- **Mã sản phẩm mua trong app** (US-11): giá trị giữ chỗ trong cấu hình. Không phát hành khi còn giá trị giữ chỗ.
+- **Nhà cung cấp đo lường, quảng cáo, hosting cấu hình**: đi qua một lớp giao diện duy nhất, bản hiện tại ghi cục bộ hoặc không làm gì; URL cấu hình đặt được. Không cài SDK của bên nào khi chưa chốt.
+- **Giá nâng cấp Người bán lên Trọn bộ** (US-11, AC 10): hỏi khi bắt đầu US-11.
+- Số liệu pháp lý ở US-21, US-29, US-30 là giả định minh họa; US-25 (Hụi) cần rà soát pháp luật và chính sách store trước khi làm.
 
 Thêm thư viện bằng `npx expo install`. Không đổi stack, không thêm thư viện trạng thái hay bộ UI kit khi chưa có lý do ghi trong PR.
 
@@ -79,6 +92,10 @@ Ba skill điều phối chỉ chạy khi chủ dự án gọi rõ: `/setup-repo`
 9. Kiểm CI và bằng chứng ở commit cuối.
 
 Định nghĩa hoàn thành nằm trong `docs/02-ke-hoach-phat-hanh.md`. AC nào chưa đạt thì ghi rõ, không báo xong.
+
+**Sau khi US-03 xong**, trước module tiếp theo: tạo khuôn module (skill `venkheo-new-module`) sinh sẵn phần đăng ký sổ module, form, khối kết quả, bản ghi lưu, test vector và chuỗi dịch theo hợp đồng đã chốt ở US-02 và US-03. Thay đổi khuôn đi PR riêng.
+
+Thay đổi hướng dẫn agent, skill hoặc script công cụ đi PR riêng, không trộn vào PR story. Tìm kiếm bằng `rg`; `.ignore` đã loại lockfile và ảnh chụp.
 
 ## Khi tài liệu mâu thuẫn
 

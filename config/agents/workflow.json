@@ -211,6 +211,7 @@
           "scripts/agents/*",
           ".github/*",
           ".gitignore",
+          ".ignore",
           ".gitattributes",
           ".nvmrc",
           ".mcp.json"

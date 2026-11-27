@@ -98,7 +98,7 @@ Nguồn cấu hình là `config/agents/mcp.json`; `setup.py` sinh `.mcp.json`, `
 | --- | --- | --- | --- |
 | Context7 | Bật | Tra tài liệu thư viện đúng phiên bản | Không |
 | Expo | Tắt | Dựng dự án, lỗi build, tra tài liệu Expo | Tài khoản Expo, OAuth |
-| Maestro | Tắt | Kiểm AC giao diện trên máy ảo | Maestro CLI, Java, máy ảo đang chạy |
+| Maestro | Tắt | Chỉ khi cần thao tác thử hoặc dò màn hình tương tác. Kiểm AC hằng ngày chạy Maestro CLI qua `run-check` (`verification.md`), không cần MCP | Maestro CLI, Java, máy ảo đang chạy |
 | RevenueCat | Tắt | US-11 phần 2 | OAuth vào đúng dự án |
 | Appllama | Tắt | Nghiên cứu một khoảng trống UX cụ thể | Tài khoản Pro, tốn credit; tối đa 10 lời gọi trả phí mỗi task |
 | GitHub | Tắt | Khi `gh` hoặc connector sẵn có không đủ | Biến môi trường `VENKHEO_GITHUB_MCP_TOKEN` |

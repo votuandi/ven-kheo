@@ -70,7 +70,9 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 ## Câu hỏi mở cho chủ dự án
 
-- SDK quảng cáo và SDK đo lường (cần trước US-09 và US-11 phần 2).
+Không câu hỏi nào dưới đây chặn triển khai; chúng chặn phát hành. Cách làm tạm trong lúc chờ: `AGENTS.md`, mục "Câu hỏi mở không chặn triển khai".
+
+- Nhà cung cấp quảng cáo, đo lường và hosting tệp cấu hình (US-09, US-10, US-11 phần 2).
 - Bảng phí thật của Shopee, TikTok Shop, Lazada cho tệp cấu hình ở US-10.
 - Mã sản phẩm trên App Store, Google Play và dự án RevenueCat (US-11 phần 2). RevenueCat đã được chủ dự án xác nhận ngày 12/11/2026; chỉ còn thiếu mã và dự án.
 - Giá nâng cấp từ gói Người bán lên Trọn bộ (US-11, AC 10).

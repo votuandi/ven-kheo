@@ -16,7 +16,9 @@ Repo hiện chứa kế hoạch, user story, thiết kế và bộ khung làm vi
 | `docs/agents/` | Quy tắc, playbook, hướng dẫn dùng skill, MCP và runner |
 | `design/` | 31 mockup HTML, ảnh chụp, token, hướng dẫn giọng văn |
 | `spec/test-vectors.json` | Ví dụ tính tay cho từng hàm tính |
-| `.agents/skills/`, `.claude/` | Skill gốc, adapter và subagent review |
+| `spec/README.md`, `spec/vectors.py` | Định dạng vector, hợp đồng helper `runVectors`, xem vector của một module |
+| `docs/agents/verification.md` | Kiểm trên máy dev trước, quy tắc Maestro, bàn giao |
+| `.agents/skills/`, `.claude/`, `.codex/` | Skill gốc, adapter, subagent `story-worker` và `story-reviewer` |
 | `scripts/agents/`, `config/agents/` | Script cài đặt, kiểm tra và runner |
 
 ## Bắt đầu

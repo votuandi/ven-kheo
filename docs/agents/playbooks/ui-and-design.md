@@ -46,7 +46,7 @@ Mỗi màn tính có đủ: chưa nhập gì (hướng dẫn nhập, không hi�
 - Vùng chạm tối thiểu 44 px. Lãi và lỗ phân biệt bằng dấu, chữ và màu.
 - Bàn phím số, nút Xong, chuyển ô, nút Back của Android.
 - Giao diện sáng. Bản 1.0 khóa giao diện sáng (`userInterfaceStyle: "light"`). Giao diện tối là US-32: mọi màu vẫn lấy qua `useTheme()` theo tên vai trò, không đặt tên theo giá trị (`primary`, không `blue`), để US-32 chỉ thêm một bảng màu.
-- Chạy luồng thật trên máy ảo bằng Maestro khi có. So ảnh chụp với mockup về bố cục và thứ bậc, không so từng pixel phần khung native.
+- Chạy luồng thật trên máy ảo bằng Maestro CLI theo `docs/agents/verification.md` (subflow khởi động chung, `flows.json`, chỉ chạy luồng bị ảnh hưởng khi sửa). So ảnh chụp với mockup về bố cục và thứ bậc, không so từng pixel phần khung native.
 - Dùng danh sách "Definition of done, per screen" của `appllama-app-design-skill` làm lượt soát cuối. Skill đó không cho phép thiết kế lại màn đã duyệt.
 
 ## 6. Giới hạn

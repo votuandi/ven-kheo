@@ -13,11 +13,11 @@ Brief gồm: task id và tiêu đề, story và số AC thuộc lần này, nhá
 
 Chỉ đọc những gì task cần, mỗi thứ một lần:
 
-1. `docs/agents/rules.md` và `docs/agents/playbooks/story-delivery.md`.
+1. `docs/agents/rules.md` và `docs/agents/playbooks/story-delivery.md`. Có màn hình hoặc Maestro thì thêm `docs/agents/verification.md`.
 2. Đúng tệp `docs/stories/US-XX.md`. Chỉ các AC trong brief là phạm vi lần này.
 3. Một playbook theo lĩnh vực (calc-correctness, new-module, ui-and-design, purchases). Thêm playbook thứ hai chỉ khi diff thật sự chạm lĩnh vực đó.
 4. Giao diện: mockup HTML của đúng màn đó và `design/tokens.json`. Chỉ mở ảnh PNG khi HTML không rõ bố cục.
-5. Hàm tính: nhóm `US-XX_*` trong `spec/test-vectors.json`, đọc bằng `python3 -c` hoặc `jq` để lấy đúng nhóm, không mở cả tệp.
+5. Hàm tính: `python3 spec/vectors.py US-XX` để lấy đúng nhóm vector, không mở cả `spec/test-vectors.json`; test đọc vector qua helper `runVectors` (`spec/README.md`).
 
 Không đọc `story-runner.md`, `evidence-contract.md`, story khác, hay cả thư mục skill. Không nạp skill bên ngoài chỉ để tham khảo; nạp khi đang làm đúng bước nó phục vụ.
 
@@ -53,6 +53,8 @@ python3 scripts/agents/workflow.py evidence-patch --dir $W --phase review
 2. Push nhánh. Chưa có PR thì mở PR nháp: `gh pr create --draft --base main --title "US-XX: ..." --body-file <tệp>`, nội dung ngắn: AC đã làm, lệnh đã chạy, phần hoãn.
 3. Ghi `head_sha` (sau push) và `pr_number` vào `$W/patch.json` nếu chưa có, rồi `python3 scripts/agents/workflow.py checkpoint --owner <OWNER> --patch $W/patch.json --brief`.
 4. Mỗi checkpoint gia hạn lease. Trước một lệnh có thể chạy quá 5 phút (build native, Maestro), chạy `heartbeat --owner <OWNER> --brief`.
+
+Câu hỏi mở trong backlog không chặn triển khai: dùng bảng phí `sample` và giá trị giữ chỗ theo `AGENTS.md`, ghi vào `notes`.
 
 Không gọi `claim`, `merge`, `archive`; không sửa nhánh `automation/venkheo-state`; không đổi PR sang sẵn sàng; không review chính diff của mình.
 
