@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 59,
+  "generation": 60,
   "active": {
     "run_id": "fefdceaf-e2ee-49d0-8d9d-6c9ae9a654cc",
     "task": {
@@ -18,17 +18,20 @@
     "pr_number": 6,
     "head_sha": "a929c9146e7d4329b3aa29ca44bb54a89bd73a0e",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "workflow.py plan rejects unclassified paths lint/* and src/test/*; needs a separate tooling PR adding them to evidence_policy.paths in config/agents/workflow.json (suggest lint/* -> shared_ui, src/test/* -> logic), then rerun plan and run-check on this head"
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795787407.4407399
+      "expires_at": 1795787422.9365804
     },
-    "updated_at": 1795785607.4407394,
-    "unresolved_failures": []
+    "updated_at": 1795785622.9365795,
+    "unresolved_failures": [],
+    "next_action": "extend evidence_policy.paths, then rerun plan/run-check for task-54c604e759"
   },
   "history": [
     {
