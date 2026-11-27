@@ -2,13 +2,22 @@
 # Cổng mặc định 8081; đổi bằng `maestro test -e METRO_PORT=8082 ...`.
 # Máy ảo trên Windows, mã trong WSL: cần `adb reverse tcp:<cổng> tcp:<cổng>`.
 appId: com.venkheo.app
-env:
-  METRO_PORT: "8081"
 ---
-- launchApp:
-    clearState: true
-    stopApp: true
-- openLink: "venkheo://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${METRO_PORT}"
+- stopApp
+- clearState
+# Mở thẳng bằng liên kết để dev launcher nhận URL ngay khi khởi động lạnh.
+- openLink: "venkheo://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${typeof METRO_PORT === 'undefined' ? '8081' : METRO_PORT}"
+# Lần đầu sau clearState, dev client mở bảng giới thiệu menu nhà phát triển; đóng bảng đó và menu.
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+    optional: true
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Close"
+    optional: true
 - extendedWaitUntil:
     visible:
       id: "app-title"
