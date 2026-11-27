@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 65,
+  "generation": 66,
   "active": {
     "run_id": "fefdceaf-e2ee-49d0-8d9d-6c9ae9a654cc",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "8d1c36af1395294b4d7eeaa278691f621cbe6695",
     "branch": "agent/task-54c604e759",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 6,
     "head_sha": "4a4fd418cc18da52f4a861a23ab28142c155460d",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795788569.8821907
+      "expires_at": 1795788662.890397
     },
-    "updated_at": 1795786769.8821893,
+    "updated_at": 1795786862.8903966,
     "unresolved_failures": [],
     "next_action": null,
     "plan": {
@@ -390,6 +390,12 @@
           "device_kind": "emulator"
         }
       ]
+    },
+    "review": {
+      "head_sha": "4a4fd418cc18da52f4a861a23ab28142c155460d",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
