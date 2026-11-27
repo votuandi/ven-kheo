@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 79,
+  "generation": 80,
   "active": {
     "run_id": "a875fd52-6eed-4d67-9fcb-7ae907f3a2d7",
     "task": {
@@ -16,19 +16,28 @@
     "branch": "agent/us-02-ef97515d97",
     "phase": "review",
     "pr_number": 8,
-    "head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+    "head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      {
+        "check": "android-maestro",
+        "reason": "Maestro báo 'Device emulator-5554 was requested, but it is not connected' dù adb thấy emulator-5554 (maestro list-devices chỉ thấy AVD pixel_6). smoke và home đạt ở lần chạy đầu tại 7edd815; tabs.yaml chưa chạy được qua run-check.",
+        "need": "Kiểm lại kết nối Maestro với emulator-5554 (không kill adb server vì luna-calendar dùng chung), rồi chạy lại android-maestro."
+      }
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795791280.305677
+      "expires_at": 1795791322.1710212
     },
-    "updated_at": 1795789480.305676,
-    "unresolved_failures": [],
+    "updated_at": 1795789522.1710207,
+    "unresolved_failures": [
+      "android-maestro"
+    ],
+    "next_action": null,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -80,6 +89,7 @@
         "src/test/services.tsx",
         "src/test/setup.tsx",
         "src/theme.ts",
+        "tests/maestro/common/launch.yaml",
         "tests/maestro/flows.json",
         "tests/maestro/flows/home.yaml",
         "tests/maestro/flows/tabs.yaml"
@@ -290,16 +300,16 @@
       ]
     },
     "verification": {
-      "head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+      "head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1795788443.3283405,
+          "timestamp": 1795789207.1731708,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -312,11 +322,11 @@
         {
           "id": "ios-build",
           "status": "deferred",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1795788443.328352,
+          "timestamp": 1795789207.1731827,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -330,11 +340,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1795788443.328358,
+          "timestamp": 1795789207.1731892,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -348,11 +358,11 @@
         {
           "id": "ios-native-runtime",
           "status": "deferred",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1795788443.3283606,
+          "timestamp": 1795789207.1731913,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -366,11 +376,11 @@
         {
           "id": "ios-runtime",
           "status": "deferred",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1795788443.3283625,
+          "timestamp": 1795789207.1731932,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -384,123 +394,123 @@
         {
           "id": "typecheck",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npm run typecheck",
           "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1795788451.3610716,
+          "timestamp": 1795789216.0324085,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/typecheck-7c25d281-1795788449.log"
+            ".agents/evidence/logs/typecheck-7edd8155-1795789213.log"
           ]
         },
         {
           "id": "lint",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npm run lint",
-          "summary": "exit 0 in 1s; 4 log lines",
-          "timestamp": 1795788452.9232428,
+          "summary": "exit 0 in 2s; 4 log lines",
+          "timestamp": 1795789217.7028573,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/lint-7c25d281-1795788451.log"
+            ".agents/evidence/logs/lint-7edd8155-1795789216.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npx jest src/core src/modules --silent",
           "summary": "exit 0 in 3s; 5 log lines",
-          "timestamp": 1795788455.7135308,
+          "timestamp": 1795789220.713212,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/unit-7c25d281-1795788453.log"
+            ".agents/evidence/logs/unit-7edd8155-1795789217.log"
           ]
         },
         {
           "id": "component",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npx jest src/screens src/components --silent",
           "summary": "exit 0 in 3s; 5 log lines",
-          "timestamp": 1795788458.8550189,
+          "timestamp": 1795789223.8707404,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/component-7c25d281-1795788455.log"
+            ".agents/evidence/logs/component-7edd8155-1795789220.log"
           ]
         },
         {
           "id": "fixtures",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npx jest src/test src/modules --silent",
           "summary": "exit 0 in 2s; 5 log lines",
-          "timestamp": 1795788460.8566632,
+          "timestamp": 1795789225.828912,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/fixtures-7c25d281-1795788458.log"
+            ".agents/evidence/logs/fixtures-7edd8155-1795789223.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "host",
           "command": "npx jest src/core/module-registry.test.ts src/core/records.test.ts -t 'bất biến|giữ nguyên mảng' --silent",
           "summary": "exit 0 in 2s; 5 log lines",
-          "timestamp": 1795788462.591543,
+          "timestamp": 1795789227.5942419,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@7c25d281f951",
+          "build": "source@7edd81554e19",
           "artifacts": [
-            ".agents/evidence/logs/invariants-7c25d281-1795788460.log"
+            ".agents/evidence/logs/invariants-7edd8155-1795789225.log"
           ]
         },
         {
           "id": "android-build",
           "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "android",
           "command": "npx expo run:android --device emulator-5554 --no-bundler",
           "summary": "exit 0 in 49s; 680 log lines",
-          "timestamp": 1795788515.0216463,
+          "timestamp": 1795789279.9412274,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "expo run:android debug, development build (expo-dev-client), head 7c25d28",
+          "build": "expo run:android debug, development build (expo-dev-client), head 7edd815",
           "artifacts": [
-            ".agents/evidence/logs/android-build-7c25d281-1795788465.log",
+            ".agents/evidence/logs/android-build-7edd8155-1795789230.log",
             "android/app/build/outputs/apk/debug/app-debug.apk"
           ],
           "build_kind": "development"
         },
         {
           "id": "android-maestro",
-          "status": "passed",
-          "tested_head_sha": "7c25d281f9511614a37162948c8ed5767d994327",
+          "status": "failed",
+          "tested_head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
           "platform": "android",
-          "command": "maestro --device emulator-5554 test -e METRO_PORT=8090 --test-output-dir .agents/evidence/maestro tests/maestro/flows/smoke.yaml tests/maestro/flows/home.yaml tests/maestro/flows/tabs.yaml",
-          "summary": "exit 0 in 194s; 8 log lines",
-          "timestamp": 1795788729.4802248,
+          "command": "bash -c 'set -e; M=\"maestro --device emulator-5554 test -e METRO_PORT=8090 --test-output-dir .agents/evidence/maestro\"; $M tests/maestro/flows/smoke.yaml tests/maestro/flows/home.yaml; S=\"adb -s emulator-5554 shell settings\"; orig=$($S get system font_scale | tr -d \"\\r\"); [ \"$orig\" = null ] && orig=1.0; echo \"font_scale original=$orig\"; trap \"$S put system font_scale $orig; echo font_scale restored=\\$($S get system font_scale)\" EXIT; $S put system font_scale 2.0; sleep 3; $M tests/maestro/flows/tabs.yaml'",
+          "summary": "exit 1 in 6s; 2 log lines",
+          "timestamp": 1795789488.262214,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "expo run:android debug, development build (expo-dev-client), head 7c25d28, Metro 8090",
+          "build": "expo run:android debug, development build (expo-dev-client), head 7edd815, Metro 8090; tabs.yaml at font_scale 2.0",
           "artifacts": [
-            ".agents/evidence/logs/android-maestro-7c25d281-1795788535.log",
+            ".agents/evidence/logs/android-maestro-7edd8155-1795789482.log",
             "android/app/build/outputs/apk/debug/app-debug.apk"
           ],
           "build_kind": "development",
@@ -508,8 +518,7 @@
           "device_kind": "emulator"
         }
       ]
-    },
-    "next_action": null
+    }
   },
   "history": [
     {
