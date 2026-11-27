@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "repository": "votuandi/ven-kheo",
+  "generation": 1,
+  "active": {
+    "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
+    "task": {
+      "id": "task-1bfe5bb0de",
+      "title": "Dựng dự án Expo + TypeScript theo stack đã chốt, chạy được trên máy ảo Android, có typecheck, lint, test và CI",
+      "section": "Sprint 0 · Nền dự án",
+      "release": "Bản 1.0",
+      "line": 10,
+      "done": false
+    },
+    "base_sha": "c81466864eeb2802e02b385b3f73b10bf9a4eafc",
+    "branch": "agent/task-1bfe5bb0de",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "5f9110c1-b990-4694-887a-d52718f56695",
+      "expires_at": 1795769770.2880983
+    },
+    "updated_at": 1795767970.2880983
+  },
+  "history": [],
+  "tasks": {},
+  "scope_tasks": {
+    "Bản 1.0": [
+      "task-1bfe5bb0de",
+      "task-9d8ec5b41c",
+      "task-9411087fbe",
+      "task-54c604e759",
+      "us-02-ef97515d97",
+      "us-03-fe78961c0f",
+      "us-03-5ca2210854",
+      "us-10-6f2084c9be",
+      "us-08-be44452b49",
+      "us-04-56434e9f6b",
+      "us-05-d610a974ae",
+      "us-06-453c92c131",
+      "us-07-ff5eecde3c",
+      "us-09-7bbef097de",
+      "us-01-d2358b66bc",
+      "us-11-12d6610b17",
+      "us-11-47c582481a",
+      "us-12-68868539a0"
+    ]
+  }
+}
