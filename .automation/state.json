@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 47,
+  "generation": 48,
   "active": {
     "run_id": "0543e694-42ca-4ae4-bfed-54f5d654c6d8",
     "task": {
@@ -18,16 +18,18 @@
     "pr_number": 5,
     "head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "android-maestro: smoke thất bại 3 lần vì ANR 'failed to complete startup' sau clearState; máy ảo emulator-5554 quá chậm (Settings mở lạnh 4,5 s, app 16-18 s). Mở tay app hiện app-title 'Vén Khéo' từ vi.json. Cần khởi động lại máy ảo hoặc giảm tải rồi chạy lại check android-maestro."
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "5f9110c1-b990-4694-887a-d52718f56695",
-      "expires_at": 1795785874.4281242
+      "expires_at": 1795786219.9409914
     },
-    "updated_at": 1795784074.4281232,
+    "updated_at": 1795784419.9409904,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -399,10 +401,47 @@
           "artifacts": [
             ".agents/evidence/logs/fixtures-469b2e53-1795782760.log"
           ]
+        },
+        {
+          "id": "android-build",
+          "status": "passed",
+          "tested_head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
+          "platform": "android",
+          "command": "npx expo prebuild --platform android --no-install && cd android && ./gradlew :app:assembleDebug --console=plain",
+          "summary": "exit 0 in 368s; 886 log lines",
+          "timestamp": 1795783415.7480047,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build debug APK (expo-dev-client) @469b2e5",
+          "artifacts": [
+            ".agents/evidence/logs/android-build-469b2e53-1795783047.log",
+            "android/app/build/outputs/apk/debug/app-debug.apk"
+          ],
+          "build_kind": "development"
+        },
+        {
+          "id": "android-maestro",
+          "status": "failed",
+          "tested_head_sha": "469b2e533bf3c6578f48969e1d68712a581fa000",
+          "platform": "android",
+          "command": "maestro --device emulator-5554 test -e METRO_PORT=8082 --format junit --output .agents/evidence/maestro/smoke-469b2e5.xml --test-output-dir .agents/evidence/maestro/469b2e5-r3 tests/maestro/flows/smoke.yaml",
+          "summary": "exit 1 in 220s; 6 log lines",
+          "timestamp": 1795784296.269984,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build debug APK (expo-dev-client) @469b2e5, Metro 8082",
+          "artifacts": [
+            ".agents/evidence/logs/android-maestro-469b2e53-1795784076.log",
+            ".agents/evidence/maestro/smoke-469b2e5.xml"
+          ],
+          "build_kind": "development",
+          "runtime": true
         }
       ]
     },
-    "unresolved_failures": []
+    "unresolved_failures": [
+      "android-maestro"
+    ]
   },
   "history": [
     {
