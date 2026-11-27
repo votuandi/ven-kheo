@@ -1,0 +1,8 @@
+# Sprint 0: app khởi động trên máy ảo Android và hiện màn đầu tiên.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+- assertVisible:
+    id: "app-title"
+    text: "Vén Khéo"
+- takeScreenshot: smoke-home
