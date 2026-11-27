@@ -223,6 +223,7 @@
           "src/core/*.ts",
           "src/modules/*.ts",
           "src/utils/*.ts",
+          "src/test/*",
           "spec/*",
           "config/fees/*"
         ]
@@ -240,6 +241,7 @@
           "assets/*",
           "tsconfig.json",
           "eslint.config.js",
+          "lint/*",
           "jest.config.js",
           "jest.setup.*",
           "babel.config.js",

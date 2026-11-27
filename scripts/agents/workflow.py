@@ -597,8 +597,8 @@ def main():
     validation.add_argument("--reassess-legacy", action="store_true")
     # Offline evidence helpers: no GitHub access, small output.
     plan = sub.add_parser("plan", help="Classify base...HEAD and write the policy-required plan and seeded deferrals")
-    plan.add_argument("--base", required=True); plan.add_argument("--story", required=True, help="e.g. US-03")
-    plan.add_argument("--ac", default="", help="AC numbers in this task, e.g. 1,2,4,9 (default: all)")
+    plan.add_argument("--base", required=True); plan.add_argument("--story", required=True, help="e.g. US-03, or S0-4 for a task without a story file")
+    plan.add_argument("--ac", default="", help="AC in this task, e.g. 1,2,4,9 or S0-4-AC1,S0-4-AC2 (default: all; one AC without a story file)")
     plan.add_argument("--flatform", choices=["android", "ios", "both"], default=None)
     plan.add_argument("--missing-ios-host", action="store_true")
     plan.add_argument("--dir", required=True, help="Ignored folder, e.g. .agents/workflow-cache/TASK")
@@ -650,15 +650,23 @@ def offline(args):
     config = read_json(args.config)
     folder = Path(args.dir)
     if args.command == "plan":
-        numbers = [int(n) for n in args.ac.split(",") if n.strip()] or None
+        numbers = evidence_tools.parse_ac(args.story, args.ac)
         result = evidence_tools.plan_skeleton(ROOT, config, args.base, args.story,
                                               args.flatform or config.get("default_flatform", "android"),
                                               numbers, args.missing_ios_host)
         folder.mkdir(parents=True, exist_ok=True)
+        previous = folder / "verification.json"
+        verification, kept = evidence_tools.replan_verification(
+            read_json(previous) if previous.exists() else None, result["verification"],
+            {c["id"] for c in result["patch"]["plan"]["checks"]})
         (folder / "plan.json").write_text(dump(result["patch"]), encoding="utf-8")
-        (folder / "verification.json").write_text(dump(result["verification"]), encoding="utf-8")
+        previous.write_text(dump(verification), encoding="utf-8")
         print(dump({"plan": str(folder / "plan.json"), "scopes": result["patch"]["plan"]["scopes"],
-                    "run": result["run"], "deferred": [c["id"] for c in result["verification"]["checks"]],
+                    "ac_ids": result["patch"]["plan"]["ac_ids"],
+                    "run": [cid for cid in result["run"] if cid not in
+                            {c["id"] for c in verification["checks"] if c["status"] == "passed"}],
+                    "kept_results": kept,
+                    "deferred": [c["id"] for c in verification["checks"] if c["status"] == "deferred"],
                     "map_ac_by_hand": result["map_ac_by_hand"]}))
     elif args.command == "run-check":
         status, summary = evidence_tools.run_check(ROOT, config, folder / "verification.json", args.id, args.cmd,

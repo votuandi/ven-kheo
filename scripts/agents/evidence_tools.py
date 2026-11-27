@@ -39,8 +39,27 @@ def changed_files(root, base):
     return sorted(paths)
 
 
+def parse_ac(story, text):
+    """`--ac` accepts bare numbers (1,2) or full IDs for this task (S0-4-AC1,S0-4-AC2)."""
+    numbers = []
+    for token in (t.strip() for t in text.split(",")):
+        if not token:
+            continue
+        match = re.fullmatch(rf"(?:{re.escape(story)}-AC)?([1-9]\d*)", token)
+        if not match:
+            raise ValueError(f"--ac {token!r}: expected a number >= 1 or {story}-AC<n>")
+        numbers.append(int(match[1]))
+    return numbers or None
+
+
 def story_ac_ids(root, story, numbers=None):
     path = Path(root) / "docs/stories" / f"{story}.md"
+    if not path.exists():
+        # Only sprint tasks without a story file (S0-4) declare AC by checkbox; any
+        # other name (US-03, us-03, "US-03 ") is a missing story or a typo: fail closed.
+        if not re.fullmatch(r"S\d+-\d+", story):
+            raise ValueError(f"{path}: story file missing (only S<sprint>-<n> tasks may plan without one)")
+        return [f"{story}-AC{n}" for n in (numbers or [1])]
     text = path.read_text(encoding="utf-8")
     section = text.split("\n## AC", 1)
     if len(section) < 2:
@@ -110,6 +129,21 @@ def plan_skeleton(root, config, base, story, flatform, ac_numbers=None, missing_
         "map_ac_by_hand": todo,
         "run": [c["id"] for c in checks if c["id"] not in {d["id"] for d in deferred}],
     }
+
+
+def replan_verification(previous, seeded, plan_ids):
+    """Re-planning the same head keeps recorded results for checks still in the plan.
+
+    Real results (passed/failed/...) win over a freshly seeded deferral so a failure is
+    never turned into one; stale deferrals the new plan no longer seeds are dropped.
+    A different head starts from the seeded deferrals only, as before.
+    """
+    if not previous or previous.get("head_sha") != seeded["head_sha"]:
+        return seeded, 0
+    kept = {c["id"]: c for c in previous.get("checks", [])
+            if isinstance(c, dict) and c.get("id") in plan_ids and c.get("status") != "deferred"}
+    checks = [c for c in seeded["checks"] if c["id"] not in kept] + list(kept.values())
+    return {**seeded, "checks": checks}, len(kept)
 
 
 def run_check(root, config, out_path, check_id, command, log_dir, device="host", build=None,
