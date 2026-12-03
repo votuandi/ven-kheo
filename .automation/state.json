@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 90,
-  "active": null,
+  "generation": 91,
+  "active": {
+    "run_id": "d1419c6b-c683-4f03-adc3-3ef26500c52a",
+    "task": {
+      "id": "us-03-fe78961c0f",
+      "title": "[US-03](stories/US-03.md) phần 1: hàm tính lãi sàn và kiểm thử AC 1, 2, 4, 9",
+      "section": "Sprint 1 · Vỏ app và module đầu tiên",
+      "release": "Bản 1.0",
+      "line": 18,
+      "done": false
+    },
+    "base_sha": "40117e41883c26bc32b33d0e0483f0c2a4da17b2",
+    "branch": "agent/us-03-fe78961c0f",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
+      "expires_at": 1796298875.0190082
+    },
+    "updated_at": 1796297075.0190082
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
