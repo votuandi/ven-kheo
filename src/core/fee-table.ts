@@ -2,6 +2,8 @@
 // cùng cấu trúc (US-10, src/core/fee-config.ts). Thêm sàn hay loại phí chỉ cần sửa tệp JSON (US-10 AC 8),
 // nên tên hiển thị của sàn và của từng loại phí nằm trong tệp. Trường lạ được bỏ qua để bản cũ của app
 // vẫn đọc được tệp mới.
+import { formatMoney, formatRateInput } from '@/core/money';
+
 import bundled from '../../config/fees/default.json';
 
 /** Cơ sở tính phí phần trăm: giá bán, hay giá sau voucher shop chịu. */
@@ -125,4 +127,9 @@ export function formatFeeDate(isoDate: string): string {
   const match = ISO_DATE.exec(isoDate);
   if (!match) throw new RangeError(`Ngày không hợp lệ: ${isoDate}`);
   return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+/** Mức của một loại phí để hiện: `4%`, `4,5%`, `3.000 đ`. */
+export function formatFeeValue(rule: FeeRule): string {
+  return rule.type === 'percent' ? `${formatRateInput(rule.rate)}%` : formatMoney(rule.amount);
 }

@@ -1,17 +1,24 @@
-import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import type { FeeConfig } from '@/core/fee-config';
 import type { SavedRecord } from '@/core/records';
-import { makeServices } from '@/test/services';
+import { tiktokCommissionChange } from '@/test/fee-tables';
+import { makeFeeConfig, makeServices } from '@/test/services';
 import { themes } from '@/theme';
 
 import { LaiSanScreen } from './screen';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
+beforeEach(() => mockPush.mockClear());
+
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
-async function setup(options: { records?: SavedRecord[]; recordId?: string } = {}) {
-  const services = makeServices({ records: options.records });
+async function setup(options: { records?: SavedRecord[]; recordId?: string; feeConfig?: FeeConfig } = {}) {
+  const services = makeServices({ records: options.records, ...(options.feeConfig ? { feeConfig: options.feeConfig } : {}) });
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={metrics}>
       <services.wrapper>{children}</services.wrapper>
@@ -171,6 +178,40 @@ describe('Lãi sàn: màn tính', () => {
     expect(screen.getByTestId('lai-san-fees-updated')).toHaveTextContent('Bảng phí cập nhật 03/08/2026');
     await choosePlatform('Lazada');
     expect(screen.getByTestId('lai-san-fees-updated')).toHaveTextContent('Bảng phí cập nhật 03/08/2026');
+  });
+
+  it('US-10 AC 2: bản mới tải về ở nền thì màn đang mở tính lại theo mức mới', async () => {
+    const fees = makeFeeConfig();
+    await setup({ feeConfig: fees.config });
+    await fillJourney();
+    expect(resultValue()).toHaveTextContent('+37.000 đ');
+    await act(() => fees.update({ table: tiktokCommissionChange().table }));
+    // Hoa hồng 5% thay cho 4% của 150.000: lãi giảm 1.500.
+    expect(screen.getByText('Hoa hồng nền tảng 5%')).toBeOnTheScreen();
+    expect(resultValue()).toHaveTextContent('+35.500 đ');
+    expect(screen.getByTestId('lai-san-fees-updated')).toHaveTextContent('Bảng phí cập nhật 01/09/2026');
+  });
+
+  it('US-10 AC 7: mức người dùng sửa không bị bản cập nhật ghi đè, dòng phí hiện cả mức của sàn', async () => {
+    const fees = makeFeeConfig();
+    await setup({ feeConfig: fees.config });
+    await fillJourney();
+    await userEvent.press(screen.getByRole('button', { name: 'Sửa mức phí' }));
+    await type('lai-san-fee-commission-input', '3');
+    await userEvent.press(screen.getByRole('button', { name: 'Xong' }));
+    expect(screen.getByTestId('lai-san-fee-commission-platform')).toHaveTextContent('Sàn: 4%');
+
+    await act(() => fees.update({ table: tiktokCommissionChange().table }));
+    expect(screen.getByText('Hoa hồng nền tảng 3%')).toBeOnTheScreen();
+    expect(screen.getByTestId('lai-san-fee-commission-platform')).toHaveTextContent('Sàn: 5%');
+    // 3% của 150.000 = 4.500 thay cho 6.000 mặc định cũ: lãi 38.500.
+    expect(resultValue()).toHaveTextContent('+38.500 đ');
+  });
+
+  it('US-10: liên kết "Xem bảng phí" mở màn Bảng phí', async () => {
+    await setup();
+    await userEvent.press(screen.getByRole('link', { name: 'Xem bảng phí' }));
+    expect(mockPush).toHaveBeenCalledWith('/fees');
   });
 
   it('chạm khối kết quả thì hiện từng dòng cộng trừ', async () => {

@@ -9,9 +9,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { appServices } from '@/core/app-services';
+import { t } from '@/core/i18n';
 import { ServicesProvider } from '@/core/services';
 import { ThemeProvider, themes } from '@/theme';
 
@@ -33,6 +35,16 @@ export default function RootLayout() {
     if (done) SplashScreen.hideAsync().catch(() => {});
   }, [done]);
 
+  // Bảng phí: nạp bản đã lưu và kiểm bản mới ở nền khi mở app và khi app quay lại trước mặt,
+  // không chặn giao diện; lớp bảng phí tự giữ nhịp tối đa một lần mỗi 24 giờ (US-10, AC 2, AC 4).
+  useEffect(() => {
+    void appServices.feeConfig.start();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void appServices.feeConfig.refresh();
+    });
+    return () => subscription.remove();
+  }, []);
+
   // Lỗi nạp font thì chạy tiếp với font hệ thống, không chặn app.
   if (!done) return null;
 
@@ -53,6 +65,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="module/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="fees" options={{ headerShown: true, title: t('fees.title') }} />
             <Stack.Screen
               name="coming-soon/[id]"
               options={{
