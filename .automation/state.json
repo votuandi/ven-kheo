@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 87,
+  "generation": 88,
   "active": {
     "run_id": "a875fd52-6eed-4d67-9fcb-7ae907f3a2d7",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
-      "expires_at": 1796298822.9255524
+      "expires_at": 1796298847.8679705
     },
-    "updated_at": 1796297022.9255514,
+    "updated_at": 1796297047.8679693,
     "unresolved_failures": [],
     "next_action": "Chờ CI PR #8, rồi gate và merge.",
     "plan": {
