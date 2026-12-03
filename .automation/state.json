@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 100,
+  "generation": 101,
   "active": {
     "run_id": "d1419c6b-c683-4f03-adc3-3ef26500c52a",
     "task": {
@@ -14,9 +14,9 @@
     },
     "base_sha": "40117e41883c26bc32b33d0e0483f0c2a4da17b2",
     "branch": "agent/us-03-fe78961c0f",
-    "phase": "ci",
+    "phase": "review",
     "pr_number": 9,
-    "head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+    "head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
     "evidence_version": 2,
     "pending": [],
     "definition_of_done": false,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
-      "expires_at": 1796299700.4072165
+      "expires_at": 1796300498.006278
     },
-    "updated_at": 1796297900.4072149,
+    "updated_at": 1796298698.0062776,
     "unresolved_failures": [],
     "next_action": "CI app-checks đỏ do lệch bản vá Expo trên main; chờ PR deps merge, rebase PR #9, chờ CI, gate, merge.",
     "plan": {
@@ -131,16 +131,16 @@
       ]
     },
     "verification": {
-      "head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+      "head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1796297502.4498935,
+          "timestamp": 1796298664.4096096,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -153,11 +153,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1796297502.4499032,
+          "timestamp": 1796298664.4096198,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -171,85 +171,79 @@
         {
           "id": "typecheck",
           "status": "passed",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "host",
           "command": "npm run typecheck",
           "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1796297504.5902076,
+          "timestamp": 1796298673.066276,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@caed1c66c7a0",
+          "build": "source@6a4af68a5633",
           "artifacts": [
-            ".agents/evidence/logs/typecheck-caed1c66-1796297502.log"
+            ".agents/evidence/logs/typecheck-6a4af68a-1796298670.log"
           ]
         },
         {
           "id": "lint",
           "status": "passed",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "host",
           "command": "npm run lint",
           "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1796297506.2167933,
+          "timestamp": 1796298675.1736786,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@caed1c66c7a0",
+          "build": "source@6a4af68a5633",
           "artifacts": [
-            ".agents/evidence/logs/lint-caed1c66-1796297504.log"
+            ".agents/evidence/logs/lint-6a4af68a-1796298673.log"
           ]
         },
         {
           "id": "fixtures",
           "status": "passed",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "host",
           "command": "npx jest src/modules/lai-san -t US-03_lai_san",
           "summary": "exit 0 in 2s; 5 log lines",
-          "timestamp": 1796297507.9086635,
+          "timestamp": 1796298677.0494533,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@caed1c66c7a0",
+          "build": "source@6a4af68a5633",
           "artifacts": [
-            ".agents/evidence/logs/fixtures-caed1c66-1796297506.log"
+            ".agents/evidence/logs/fixtures-6a4af68a-1796298675.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "host",
           "command": "npx jest src/modules/lai-san src/core/money -t 'bất biến|percentOneDecimal'",
           "summary": "exit 0 in 2s; 6 log lines",
-          "timestamp": 1796297510.231281,
+          "timestamp": 1796298679.483575,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@caed1c66c7a0",
+          "build": "source@6a4af68a5633",
           "artifacts": [
-            ".agents/evidence/logs/invariants-caed1c66-1796297507.log"
+            ".agents/evidence/logs/invariants-6a4af68a-1796298677.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
+          "tested_head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
           "platform": "host",
           "command": "npm test -- --silent",
           "summary": "exit 0 in 5s; 9 log lines",
-          "timestamp": 1796297515.1913517,
+          "timestamp": 1796298684.613732,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@caed1c66c7a0",
+          "build": "source@6a4af68a5633",
           "artifacts": [
-            ".agents/evidence/logs/unit-caed1c66-1796297510.log"
+            ".agents/evidence/logs/unit-6a4af68a-1796298679.log"
           ]
         }
       ]
-    },
-    "review": {
-      "head_sha": "caed1c66c7a0bb67cc362effe234b72b9a991127",
-      "status": "passed",
-      "kind": "independent",
-      "blocking_findings": []
     }
   },
   "history": [
