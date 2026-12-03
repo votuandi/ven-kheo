@@ -1,4 +1,4 @@
-import { formatMoney, formatMoneyInput, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, roundMoney } from '@/core/money';
+import { formatMoney, formatMoneyInput, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, percentOneDecimal, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -182,5 +182,31 @@ describe('bất biến', () => {
     for (const value of [...samples(300)].map((n) => Math.abs(Math.trunc(n)))) {
       expect(parseMoney(formatMoneyInput(String(value)))).toBe(value);
     }
+  });
+});
+
+describe('percentOneDecimal', () => {
+  it.each([
+    [37000, 150000, 24.7],
+    [62000, 150000, 41.3],
+    [-6800, 30000, -22.7],
+    [1, 2000, 0.1],
+    [-1, 2000, -0.1],
+    [1, 3000, 0],
+    [150000, 150000, 100],
+  ])('%p / %p → %p', (part, whole, percent) => {
+    expect(percentOneDecimal(part, whole)).toBe(percent);
+  });
+
+  it('mẫu bằng 0 trả null', () => {
+    expect(percentOneDecimal(5000, 0)).toBeNull();
+  });
+
+  it('không trả -0', () => {
+    expect(Object.is(percentOneDecimal(-1, 3000), 0)).toBe(true);
+  });
+
+  it('từ chối giá trị không hữu hạn', () => {
+    expect(() => percentOneDecimal(Number.NaN, 1)).toThrow(RangeError);
   });
 });

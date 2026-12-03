@@ -22,6 +22,100 @@
           { "code": "handling", "type": "fixed", "amount": 3000 }
         ] },
       "expected": { "feeTotal": 18000, "totalCost": 88000, "profit": 62000, "marginPercent": 41.3 }
+    },
+    {
+      "name": "Lỗ: chi phí vượt giá bán",
+      "input": { "price": 50000, "cost": 40000, "voucher": 5000, "adsPerOrder": 3000, "packaging": 2000,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 3000 }
+        ] },
+      "expected": { "feeTotal": 8000, "totalCost": 58000, "profit": -8000, "marginPercent": -16 }
+    },
+    {
+      "name": "Lỗ, biên lãi âm có phần lẻ",
+      "input": { "price": 30000, "cost": 25000, "voucher": 0, "adsPerOrder": 8000, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.02, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 2000 }
+        ] },
+      "expected": { "feeTotal": 3800, "totalCost": 36800, "profit": -6800, "marginPercent": -22.7 }
+    },
+    {
+      "name": "Phí cố định bằng 0",
+      "input": { "price": 200000, "cost": 120000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.05, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 0 }
+        ] },
+      "expected": { "feeTotal": 18000, "totalCost": 138000, "profit": 62000, "marginPercent": 31 }
+    },
+    {
+      "name": "Phí phần trăm tính trên giá sau voucher",
+      "input": { "price": 150000, "cost": 70000, "voucher": 10000, "adsPerOrder": 12000, "packaging": 3000,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "afterVoucher" },
+          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "afterVoucher" },
+          { "code": "handling", "type": "fixed", "amount": 3000 }
+        ] },
+      "expected": { "feeTotal": 17000, "totalCost": 112000, "profit": 38000, "marginPercent": 25.3 }
+    },
+    {
+      "name": "Trộn cơ sở tính phí: giá bán và giá sau voucher",
+      "input": { "price": 99000, "cost": 45000, "voucher": 9000, "adsPerOrder": 0, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.08, "base": "price" },
+          { "code": "payment", "type": "percent", "rate": 0.05, "base": "afterVoucher" },
+          { "code": "handling", "type": "fixed", "amount": 1000 }
+        ] },
+      "expected": { "feeTotal": 13420, "totalCost": 67420, "profit": 31580, "marginPercent": 31.9 }
+    },
+    {
+      "name": "Ba loại phí, phí cố định bằng 0, có voucher",
+      "input": { "price": 250000, "cost": 150000, "voucher": 20000, "adsPerOrder": 15000, "packaging": 5000,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.06, "base": "price" },
+          { "code": "service", "type": "percent", "rate": 0.03, "base": "afterVoucher" },
+          { "code": "transaction", "type": "percent", "rate": 0.05, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 0 }
+        ] },
+      "expected": { "feeTotal": 34400, "totalCost": 224400, "profit": 25600, "marginPercent": 10.2 }
+    },
+    {
+      "name": "Phí phần trăm ra số lẻ được làm tròn đến 1 đ",
+      "input": { "price": 99999, "cost": 50000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" }
+        ] },
+      "expected": { "feeTotal": 10000, "totalCost": 60000, "profit": 39999, "marginPercent": 40 },
+      "rounding": "Mỗi khoản phí phần trăm làm tròn đến 1 đ gần nhất; tổng phí là tổng các khoản đã làm tròn"
+    },
+    {
+      "name": "Không có phí sàn",
+      "input": { "price": 100000, "cost": 60000, "voucher": 0, "adsPerOrder": 0, "packaging": 5000, "fees": [] },
+      "expected": { "feeTotal": 0, "totalCost": 65000, "profit": 35000, "marginPercent": 35 }
+    },
+    {
+      "name": "Hòa vốn",
+      "input": { "price": 100000, "cost": 80000, "voucher": 0, "adsPerOrder": 5000, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.10, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 5000 }
+        ] },
+      "expected": { "feeTotal": 15000, "totalCost": 100000, "profit": 0, "marginPercent": 0 }
+    },
+    {
+      "name": "Giá bán bằng 0: không có biên lãi",
+      "input": { "price": 0, "cost": 10000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
+        "fees": [
+          { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
+          { "code": "handling", "type": "fixed", "amount": 3000 }
+        ] },
+      "expected": { "feeTotal": 3000, "totalCost": 13000, "profit": -13000, "marginPercent": null }
     }
   ],
   "US-04_tinh_nguoc": [
