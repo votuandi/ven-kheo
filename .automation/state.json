@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 119,
-  "active": null,
+  "generation": 120,
+  "active": {
+    "run_id": "cba1e29f-1026-44f4-98df-c4f65895ff53",
+    "task": {
+      "id": "us-10-6f2084c9be",
+      "title": "[US-10](stories/US-10.md) Bảng phí cập nhật từ xa (5)",
+      "section": "Sprint 1 · Vỏ app và module đầu tiên",
+      "release": "Bản 1.0",
+      "line": 21,
+      "done": false
+    },
+    "base_sha": "93f75955eb210040f1095b6107399f60dd4a55e5",
+    "branch": "agent/us-10-6f2084c9be",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
+      "expires_at": 1796302928.3325152
+    },
+    "updated_at": 1796301128.3325152
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
