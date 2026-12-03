@@ -19,6 +19,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-03](stories/US-03.md) phần 2: màn hình Lãi sàn (8)
   - Ghi chú: màn tính, chọn sàn, sửa mức phí, trạng thái lỗ, `calc_completed` đã làm; bảng phí đóng gói còn `sample: true` (Shopee, Lazada là số minh họa tự đặt). Nút Lưu, Chia sẻ, Tính ngược và liên kết Bảng phí chờ US-08, US-09, US-04, US-10. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-10](stories/US-10.md) Bảng phí cập nhật từ xa (5)
+  - Ghi chú: tải bản mới ở nền tối đa một lần mỗi 24 giờ, từ chối tệp sai lược đồ hoặc phiên bản thấp hơn (`fee_config_rejected`), lưu bảng phí bằng SQLite, màn Bảng phí có kéo để làm mới và "Thay đổi gần đây", dải báo Trang chủ mở Bảng phí, thẻ phí hiện mức của sàn khi người dùng đã sửa. URL cấu hình đặt bằng `EXPO_PUBLIC_FEE_CONFIG_URL` (hosting chưa chốt; để trống thì chỉ dùng bản đóng gói). Bảng phí vẫn `sample: true`. Chưa làm bộ chọn ngành hàng và nhãn phí "Tùy chọn" của mockup (không có AC). Mức người dùng sửa chỉ sống trong phép tính đang mở cho tới US-08. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-08](stories/US-08.md) Lưu và xem lại bản ghi (5)
 
 ### Sprint 2 · Ba module còn lại
