@@ -17,6 +17,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-02](stories/US-02.md) Trang chủ và Khám phá module (3)
 - [ ] [US-03](stories/US-03.md) phần 1: hàm tính lãi sàn và kiểm thử AC 1, 2, 4, 9
 - [ ] [US-03](stories/US-03.md) phần 2: màn hình Lãi sàn (8)
+  - Ghi chú: màn tính, chọn sàn, sửa mức phí, trạng thái lỗ, `calc_completed` đã làm; bảng phí đóng gói còn `sample: true` (Shopee, Lazada là số minh họa tự đặt). Nút Lưu, Chia sẻ, Tính ngược và liên kết Bảng phí chờ US-08, US-09, US-04, US-10. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-10](stories/US-10.md) Bảng phí cập nhật từ xa (5)
 - [ ] [US-08](stories/US-08.md) Lưu và xem lại bản ghi (5)
 

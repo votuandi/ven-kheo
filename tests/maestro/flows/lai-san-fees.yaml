@@ -36,8 +36,10 @@ appId: com.venkheo.app
     text: "\\+52\\.000 đ"
 # AC 6: sửa một mức phí thì dòng đó có nhãn "đã sửa" và nút khôi phục.
 - tapOn: "Sửa mức phí"
+# Chạm mép phải để con trỏ nằm sau chữ số cuối rồi mới xóa.
 - tapOn:
     id: "lai-san-fee-transaction-input"
+    point: "97%,50%"
 - eraseText: 4
 - inputText: "5"
 - hideKeyboard
@@ -60,8 +62,10 @@ appId: com.venkheo.app
     id: "lai-san-result-value"
     text: "\\+52\\.000 đ"
 # AC 4: lãi âm thì hiện chữ Lỗ và dấu trừ (màu cảnh báo kiểm ở test thành phần và ảnh chụp).
+# Chạm mép phải để con trỏ nằm sau chữ số cuối rồi mới xóa.
 - tapOn:
     id: "lai-san-cost"
+    point: "97%,50%"
 - eraseText: 10
 - inputText: "150000"
 - hideKeyboard
@@ -71,8 +75,10 @@ appId: com.venkheo.app
     text: "−28\\.000 đ"
 - takeScreenshot: us03-loss
 # AC 7: xóa giá bán thì quay về hướng dẫn.
+# Chạm mép phải để con trỏ nằm sau chữ số cuối rồi mới xóa.
 - tapOn:
     id: "lai-san-price"
+    point: "97%,50%"
 - eraseText: 10
 - hideKeyboard
 - assertVisible:

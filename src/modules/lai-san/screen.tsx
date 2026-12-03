@@ -1,6 +1,6 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
@@ -77,11 +77,11 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
     });
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    // Bàn phím đẩy khối kết quả lên, để con số luôn thấy được khi đang nhập.
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
           paddingHorizontal: theme.space.screenX,
@@ -128,7 +128,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
         />
       </ScrollView>
       <Result result={result} rows={rows} texts={texts} hasResult={hasResult} showLines={showLines} onToggleLines={() => setShowLines((v) => !v)} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
