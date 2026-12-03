@@ -1,0 +1,103 @@
+{
+  "_note": "Tệp mẫu cho luồng Maestro fees-update (US-10): phiên bản 2, hoa hồng TikTok Shop 4% lên 5% từ 01/09/2026. Số minh họa (sample: true).",
+  "version": 2,
+  "sample": true,
+  "updatedAt": "2026-09-01",
+  "platforms": [
+    {
+      "id": "shopee",
+      "name": "Shopee",
+      "fees": [
+        {
+          "code": "commission",
+          "name": "Hoa hồng nền tảng",
+          "type": "percent",
+          "rate": 0.05,
+          "base": "price",
+          "effectiveFrom": "2026-08-03"
+        },
+        {
+          "code": "payment",
+          "name": "Phí thanh toán",
+          "type": "percent",
+          "rate": 0.05,
+          "base": "afterVoucher",
+          "effectiveFrom": "2026-08-03"
+        },
+        {
+          "code": "handling",
+          "name": "Phí xử lý đơn",
+          "type": "fixed",
+          "amount": 3000,
+          "effectiveFrom": "2026-08-03"
+        }
+      ]
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok Shop",
+      "fees": [
+        {
+          "code": "commission",
+          "name": "Hoa hồng nền tảng",
+          "type": "percent",
+          "rate": 0.05,
+          "base": "price",
+          "effectiveFrom": "2026-09-01"
+        },
+        {
+          "code": "transaction",
+          "name": "Phí giao dịch",
+          "type": "percent",
+          "rate": 0.06,
+          "base": "price",
+          "effectiveFrom": "2026-05-09"
+        },
+        {
+          "code": "handling",
+          "name": "Phí xử lý đơn",
+          "type": "fixed",
+          "amount": 3000,
+          "effectiveFrom": "2025-10-27"
+        }
+      ]
+    },
+    {
+      "id": "lazada",
+      "name": "Lazada",
+      "fees": [
+        {
+          "code": "commission",
+          "name": "Hoa hồng nền tảng",
+          "type": "percent",
+          "rate": 0.06,
+          "base": "price",
+          "effectiveFrom": "2026-08-03"
+        },
+        {
+          "code": "service",
+          "name": "Phí dịch vụ",
+          "type": "percent",
+          "rate": 0.03,
+          "base": "afterVoucher",
+          "effectiveFrom": "2026-08-03"
+        },
+        {
+          "code": "payment",
+          "name": "Phí thanh toán",
+          "type": "percent",
+          "rate": 0.02,
+          "base": "afterVoucher",
+          "effectiveFrom": "2026-08-03"
+        },
+        {
+          "code": "handling",
+          "name": "Phí xử lý đơn",
+          "type": "fixed",
+          "amount": 0,
+          "effectiveFrom": "2026-08-03"
+        }
+      ]
+    }
+  ]
+}

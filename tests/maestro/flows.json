@@ -35,7 +35,8 @@
     "config/fees/",
     "src/core/money.ts",
     "src/locales/vi.json",
-    "src/theme.ts"
+    "src/theme.ts",
+    "src/core/fee-config.ts"
   ],
   "flows/lai-san-fees.yaml": [
     "src/modules/lai-san/",
@@ -46,6 +47,37 @@
     "config/fees/",
     "src/core/money.ts",
     "src/locales/vi.json",
-    "src/theme.ts"
+    "src/theme.ts",
+    "src/core/fee-config.ts"
+  ],
+  "flows/fees-offline.yaml": [
+    "src/core/fee-config.ts",
+    "src/core/fee-table.ts",
+    "src/core/storage.ts",
+    "src/core/services.ts",
+    "src/core/app-services.ts",
+    "src/app/_layout.tsx",
+    "src/app/fees.tsx",
+    "src/screens/fees/",
+    "src/screens/home/",
+    "src/modules/lai-san/",
+    "config/fees/",
+    "src/locales/vi.json",
+    "tests/maestro/fixtures/fees/"
+  ],
+  "flows/fees-update.yaml": [
+    "src/core/fee-config.ts",
+    "src/core/fee-table.ts",
+    "src/core/storage.ts",
+    "src/core/services.ts",
+    "src/core/app-services.ts",
+    "src/app/_layout.tsx",
+    "src/app/fees.tsx",
+    "src/screens/fees/",
+    "src/screens/home/",
+    "src/modules/lai-san/",
+    "config/fees/",
+    "src/locales/vi.json",
+    "tests/maestro/fixtures/fees/"
   ]
 }

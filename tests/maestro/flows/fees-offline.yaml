@@ -1,0 +1,40 @@
+# US-10 AC 1, AC 5: cài mới, máy chủ cấu hình không trả lời (như mất mạng). App dùng bảng phí đóng gói,
+# vẫn tính được, và màn Bảng phí hiện cùng ngày cập nhật với thẻ phí trong màn tính.
+# Chạy khi không có máy chủ ở cổng của EXPO_PUBLIC_FEE_CONFIG_URL (tests/maestro/fees-remote.sh lo việc này).
+appId: com.venkheo.app
+---
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- hideKeyboard
+# AC 1: bảng phí đóng gói (TikTok Shop 4% + 6% + 3.000 đ): 150.000 − 70.000 − 18.000 = 62.000.
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+62\\.000 đ"
+- assertVisible:
+    id: "lai-san-fees-updated"
+    text: "Bảng phí cập nhật 03/08/2026"
+- scrollUntilVisible:
+    element:
+      id: "lai-san-fees-table"
+    direction: DOWN
+- tapOn:
+    id: "lai-san-fees-table"
+# AC 5: cùng ngày cập nhật ở màn Bảng phí.
+- extendedWaitUntil:
+    visible:
+      id: "fees-updated"
+      text: "Cập nhật 03/08/2026 · phiên bản 1"
+    timeout: 10000
+- tapOn: "TikTok Shop"
+- assertVisible:
+    id: "fees-rule-commission-value"
+    text: "4%"
+- assertVisible: "Tính trên giá bán · từ 03/07/2026"
+- assertVisible: "Chưa có lần đổi phí nào của sàn này."
+- takeScreenshot: us10-fees-offline
