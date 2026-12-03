@@ -1,5 +1,51 @@
 {
-  "flows/smoke.yaml": ["src/app/_layout.tsx", "src/app/(tabs)/", "src/screens/home/", "src/theme.ts", "src/components/", "app.config.ts", "package.json"],
-  "flows/home.yaml": ["src/app/", "src/screens/home/", "src/screens/coming-soon/", "src/screens/module/", "src/core/module-registry.ts", "src/core/services.ts", "src/core/app-services.ts", "src/modules/", "src/components/"],
-  "flows/tabs.yaml": ["src/app/_layout.tsx", "src/app/(tabs)/", "src/screens/home/", "src/screens/saved/", "src/screens/settings/"]
+  "flows/smoke.yaml": [
+    "src/app/_layout.tsx",
+    "src/app/(tabs)/",
+    "src/screens/home/",
+    "src/theme.ts",
+    "src/components/",
+    "app.config.ts",
+    "package.json"
+  ],
+  "flows/home.yaml": [
+    "src/app/",
+    "src/screens/home/",
+    "src/screens/coming-soon/",
+    "src/screens/module/",
+    "src/core/module-registry.ts",
+    "src/core/services.ts",
+    "src/core/app-services.ts",
+    "src/modules/",
+    "src/components/"
+  ],
+  "flows/tabs.yaml": [
+    "src/app/_layout.tsx",
+    "src/app/(tabs)/",
+    "src/screens/home/",
+    "src/screens/saved/",
+    "src/screens/settings/"
+  ],
+  "flows/lai-san.yaml": [
+    "src/modules/lai-san/",
+    "src/components/result-panel.tsx",
+    "src/components/money-input-row.tsx",
+    "src/components/glass-card.tsx",
+    "src/core/fee-table.ts",
+    "config/fees/",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts"
+  ],
+  "flows/lai-san-fees.yaml": [
+    "src/modules/lai-san/",
+    "src/components/result-panel.tsx",
+    "src/components/money-input-row.tsx",
+    "src/components/glass-card.tsx",
+    "src/core/fee-table.ts",
+    "config/fees/",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts"
+  ]
 }

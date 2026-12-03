@@ -1,0 +1,10 @@
+# Mở app rồi vào màn Lãi sàn từ Trang chủ.
+appId: com.venkheo.app
+---
+- runFlow: launch.yaml
+- tapOn:
+    id: "module-tile-lai-san"
+- extendedWaitUntil:
+    visible:
+      id: "lai-san-result"
+    timeout: 15000

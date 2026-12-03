@@ -1,0 +1,79 @@
+# US-03 AC 4, 5, 6, 7: đổi sàn, sửa mức phí, trạng thái lỗ.
+appId: com.venkheo.app
+---
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- tapOn:
+    id: "lai-san-voucher"
+- inputText: "10000"
+- hideKeyboard
+# AC 5: đổi sàn thì bộ phí đổi, số đã nhập giữ nguyên.
+- tapOn: "Lazada"
+- assertVisible: "Phí Lazada"
+- assertNotVisible: "Phí TikTok Shop"
+- assertVisible:
+    id: "lai-san-price"
+    text: "150\\.000"
+- assertVisible:
+    id: "lai-san-cost"
+    text: "70\\.000"
+- assertVisible:
+    id: "lai-san-voucher"
+    text: "10\\.000"
+- assertVisible: "Phí dịch vụ 3%"
+- takeScreenshot: us03-lazada
+- tapOn: "TikTok Shop"
+- assertVisible: "Phí TikTok Shop"
+# 150.000 − 70.000 − 18.000 − 10.000 = 52.000.
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+52\\.000 đ"
+# AC 6: sửa một mức phí thì dòng đó có nhãn "đã sửa" và nút khôi phục.
+- tapOn: "Sửa mức phí"
+- tapOn:
+    id: "lai-san-fee-transaction-input"
+- eraseText: 4
+- inputText: "5"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-fee-transaction-edited"
+- assertVisible: "đã sửa"
+- assertNotVisible:
+    id: "lai-san-fee-commission-edited"
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+53\\.500 đ"
+- tapOn: "Xong"
+- assertVisible: "Phí giao dịch 5%"
+- takeScreenshot: us03-fee-edited
+- tapOn:
+    id: "lai-san-fee-transaction-restore"
+- assertNotVisible: "đã sửa"
+- assertVisible: "Phí giao dịch 6%"
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+52\\.000 đ"
+# AC 4: lãi âm thì hiện chữ Lỗ và dấu trừ (màu cảnh báo kiểm ở test thành phần và ảnh chụp).
+- tapOn:
+    id: "lai-san-cost"
+- eraseText: 10
+- inputText: "150000"
+- hideKeyboard
+- assertVisible: "Lỗ mỗi đơn"
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "−28\\.000 đ"
+- takeScreenshot: us03-loss
+# AC 7: xóa giá bán thì quay về hướng dẫn.
+- tapOn:
+    id: "lai-san-price"
+- eraseText: 10
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-message"

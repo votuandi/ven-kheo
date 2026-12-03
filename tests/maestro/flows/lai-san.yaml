@@ -1,0 +1,65 @@
+# US-03 AC 1, 2, 3, 7, 8: hành trình TikTok Shop trên màn Lãi sàn.
+appId: com.venkheo.app
+---
+- runFlow: ../common/open-lai-san.yaml
+# AC 7: chưa có giá bán thì khối kết quả hướng dẫn, không hiện số.
+- assertVisible:
+    id: "lai-san-result-message"
+- assertVisible: "Nhập giá bán và giá vốn để xem lãi thật."
+- assertNotVisible:
+    id: "lai-san-result-value"
+# AC 8: thẻ phí sàn có ngày cập nhật của bảng phí.
+- assertVisible: "Bảng phí cập nhật 03/08/2026"
+- takeScreenshot: us03-empty
+- tapOn: "TikTok Shop"
+- assertVisible: "Phí TikTok Shop"
+# AC 2: chỉ giá bán và giá vốn đã có kết quả; ô bỏ trống tính là 0.
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- assertVisible:
+    id: "lai-san-result-value"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+62\\.000 đ"
+- assertVisible: "41,3%"
+# AC 1: thêm voucher, quảng cáo, đóng gói. AC 3: kết quả đổi theo từng ô, không có nút Tính.
+- tapOn:
+    id: "lai-san-voucher"
+- inputText: "10000"
+- tapOn:
+    id: "lai-san-adsPerOrder"
+- inputText: "12000"
+- tapOn:
+    id: "lai-san-packaging"
+- inputText: "3000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+37\\.000 đ"
+- assertVisible: "24,7%"
+- assertVisible: "Tổng chi phí 113.000 đ"
+- assertVisible: "Hoa hồng nền tảng 4%"
+- assertVisible: "Phí giao dịch 6%"
+- assertVisible:
+    id: "lai-san-fee-transaction-amount"
+    text: "−9\\.000 đ"
+- assertNotVisible: "Tính"
+- takeScreenshot: us03-tiktok
+# Chạm khối kết quả để xem từng dòng cộng trừ.
+- tapOn:
+    id: "lai-san-result-toggle"
+- assertVisible:
+    id: "lai-san-lines"
+- assertVisible:
+    id: "lai-san-line-cost"
+    text: "−70\\.000 đ"
+- takeScreenshot: us03-lines
+- tapOn:
+    id: "lai-san-result-toggle"
+- assertNotVisible:
+    id: "lai-san-lines"
