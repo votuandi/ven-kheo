@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 86,
+  "generation": 87,
   "active": {
     "run_id": "a875fd52-6eed-4d67-9fcb-7ae907f3a2d7",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "324b61d52fb53c954c8b31d8facfa635bbc74a9e",
     "branch": "agent/us-02-ef97515d97",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 8,
     "head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
     "evidence_version": 2,
@@ -25,11 +25,11 @@
     "session_ref": "",
     "lease": {
       "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
-      "expires_at": 1796298790.6009116
+      "expires_at": 1796298822.9255524
     },
-    "updated_at": 1796296990.600911,
+    "updated_at": 1796297022.9255514,
     "unresolved_failures": [],
-    "next_action": "Chủ dự án làm điện thoại OVQCZLDISC7SIB4H online lại (hoặc rút ra). Rồi gọi lại /run-story-auto: worker chỉ chạy lại android-maestro trên 7edd815 (Metro 8090, -s emulator-5554, tabs.yaml đặt font_scale 2.0 rồi khôi phục), evidence-patch, sau đó review vòng 3 chỉ phần sửa 7c25d28..7edd815.",
+    "next_action": "Chờ CI PR #8, rồi gate và merge.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -510,6 +510,12 @@
           "device_kind": "emulator"
         }
       ]
+    },
+    "review": {
+      "head_sha": "7edd81554e198f57b6bb39a177b7a6e16ff2e1c3",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
