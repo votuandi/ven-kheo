@@ -85,14 +85,14 @@
       "expected": { "feeTotal": 34400, "totalCost": 224400, "profit": 25600, "marginPercent": 10.2 }
     },
     {
-      "name": "Phí phần trăm ra số lẻ được làm tròn đến 1 đ",
-      "input": { "price": 99999, "cost": 50000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
+      "name": "Phí phần trăm ra số lẻ: làm tròn từng khoản rồi mới cộng",
+      "input": { "price": 10040, "cost": 5000, "voucher": 0, "adsPerOrder": 0, "packaging": 0,
         "fees": [
           { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
-          { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" }
+          { "code": "transaction", "type": "percent", "rate": 0.02, "base": "price" }
         ] },
-      "expected": { "feeTotal": 10000, "totalCost": 60000, "profit": 39999, "marginPercent": 40 },
-      "rounding": "Mỗi khoản phí phần trăm làm tròn đến 1 đ gần nhất; tổng phí là tổng các khoản đã làm tròn"
+      "expected": { "feeTotal": 603, "totalCost": 5603, "profit": 4437, "marginPercent": 44.2 },
+      "rounding": "Mỗi khoản phí phần trăm làm tròn đến 1 đ gần nhất (401,6 → 402; 200,8 → 201); tổng phí là tổng các khoản đã làm tròn, 603 đ. Làm tròn tổng 602,4 thì ra 602 đ, sai"
     },
     {
       "name": "Không có phí sàn",
