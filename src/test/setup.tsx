@@ -1,6 +1,34 @@
+import type { SegmentedControlProps as MockSegmentedControlProps } from '@expo/ui/community/segmented-control';
+
 // Thiết lập chung cho Jest.
 // expo-symbols nạp font biểu tượng bất đồng bộ rồi mới vẽ; trong test chỉ cần một ô giữ chỗ.
 jest.mock('expo-symbols', () => {
   const { View } = jest.requireActual<typeof import('react-native')>('react-native');
   return { SymbolView: (props: object) => <View {...props} /> };
+});
+
+// Thanh phân đoạn native của @expo/ui không vẽ được trong Jest; thay bằng các nút có cùng hợp đồng
+// `values`, `selectedIndex`, `onChange` để test chọn sàn như người dùng.
+jest.mock('@expo/ui/community/segmented-control', () => {
+  const { Pressable, Text, View } = jest.requireActual<typeof import('react-native')>('react-native');
+  function SegmentedControl({ values = [], selectedIndex, onChange, onValueChange, accessibilityLabel, testID }: MockSegmentedControlProps) {
+    return (
+      <View testID={testID} accessibilityLabel={accessibilityLabel} accessibilityRole="tablist">
+        {values.map((value, index) => (
+          <Pressable
+            key={value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: index === selectedIndex }}
+            onPress={() => {
+              onValueChange?.(value);
+              onChange?.({ nativeEvent: { selectedSegmentIndex: index, value } });
+            }}
+          >
+            <Text>{value}</Text>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+  return { __esModule: true, default: SegmentedControl, SegmentedControl };
 });

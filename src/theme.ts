@@ -69,6 +69,9 @@ function buildType() {
     rowTitle: { fontFamily: fontFamilies[500], fontSize: 15 } as TextStyle,
     rowValue: { fontFamily: fontFamilies[600], fontSize: 15, fontVariant: ['tabular-nums'] } as TextStyle,
     notice: { fontFamily: fontFamilies[500], fontSize: 13 } as TextStyle,
+    // Dòng phí trong thẻ phí sàn (mockup 03): cỡ 14, số cùng độ rộng.
+    feeLine: { fontFamily: fontFamilies[400], fontSize: 14 } as TextStyle,
+    feeAmount: { fontFamily: fontFamilies[400], fontSize: 14, fontVariant: ['tabular-nums'] } as TextStyle,
   };
 }
 

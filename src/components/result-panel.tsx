@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/theme';
@@ -9,8 +9,18 @@ type Metric = { label: string; value: string };
 type Props = {
   /** Nhãn của số chính, ví dụ "Lãi thật mỗi đơn". */
   label: string;
-  /** Số chính đã định dạng (kèm dấu + hoặc −) bởi src/core/money.ts. */
-  value: string;
+  /** Số chính đã định dạng (kèm dấu + hoặc −) bởi src/core/money.ts. Bỏ trống thì hiện `message`. */
+  value?: string;
+  /** Hướng dẫn thay cho con số khi chưa đủ dữ liệu, ví dụ "Nhập giá bán và giá vốn để xem lãi thật." */
+  message?: string;
+  /** `negative`: kết quả lỗ, nền đổi sang màu cảnh báo. Lỗ còn phải có chữ và dấu trừ, không chỉ màu. */
+  tone?: 'default' | 'negative';
+  /** Chạm phần số và tóm tắt, ví dụ để mở từng dòng cộng trừ. */
+  onPress?: () => void;
+  /** Đang mở phần `details`; báo cho trình đọc màn hình. */
+  expanded?: boolean;
+  /** Nội dung mở rộng dưới dòng tóm tắt, ví dụ từng dòng cộng trừ. */
+  details?: ReactNode;
   /** Chỉ số phụ bên phải, ví dụ biên lãi. */
   secondary?: Metric;
   /** Dòng tóm tắt dưới số chính. */
@@ -21,10 +31,55 @@ type Props = {
 };
 
 /** Khối kết quả xanh dính đáy màn tính: dấu ấn thương hiệu, giữ đúng mockup. */
-export function ResultPanel({ label, value, secondary, summary, actions, testID }: Props) {
+export function ResultPanel({
+  label,
+  value,
+  message,
+  tone = 'default',
+  onPress,
+  expanded,
+  details,
+  secondary,
+  summary,
+  actions,
+  testID,
+}: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const muted = { color: theme.colors.onPrimaryMuted };
+  const hasValue = value !== undefined;
+
+  const headline = hasValue ? (
+    <View style={[styles.headline, { gap: theme.space.md }]}>
+      <View style={[styles.main, { gap: theme.space.xxs }]}>
+        <Text style={[theme.type.resultLabel, muted]}>{label}</Text>
+        <Text
+          testID={testID ? `${testID}-value` : undefined}
+          style={[theme.type.display, styles.number, { color: theme.colors.onPrimary }]}
+          adjustsFontSizeToFit
+          numberOfLines={1}
+        >
+          {value}
+        </Text>
+      </View>
+      {secondary ? (
+        <View style={[styles.side, { gap: theme.space.xxs, paddingBottom: theme.space.xs }]}>
+          <Text style={[theme.type.resultLabel, muted]}>{secondary.label}</Text>
+          <Text
+            testID={testID ? `${testID}-secondary` : undefined}
+            style={[theme.type.screenTitle, styles.number, { color: theme.colors.onPrimaryHighlight }]}
+          >
+            {secondary.value}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  ) : (
+    <Text testID={testID ? `${testID}-message` : undefined} style={[theme.type.bodyStrong, { color: theme.colors.onPrimary }]}>
+      {message}
+    </Text>
+  );
+  const summaryRow = hasValue && summary ? <View style={styles.row}>{summary}</View> : null;
 
   return (
     <View
@@ -33,7 +88,7 @@ export function ResultPanel({ label, value, secondary, summary, actions, testID 
       style={[
         styles.panel,
         {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: tone === 'negative' ? theme.colors.negative : theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           paddingHorizontal: theme.space.xl,
@@ -44,28 +99,24 @@ export function ResultPanel({ label, value, secondary, summary, actions, testID 
         },
       ]}
     >
-      <View style={[styles.headline, { gap: theme.space.md }]}>
-        <View style={[styles.main, { gap: theme.space.xxs }]}>
-          <Text style={[theme.type.resultLabel, muted]}>{label}</Text>
-          <Text
-            testID={testID ? `${testID}-value` : undefined}
-            style={[theme.type.display, styles.number, { color: theme.colors.onPrimary }]}
-            adjustsFontSizeToFit
-            numberOfLines={1}
-          >
-            {value}
-          </Text>
-        </View>
-        {secondary ? (
-          <View style={[styles.side, { gap: theme.space.xxs, paddingBottom: theme.space.xs }]}>
-            <Text style={[theme.type.resultLabel, muted]}>{secondary.label}</Text>
-            <Text style={[theme.type.screenTitle, styles.number, { color: theme.colors.onPrimaryHighlight }]}>
-              {secondary.value}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      {summary ? <View style={styles.row}>{summary}</View> : null}
+      {onPress && hasValue ? (
+        <Pressable
+          testID={testID ? `${testID}-toggle` : undefined}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          onPress={onPress}
+          style={{ gap: theme.space.md }}
+        >
+          {headline}
+          {summaryRow}
+        </Pressable>
+      ) : (
+        <>
+          {headline}
+          {summaryRow}
+        </>
+      )}
+      {hasValue && details ? details : null}
       {actions ? <View style={[styles.row, { gap: theme.space.sm }]}>{actions}</View> : null}
     </View>
   );
