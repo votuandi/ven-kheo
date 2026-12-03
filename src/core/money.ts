@@ -114,3 +114,17 @@ export function formatPercent(rate: number): string {
   const fraction = abs % 10;
   return `${sign}${whole}${fraction === 0 ? '' : DECIMAL + fraction}%`;
 }
+
+/**
+ * Tỷ lệ `part / whole` ra phần trăm, làm tròn một chữ số thập phân (nửa ra xa số 0):
+ * `37000 / 150000` → `24.7`. Mẫu bằng 0 trả `null`. Không trả `-0`.
+ */
+export function percentOneDecimal(part: number, whole: number): number | null {
+  if (!Number.isFinite(part) || !Number.isFinite(whole)) {
+    throw new RangeError(`Tỷ lệ không hợp lệ: ${part} / ${whole}`);
+  }
+  if (whole === 0) return null;
+  const sign = Math.sign(part) * Math.sign(whole);
+  const tenths = sign * Math.round(snapToInteger((Math.abs(part) * 1000) / Math.abs(whole)));
+  return tenths === 0 ? 0 : tenths / 10;
+}
