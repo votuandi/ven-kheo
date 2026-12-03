@@ -128,3 +128,37 @@ export function percentOneDecimal(part: number, whole: number): number | null {
   const tenths = sign * Math.round(snapToInteger((Math.abs(part) * 1000) / Math.abs(whole)));
   return tenths === 0 ? 0 : tenths / 10;
 }
+
+/** Số chữ số thập phân tối đa của ô nhập phần trăm (`1,25%`). */
+const RATE_DECIMALS = 2;
+const RATE_SCALE = 100 * 10 ** RATE_DECIMALS;
+
+/**
+ * Đọc mức phần trăm người dùng gõ ra tỷ lệ thập phân: `4` → `0.04`, `4,5` hoặc `4.5` → `0.045`.
+ * Tối đa hai chữ số thập phân, không âm, dưới 100%. Bỏ trống hoặc sai dạng trả `null`.
+ */
+export function parseRateInput(text: string): number | null {
+  const compact = text.replace(/\s/g, '').replace(/%$/, '').replace(',', '.');
+  if (!/^\d{1,2}(\.\d{0,2})?$/.test(compact)) return null;
+  const [whole = '0', fraction = ''] = compact.split('.');
+  const units = Number(whole) * 10 ** RATE_DECIMALS + Number(fraction.padEnd(RATE_DECIMALS, '0'));
+  return units / RATE_SCALE;
+}
+
+/** Tỷ lệ thập phân ra chuỗi cho ô nhập phần trăm: `0.04` → `4`, `0.045` → `4,5`, `0.0125` → `1,25`. */
+export function formatRateInput(rate: number): string {
+  if (!Number.isFinite(rate)) throw new RangeError(`Tỷ lệ không hợp lệ: ${rate}`);
+  const units = Math.round(snapToInteger(Math.abs(rate) * RATE_SCALE));
+  const scale = 10 ** RATE_DECIMALS;
+  const whole = Math.floor(units / scale);
+  const fraction = String(units % scale).padStart(RATE_DECIMALS, '0').replace(/0+$/, '');
+  return `${rate < 0 && units > 0 ? '-' : ''}${whole}${fraction ? DECIMAL + fraction : ''}`;
+}
+
+/** Ô nhập phần trăm khi đang gõ: chỉ giữ chữ số và một dấu phẩy thập phân. */
+export function formatRateTyping(text: string): string {
+  const cleaned = text.replace('.', ',').replace(/[^\d,]/g, '');
+  const [whole = '', ...rest] = cleaned.split(',');
+  const head = whole.slice(0, 2);
+  return rest.length > 0 ? `${head},${rest.join('').slice(0, RATE_DECIMALS)}` : head;
+}

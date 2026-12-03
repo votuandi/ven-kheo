@@ -4,6 +4,7 @@ import { createContext, createElement, useContext, useSyncExternalStore, type Re
 
 import type { Analytics } from '@/core/analytics';
 import type { FeeNotice } from '@/core/fee-notice';
+import type { FeeTable } from '@/core/fee-table';
 import type { ModuleRegistry } from '@/core/module-registry';
 import type { RecordStore, SavedRecord } from '@/core/records';
 import type { TradeSelection } from '@/core/trades';
@@ -16,6 +17,8 @@ export type AppServices = {
   analytics: Analytics;
   /** US-10 cấp từ bảng phí. */
   feeNotice: FeeNotice | null;
+  /** Bảng phí sàn đang dùng. Bản hiện tại là bản đóng gói sẵn; US-10 thay bằng bản mới nhất hợp lệ. */
+  fees: FeeTable;
   now: () => number;
 };
 

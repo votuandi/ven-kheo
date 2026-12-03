@@ -1,4 +1,4 @@
-import { formatMoney, formatMoneyInput, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, percentOneDecimal, roundMoney } from '@/core/money';
+import { formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -208,5 +208,41 @@ describe('percentOneDecimal', () => {
 
   it('từ chối giá trị không hữu hạn', () => {
     expect(() => percentOneDecimal(Number.NaN, 1)).toThrow(RangeError);
+  });
+});
+
+describe('ô nhập phần trăm', () => {
+  it('parseRateInput đọc số nguyên, dấu phẩy và dấu chấm thập phân', () => {
+    expect(parseRateInput('4')).toBe(0.04);
+    expect(parseRateInput('4,5')).toBe(0.045);
+    expect(parseRateInput('4.5')).toBe(0.045);
+    expect(parseRateInput('1,25%')).toBe(0.0125);
+    expect(parseRateInput('0')).toBe(0);
+    expect(parseRateInput('6,')).toBe(0.06);
+  });
+
+  it('parseRateInput trả null khi bỏ trống, sai dạng hoặc từ 100% trở lên', () => {
+    for (const text of ['', ',5', 'abc', '100', '1,234', '-4']) expect(parseRateInput(text)).toBeNull();
+  });
+
+  it('formatRateInput bỏ số 0 thừa và dùng dấu phẩy', () => {
+    expect(formatRateInput(0.04)).toBe('4');
+    expect(formatRateInput(0.045)).toBe('4,5');
+    expect(formatRateInput(0.0125)).toBe('1,25');
+    expect(formatRateInput(0.07)).toBe('7');
+    expect(formatRateInput(0)).toBe('0');
+  });
+
+  it('đọc lại chuỗi đã định dạng ra đúng tỷ lệ', () => {
+    for (const rate of [0, 0.01, 0.04, 0.045, 0.06, 0.0125, 0.29, 0.9999]) {
+      expect(parseRateInput(formatRateInput(rate))).toBe(rate);
+    }
+  });
+
+  it('formatRateTyping giữ tối đa hai chữ số mỗi phần và một dấu phẩy', () => {
+    expect(formatRateTyping('4.5')).toBe('4,5');
+    expect(formatRateTyping('123')).toBe('12');
+    expect(formatRateTyping('1,2,3')).toBe('1,23');
+    expect(formatRateTyping('a6%')).toBe('6');
   });
 });

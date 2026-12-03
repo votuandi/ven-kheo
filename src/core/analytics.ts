@@ -3,6 +3,8 @@
 export type AnalyticsEvents = {
   /** Chạm một module sắp có (US-02, AC 4). */
   module_interest: { module: string };
+  /** Lần đầu trong phiên người dùng có kết quả hợp lệ ở một module. `platform` là mã sàn (US-03, AC 10). */
+  calc_completed: { module: string; platform?: string };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;
@@ -13,14 +15,23 @@ export type AnalyticsEntry = {
 
 export interface Analytics {
   track<E extends AnalyticsEventName>(event: E, props: AnalyticsEvents[E]): void;
+  /** Gửi sự kiện chỉ lần đầu trong phiên (từ lúc mở app) cho mỗi `key`; các lần sau bỏ qua. */
+  trackOnce<E extends AnalyticsEventName>(key: string, event: E, props: AnalyticsEvents[E]): void;
 }
 
 /** Ghi sự kiện vào bộ nhớ của phiên. Thay bằng nhà cung cấp thật sau khi chủ dự án chốt. */
 export function createLocalAnalytics(): Analytics & { entries(): readonly AnalyticsEntry[] } {
   const log: AnalyticsEntry[] = [];
+  const sent = new Set<string>();
+  const track: Analytics['track'] = (event, props) => {
+    log.push({ event, props } as AnalyticsEntry);
+  };
   return {
-    track(event, props) {
-      log.push({ event, props } as AnalyticsEntry);
+    track,
+    trackOnce(key, event, props) {
+      if (sent.has(key)) return;
+      sent.add(key);
+      track(event, props);
     },
     entries: () => log,
   };
