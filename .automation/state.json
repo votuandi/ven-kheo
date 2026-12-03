@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 101,
+  "generation": 102,
   "active": {
     "run_id": "d1419c6b-c683-4f03-adc3-3ef26500c52a",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "40117e41883c26bc32b33d0e0483f0c2a4da17b2",
     "branch": "agent/us-03-fe78961c0f",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 9,
     "head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
     "evidence_version": 2,
@@ -25,11 +25,11 @@
     "session_ref": "",
     "lease": {
       "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
-      "expires_at": 1796300498.006278
+      "expires_at": 1796300515.0692904
     },
-    "updated_at": 1796298698.0062776,
+    "updated_at": 1796298715.0692894,
     "unresolved_failures": [],
-    "next_action": "CI app-checks đỏ do lệch bản vá Expo trên main; chờ PR deps merge, rebase PR #9, chờ CI, gate, merge.",
+    "next_action": "Chờ CI PR #9, gate, merge.",
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -244,6 +244,12 @@
           ]
         }
       ]
+    },
+    "review": {
+      "head_sha": "6a4af68a56333e51d76fcef14664f24d818a177b",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
