@@ -1,3 +1,5 @@
 {
-  "flows/smoke.yaml": ["src/app/_layout.tsx", "src/app/index.tsx", "src/screens/home/", "src/theme.ts", "src/components/", "app.config.ts", "package.json"]
+  "flows/smoke.yaml": ["src/app/_layout.tsx", "src/app/(tabs)/", "src/screens/home/", "src/theme.ts", "src/components/", "app.config.ts", "package.json"],
+  "flows/home.yaml": ["src/app/", "src/screens/home/", "src/screens/coming-soon/", "src/screens/module/", "src/core/module-registry.ts", "src/core/services.ts", "src/core/app-services.ts", "src/modules/", "src/components/"],
+  "flows/tabs.yaml": ["src/app/_layout.tsx", "src/app/(tabs)/", "src/screens/home/", "src/screens/saved/", "src/screens/settings/"]
 }

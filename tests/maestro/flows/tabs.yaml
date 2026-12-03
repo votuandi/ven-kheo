@@ -1,0 +1,32 @@
+# US-02 AC 7: thanh điều hướng 3 mục, mỗi mục giữ trạng thái khi chuyển qua lại.
+# Trang chủ vừa một màn ở cỡ chữ mặc định, nên luồng này chạy với cỡ chữ hệ thống lớn
+# (font_scale 2.0 đặt bằng adb trước khi chạy, khôi phục sau đó) để vị trí cuộn là trạng thái thật.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+- assertVisible: "Trang chủ"
+- assertVisible: "Đã lưu"
+- assertVisible: "Cài đặt"
+# Cuộn Trang chủ xuống tới "Khám phá": đầu trang ra khỏi màn, ô cuối hiện ra.
+- scrollUntilVisible:
+    element:
+      id: "explore-tile-nhap-hang"
+    direction: DOWN
+    centerElement: true
+- assertNotVisible:
+    id: "app-title"
+- assertVisible:
+    id: "explore-tile-nhap-hang"
+- tapOn: "Đã lưu"
+- assertVisible:
+    id: "saved-screen"
+- tapOn: "Cài đặt"
+- assertVisible:
+    id: "settings-screen"
+- tapOn: "Trang chủ"
+# Quay lại Trang chủ: vẫn ở vị trí đã cuộn, không về đầu trang.
+- assertNotVisible:
+    id: "app-title"
+- assertVisible:
+    id: "explore-tile-nhap-hang"
+- takeScreenshot: us02-tabs-return
