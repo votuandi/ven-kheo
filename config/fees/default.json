@@ -1,5 +1,5 @@
 {
-  "_note": "Bảng phí đóng gói sẵn. Mức phí ở đây là số minh họa lấy từ mockup và test vector, chưa phải mức thật của sàn (sample: true). Không phát hành khi còn sample. US-10 thêm bản tải từ xa cùng cấu trúc.",
+  "_note": "Bảng phí đóng gói sẵn, cùng cấu trúc với bản tải từ xa (US-10). Mức phí và ngày áp dụng ở đây là số minh họa lấy từ mockup và test vector, chưa phải mức thật của sàn (sample: true). Không phát hành khi còn sample.",
   "version": 1,
   "sample": true,
   "updatedAt": "2026-08-03",
@@ -8,28 +8,28 @@
       "id": "shopee",
       "name": "Shopee",
       "fees": [
-        { "code": "commission", "type": "percent", "rate": 0.05, "base": "price" },
-        { "code": "payment", "type": "percent", "rate": 0.05, "base": "afterVoucher" },
-        { "code": "handling", "type": "fixed", "amount": 3000 }
+        { "code": "commission", "name": "Hoa hồng nền tảng", "type": "percent", "rate": 0.05, "base": "price", "effectiveFrom": "2026-08-03" },
+        { "code": "payment", "name": "Phí thanh toán", "type": "percent", "rate": 0.05, "base": "afterVoucher", "effectiveFrom": "2026-08-03" },
+        { "code": "handling", "name": "Phí xử lý đơn", "type": "fixed", "amount": 3000, "effectiveFrom": "2026-08-03" }
       ]
     },
     {
       "id": "tiktok",
       "name": "TikTok Shop",
       "fees": [
-        { "code": "commission", "type": "percent", "rate": 0.04, "base": "price" },
-        { "code": "transaction", "type": "percent", "rate": 0.06, "base": "price" },
-        { "code": "handling", "type": "fixed", "amount": 3000 }
+        { "code": "commission", "name": "Hoa hồng nền tảng", "type": "percent", "rate": 0.04, "base": "price", "effectiveFrom": "2026-07-03" },
+        { "code": "transaction", "name": "Phí giao dịch", "type": "percent", "rate": 0.06, "base": "price", "effectiveFrom": "2026-05-09" },
+        { "code": "handling", "name": "Phí xử lý đơn", "type": "fixed", "amount": 3000, "effectiveFrom": "2025-10-27" }
       ]
     },
     {
       "id": "lazada",
       "name": "Lazada",
       "fees": [
-        { "code": "commission", "type": "percent", "rate": 0.06, "base": "price" },
-        { "code": "service", "type": "percent", "rate": 0.03, "base": "afterVoucher" },
-        { "code": "payment", "type": "percent", "rate": 0.02, "base": "afterVoucher" },
-        { "code": "handling", "type": "fixed", "amount": 0 }
+        { "code": "commission", "name": "Hoa hồng nền tảng", "type": "percent", "rate": 0.06, "base": "price", "effectiveFrom": "2026-08-03" },
+        { "code": "service", "name": "Phí dịch vụ", "type": "percent", "rate": 0.03, "base": "afterVoucher", "effectiveFrom": "2026-08-03" },
+        { "code": "payment", "name": "Phí thanh toán", "type": "percent", "rate": 0.02, "base": "afterVoucher", "effectiveFrom": "2026-08-03" },
+        { "code": "handling", "name": "Phí xử lý đơn", "type": "fixed", "amount": 0, "effectiveFrom": "2026-08-03" }
       ]
     }
   ]

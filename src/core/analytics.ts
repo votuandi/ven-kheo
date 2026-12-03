@@ -5,6 +5,8 @@ export type AnalyticsEvents = {
   module_interest: { module: string };
   /** Lần đầu trong phiên người dùng có kết quả hợp lệ ở một module. `platform` là mã sàn (US-03, AC 10). */
   calc_completed: { module: string; platform?: string };
+  /** Tệp bảng phí tải về bị bỏ qua: sai lược đồ hoặc phiên bản thấp hơn bản đang dùng (US-10, AC 3). */
+  fee_config_rejected: { reason: 'schema' | 'version' };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

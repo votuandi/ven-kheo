@@ -1,12 +1,28 @@
-// Bảng phí sàn có số phiên bản (quy tắc 4). Bản hiện tại là tệp đóng gói sẵn config/fees/default.json;
-// US-10 thêm bản tải từ xa cùng cấu trúc và chọn bản mới nhất hợp lệ.
+// Bảng phí sàn có số phiên bản (quy tắc 4). Bản đóng gói sẵn ở config/fees/default.json; bản tải từ xa
+// cùng cấu trúc (US-10, src/core/fee-config.ts). Thêm sàn hay loại phí chỉ cần sửa tệp JSON (US-10 AC 8),
+// nên tên hiển thị của sàn và của từng loại phí nằm trong tệp. Trường lạ được bỏ qua để bản cũ của app
+// vẫn đọc được tệp mới.
 import bundled from '../../config/fees/default.json';
 
 /** Cơ sở tính phí phần trăm: giá bán, hay giá sau voucher shop chịu. */
 export type FeeBase = 'price' | 'afterVoucher';
 
-export type PercentFeeRule = { code: string; type: 'percent'; /** 0.04 = 4% */ rate: number; base: FeeBase };
-export type FixedFeeRule = { code: string; type: 'fixed'; /** Số nguyên đồng mỗi đơn */ amount: number };
+type FeeRuleInfo = {
+  code: string;
+  /** Tên hiển thị, ví dụ "Hoa hồng nền tảng". */
+  name: string;
+  /** Ngày áp dụng mức này, dạng `YYYY-MM-DD`. */
+  effectiveFrom: string;
+};
+export type PercentFeeRule = FeeRuleInfo & {
+  type: 'percent';
+  /** 0.04 = 4% */
+  rate: number;
+  base: FeeBase;
+  /** Mức trần mỗi đơn, số nguyên đồng. Không có nghĩa là không giới hạn. */
+  cap?: number;
+};
+export type FixedFeeRule = FeeRuleInfo & { type: 'fixed'; /** Số nguyên đồng mỗi đơn */ amount: number };
 export type FeeRule = PercentFeeRule | FixedFeeRule;
 
 export type PlatformFees = {
@@ -38,20 +54,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = ISO_DATE.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function isMoneyAmount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
 function parseRule(value: unknown, where: string): FeeRule {
   if (!isRecord(value)) fail(`${where} không phải đối tượng`);
-  const { code, type } = value;
+  const { code, type, name, effectiveFrom } = value;
   if (typeof code !== 'string' || !CODE.test(code)) fail(`${where} thiếu mã phí`);
+  if (typeof name !== 'string' || name.trim() === '') fail(`${where}.name`);
+  if (!isIsoDate(effectiveFrom)) fail(`${where}.effectiveFrom`);
+  const info = { code, name, effectiveFrom };
   if (type === 'percent') {
-    const { rate, base } = value;
+    const { rate, base, cap } = value;
     if (typeof rate !== 'number' || !Number.isFinite(rate) || rate < 0 || rate >= 1) fail(`${where}.rate`);
     if (base !== 'price' && base !== 'afterVoucher') fail(`${where}.base`);
-    return { code, type, rate, base };
+    if (cap === undefined) return { ...info, type, rate, base };
+    if (!isMoneyAmount(cap)) fail(`${where}.cap`);
+    return { ...info, type, rate, base, cap };
   }
   if (type === 'fixed') {
     const { amount } = value;
-    if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 0) fail(`${where}.amount`);
-    return { code, type, amount };
+    if (!isMoneyAmount(amount)) fail(`${where}.amount`);
+    return { ...info, type, amount };
   }
   return fail(`${where}.type`);
 }
@@ -74,7 +108,7 @@ export function parseFeeTable(value: unknown): FeeTable {
   const { version, sample, updatedAt, platforms } = value;
   if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) fail('version');
   if (typeof sample !== 'boolean') fail('sample');
-  if (typeof updatedAt !== 'string' || !ISO_DATE.test(updatedAt)) fail('updatedAt');
+  if (!isIsoDate(updatedAt)) fail('updatedAt');
   if (!Array.isArray(platforms) || platforms.length === 0) fail('platforms');
   const [first, ...rest] = platforms.map(parsePlatform);
   if (!first) return fail('platforms');
