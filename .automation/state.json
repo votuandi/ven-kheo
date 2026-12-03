@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 99,
+  "generation": 100,
   "active": {
     "run_id": "d1419c6b-c683-4f03-adc3-3ef26500c52a",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "10fb1383-d971-471a-9658-d4c2aa7535ad",
-      "expires_at": 1796299401.284
+      "expires_at": 1796299700.4072165
     },
-    "updated_at": 1796297601.2839987,
+    "updated_at": 1796297900.4072149,
     "unresolved_failures": [],
     "next_action": "CI app-checks đỏ do lệch bản vá Expo trên main; chờ PR deps merge, rebase PR #9, chờ CI, gate, merge.",
     "plan": {
