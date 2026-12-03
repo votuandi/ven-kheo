@@ -35,7 +35,47 @@
   "modules": {
     "lai-san": {
       "title": "Lãi sàn",
-      "summary": "Lãi thật sau phí sàn và quảng cáo"
+      "summary": "Lãi thật sau phí sàn và quảng cáo",
+      "platformPicker": "Chọn sàn",
+      "fields": {
+        "price": "Giá bán",
+        "cost": "Giá vốn",
+        "voucher": "Voucher shop chịu",
+        "adsPerOrder": "Quảng cáo mỗi đơn",
+        "packaging": "Đóng gói",
+        "placeholder": "0"
+      },
+      "fees": {
+        "title": "Phí {platform}",
+        "edit": "Sửa mức phí",
+        "done": "Xong",
+        "updatedAt": "Bảng phí cập nhật {date}",
+        "edited": "đã sửa",
+        "restore": "Khôi phục",
+        "restoreLabel": "Khôi phục mức mặc định của {fee}",
+        "withRate": "{fee} {rate}%",
+        "codes": {
+          "commission": "Hoa hồng nền tảng",
+          "transaction": "Phí giao dịch",
+          "payment": "Phí thanh toán",
+          "service": "Phí dịch vụ",
+          "handling": "Phí xử lý đơn",
+          "other": "Phí khác ({code})"
+        },
+        "unitPercent": "%",
+        "unitMoney": "đ"
+      },
+      "result": {
+        "profit": "Lãi thật mỗi đơn",
+        "loss": "Lỗ mỗi đơn",
+        "margin": "Biên lãi",
+        "totalCost": "Tổng chi phí {amount}",
+        "showLines": "Xem từng dòng",
+        "hideLines": "Ẩn từng dòng",
+        "needPrice": "Nhập giá bán và giá vốn để xem lãi thật.",
+        "lineProfit": "Lãi",
+        "lineLoss": "Lỗ"
+      }
     },
     "khuyen-mai": {
       "title": "Khuyến mãi",

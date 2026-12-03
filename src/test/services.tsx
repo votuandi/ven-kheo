@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 
 import { createLocalAnalytics } from '@/core/analytics';
+import { bundledFeeTable } from '@/core/fee-table';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
 import { ServicesProvider, type AppServices } from '@/core/services';
@@ -21,6 +22,7 @@ export function makeServices(
     records: createMemoryRecordStore(records),
     analytics,
     feeNotice: null,
+    fees: bundledFeeTable,
     now: () => 0,
     ...rest,
   } satisfies AppServices;

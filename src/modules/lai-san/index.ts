@@ -1,13 +1,15 @@
-import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
 
-// Đăng ký vào sổ module. Màn tính thật thay ModulePlaceholder ở story của module.
+import { MODULE_ID } from './schema';
+import { LaiSanScreen } from './screen';
+
+// Đăng ký vào sổ module (US-02). Màn tính: US-03.
 export const laiSan: ModuleDefinition = {
-  id: 'lai-san',
+  id: MODULE_ID,
   title: 'modules.lai-san.title',
   summary: 'modules.lai-san.summary',
   icon: { ios: 'chart.line.uptrend.xyaxis', android: 'trending_up' },
   trades: ['ban-hang', 'handmade'],
   status: 'available',
-  Screen: ModulePlaceholder,
+  Screen: LaiSanScreen,
 };
