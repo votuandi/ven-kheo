@@ -1,4 +1,4 @@
-import { formatEdited } from './edited';
+import { formatEdited } from '@/core/edited';
 
 const at = (day: number, hour: number) => new Date(2026, 7, day, hour).getTime();
 

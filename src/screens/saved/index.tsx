@@ -10,13 +10,12 @@ import { ModuleIcon } from '@/components/module-icon';
 import { NameSheet } from '@/components/name-sheet';
 import { RecordRow } from '@/components/record-row';
 import { Sheet } from '@/components/sheet';
+import { formatEdited } from '@/core/edited';
 import { t } from '@/core/i18n';
 import { currentHeadline, feeChangedSince, homeSections, type ModuleDefinition } from '@/core/module-registry';
 import { matchesRecordName, type SavedRecord } from '@/core/records';
 import { useFeeState, useRecords, useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
-
-import { formatEdited } from './edited';
 
 /** Thời gian nút "Hoàn tác" còn hiện sau khi xóa (AC 5). */
 export const UNDO_MS = 5000;
