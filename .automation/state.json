@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 127,
+  "generation": 128,
   "active": {
     "run_id": "cba1e29f-1026-44f4-98df-c4f65895ff53",
     "task": {
@@ -14,22 +14,20 @@
     },
     "base_sha": "93f75955eb210040f1095b6107399f60dd4a55e5",
     "branch": "agent/us-10-6f2084c9be",
-    "phase": "blocked",
+    "phase": "review",
     "pr_number": 12,
     "head_sha": "9085f85c006bbdec7ebb00ca9b41efbb7a025844",
     "evidence_version": 2,
-    "pending": [
-      "android-maestro @9085f85 chưa chạy: Metro 8090 (pid 645430, còn lại từ US-03) không thấy tệp mới và thiếu EXPO_PUBLIC_FEE_CONFIG_URL; worker bị chặn quyền khi khởi động lại, cần chủ dự án cho phép."
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "c9289245-1329-4840-9b0b-a20818d569eb",
-      "expires_at": 1796568098.6528907
+      "expires_at": 1796568667.414492
     },
-    "updated_at": 1796566298.6528893,
+    "updated_at": 1796566867.4144905,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -507,6 +505,25 @@
             "android/app/build/outputs/apk/debug/app-debug.apk"
           ],
           "build_kind": "development"
+        },
+        {
+          "id": "android-maestro",
+          "status": "passed",
+          "tested_head_sha": "9085f85c006bbdec7ebb00ca9b41efbb7a025844",
+          "platform": "android",
+          "command": "bash -c 'tests/maestro/fees-remote.sh emulator-5554 8090 8092 && maestro --device emulator-5554 test -e METRO_PORT=8090 --test-output-dir .agents/evidence/maestro tests/maestro/flows/smoke.yaml tests/maestro/flows/home.yaml tests/maestro/flows/lai-san.yaml tests/maestro/flows/lai-san-fees.yaml'",
+          "summary": "exit 0 in 535s; 76 log lines",
+          "timestamp": 1796566840.0774605,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "expo run:android debug, development build (expo-dev-client), head 9085f85",
+          "artifacts": [
+            ".agents/evidence/logs/android-maestro-9085f85c-1796566305.log",
+            ".agents/evidence/maestro"
+          ],
+          "build_kind": "development",
+          "runtime": true,
+          "device_kind": "emulator"
         }
       ]
     },
