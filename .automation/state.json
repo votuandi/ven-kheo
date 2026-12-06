@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 125,
+  "generation": 126,
   "active": {
     "run_id": "cba1e29f-1026-44f4-98df-c4f65895ff53",
     "task": {
@@ -25,8 +25,11 @@
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": null,
-    "updated_at": 1796302172.4788184,
+    "lease": {
+      "owner": "c9289245-1329-4840-9b0b-a20818d569eb",
+      "expires_at": 1796567757.21269
+    },
+    "updated_at": 1796565957.21269,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
