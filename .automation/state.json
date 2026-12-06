@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 139,
+  "generation": 140,
   "active": {
     "run_id": "794e19b3-cd5d-40d4-9e89-84029c63d6ca",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "4d90ab10c93c8832c2ad56ed04d7a4148a3130a7",
     "branch": "agent/us-08-be44452b49",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 13,
     "head_sha": "b9b42ece348df36b28198c34992d14ecfe04e0f3",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "c9289245-1329-4840-9b0b-a20818d569eb",
-      "expires_at": 1796570666.6816292
+      "expires_at": 1796570700.652542
     },
-    "updated_at": 1796568866.6816285,
+    "updated_at": 1796568900.652541,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -467,7 +467,14 @@
           ]
         }
       ]
-    }
+    },
+    "review": {
+      "head_sha": "b9b42ece348df36b28198c34992d14ecfe04e0f3",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
+    },
+    "next_action": "Chờ CI PR #13, gate, merge."
   },
   "history": [
     {
