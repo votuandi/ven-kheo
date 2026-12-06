@@ -9,6 +9,7 @@ import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
 import { formatFeeDate } from '@/core/fee-table';
+import { toCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
@@ -19,6 +20,7 @@ import { fontFamilies, useTheme } from '@/theme';
 import type { LaiSanCosts, LaiSanResult } from './calc';
 import { FeeCard } from './fee-card';
 import type { FeeOverrides, FeeRow } from './fees';
+import { promoHandoff } from './promo';
 import { ReverseSheet } from './reverse-sheet';
 import { computeLaiSan, findPlatform, fromRecordInputs, summarizeRecord, toRecordInputs } from './record';
 import { EMPTY_TEXTS, FIELDS, MODULE_ID, type MoneyField, type MoneyTexts } from './schema';
@@ -162,6 +164,20 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
           onRestoreFee={restoreFee}
           onOpenTable={() => router.push('/fees')}
         />
+        {completed && reverseCosts ? (
+          <Button
+            testID="lai-san-promo"
+            variant="outline"
+            label={t('modules.lai-san.promo')}
+            // Mở Khuyến mãi với giá và chi phí đang có, qua tham số điều hướng (US-05, AC 6).
+            onPress={() =>
+              router.push({
+                pathname: '/module/[id]',
+                params: { id: 'khuyen-mai', ...toCostsParams(promoHandoff({ ...reverseCosts, price: money('price') }, platform.name, current?.name)) },
+              })
+            }
+          />
+        ) : null}
       </ScrollView>
       <Result
         result={result}

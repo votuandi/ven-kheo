@@ -133,12 +133,18 @@ export function percentOneDecimal(part: number, whole: number): number | null {
 const RATE_DECIMALS = 2;
 const RATE_SCALE = 100 * 10 ** RATE_DECIMALS;
 
+export type RateInputOptions = {
+  /** Nhận cả đúng 100% (mức giảm giá); mặc định chỉ dưới 100% (mức phí). */
+  allowFull?: boolean;
+};
+
 /**
  * Đọc mức phần trăm người dùng gõ ra tỷ lệ thập phân: `4` → `0.04`, `4,5` hoặc `4.5` → `0.045`.
  * Tối đa hai chữ số thập phân, không âm, dưới 100%. Bỏ trống hoặc sai dạng trả `null`.
  */
-export function parseRateInput(text: string): number | null {
+export function parseRateInput(text: string, { allowFull = false }: RateInputOptions = {}): number | null {
   const compact = text.replace(/\s/g, '').replace(/%$/, '').replace(',', '.');
+  if (allowFull && /^100(\.0{0,2})?$/.test(compact)) return 1;
   if (!/^\d{1,2}(\.\d{0,2})?$/.test(compact)) return null;
   const [whole = '0', fraction = ''] = compact.split('.');
   const units = Number(whole) * 10 ** RATE_DECIMALS + Number(fraction.padEnd(RATE_DECIMALS, '0'));
@@ -156,9 +162,18 @@ export function formatRateInput(rate: number): string {
 }
 
 /** Ô nhập phần trăm khi đang gõ: chỉ giữ chữ số và một dấu phẩy thập phân. */
-export function formatRateTyping(text: string): string {
+export function formatRateTyping(text: string, { allowFull = false }: RateInputOptions = {}): string {
   const cleaned = text.replace('.', ',').replace(/[^\d,]/g, '');
   const [whole = '', ...rest] = cleaned.split(',');
-  const head = whole.slice(0, 2);
+  const head = whole.slice(0, allowFull ? 3 : 2);
   return rest.length > 0 ? `${head},${rest.join('').slice(0, RATE_DECIMALS)}` : head;
+}
+
+/** Số thập phân không phải tiền, tối đa hai chữ số sau dấu phẩy: `2.35` → `2,35`, `1.1` → `1,1`, `2` → `2`. */
+export function formatDecimal(value: number): string {
+  if (!Number.isFinite(value)) throw new RangeError(`Số không hợp lệ: ${value}`);
+  const hundredths = Math.round(snapToInteger(Math.abs(value) * 100));
+  const whole = groupDigits(String(Math.floor(hundredths / 100)));
+  const fraction = String(hundredths % 100).padStart(2, '0').replace(/0+$/, '');
+  return `${value < 0 && hundredths > 0 ? '-' : ''}${whole}${fraction ? DECIMAL + fraction : ''}`;
 }

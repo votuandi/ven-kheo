@@ -1,4 +1,4 @@
-import { formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
+import { formatDecimal, formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -239,10 +239,29 @@ describe('ô nhập phần trăm', () => {
     }
   });
 
+  it('allowFull nhận đúng 100% nhưng không quá (mức giảm giá, US-05 AC 7)', () => {
+    expect(parseRateInput('100', { allowFull: true })).toBe(1);
+    expect(parseRateInput('100,0', { allowFull: true })).toBe(1);
+    expect(parseRateInput('99,5', { allowFull: true })).toBe(0.995);
+    for (const text of ['101', '150', '100,5', '1000']) expect(parseRateInput(text, { allowFull: true })).toBeNull();
+    expect(formatRateTyping('150', { allowFull: true })).toBe('150');
+    expect(formatRateTyping('1500', { allowFull: true })).toBe('150');
+  });
+
   it('formatRateTyping giữ tối đa hai chữ số mỗi phần và một dấu phẩy', () => {
     expect(formatRateTyping('4.5')).toBe('4,5');
     expect(formatRateTyping('123')).toBe('12');
     expect(formatRateTyping('1,2,3')).toBe('1,23');
     expect(formatRateTyping('a6%')).toBe('6');
+  });
+});
+
+describe('formatDecimal', () => {
+  it('dấu phẩy thập phân, tối đa hai chữ số, bỏ số 0 thừa', () => {
+    expect(formatDecimal(2.35)).toBe('2,35');
+    expect(formatDecimal(1.1)).toBe('1,1');
+    expect(formatDecimal(2)).toBe('2');
+    expect(formatDecimal(1234.5)).toBe('1.234,5');
+    expect(formatDecimal(0)).toBe('0');
   });
 });

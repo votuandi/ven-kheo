@@ -426,3 +426,31 @@ describe('Lãi sàn: tính ngược giá bán (US-04)', () => {
     expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('150.000');
   });
 });
+
+describe('Lãi sàn: mở Khuyến mãi (US-05, AC 6)', () => {
+  it('chưa có giá bán và giá vốn thì chưa có nút', async () => {
+    await setup();
+    expect(screen.queryByTestId('lai-san-promo')).toBeNull();
+  });
+
+  it('chuyển giá, phí sàn quy gộp và chi phí sang Khuyến mãi qua tham số điều hướng', async () => {
+    await setup();
+    await fillJourney();
+    await userEvent.press(screen.getByTestId('lai-san-promo'));
+    // Bảng phí đóng gói, TikTok Shop: 4% + 6% phí phần trăm trên giá bán; phí xử lý 3.000 đ cộng voucher
+    // 10.000 đ thành phí cố định.
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/module/[id]',
+      params: {
+        id: 'khuyen-mai',
+        platform: 'TikTok Shop',
+        price: '150000',
+        cost: '70000',
+        percentFees: '0.1',
+        fixedFee: '13000',
+        adsPerOrder: '12000',
+        packaging: '3000',
+      },
+    });
+  });
+});

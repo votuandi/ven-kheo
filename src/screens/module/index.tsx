@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
+import type { RouteParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import { useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
 /** Mở màn tính của một module theo mã trong sổ; có `recordId` thì mở lại bản ghi đó. */
-export function ModuleScreen({ id, recordId }: { id: string; recordId?: string }) {
+export function ModuleScreen({ id, recordId, params }: { id: string; recordId?: string; params?: RouteParams }) {
   const theme = useTheme();
   const { modules } = useServices();
   const module = modules.get(id);
@@ -24,7 +25,7 @@ export function ModuleScreen({ id, recordId }: { id: string; recordId?: string }
   return (
     <>
       <Stack.Screen options={{ title: t(module.title) }} />
-      <Screen recordId={recordId} />
+      <Screen recordId={recordId} params={params} />
     </>
   );
 }
