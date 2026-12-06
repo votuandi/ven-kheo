@@ -102,5 +102,17 @@
     "src/locales/vi.json",
     "src/theme.ts",
     "config/fees/"
+  ],
+  "flows/khuyen-mai.yaml": [
+    "src/modules/khuyen-mai/",
+    "src/modules/lai-san/",
+    "src/core/handoff.ts",
+    "src/app/module/",
+    "src/screens/module/",
+    "src/components/money-input-row.tsx",
+    "src/components/glass-card.tsx",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts"
   ]
 }

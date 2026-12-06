@@ -1,7 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
 
-import { formatMoneyInput } from '@/core/money';
+import { formatMoneyInput, formatRateTyping } from '@/core/money';
 import { fontFamilies, useTheme } from '@/theme';
 
 type Props = {
@@ -12,6 +12,10 @@ type Props = {
   onChangeText: (text: string) => void;
   /** Ô chính (giá bán, giá vốn) đậm hơn ô phụ. */
   emphasis?: 'primary' | 'secondary';
+  /** `percent`: ô phần trăm (`4,5`), bàn phím có dấu phẩy, đơn vị % sau số. Mặc định ô tiền. */
+  kind?: 'money' | 'percent';
+  /** Đơn vị hiện sau số, ví dụ `%`. */
+  unit?: string;
   placeholder?: string;
   testID?: string;
   returnKeyType?: TextInputProps['returnKeyType'];
@@ -24,6 +28,8 @@ export function MoneyInputRow({
   value,
   onChangeText,
   emphasis = 'secondary',
+  kind = 'money',
+  unit,
   placeholder,
   testID,
   returnKeyType,
@@ -55,11 +61,11 @@ export function MoneyInputRow({
         testID={testID}
         accessibilityLabel={label}
         value={value}
-        onChangeText={(text) => onChangeText(formatMoneyInput(text))}
+        onChangeText={(text) => onChangeText(kind === 'percent' ? formatRateTyping(text) : formatMoneyInput(text))}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textSecondary}
-        keyboardType="number-pad"
-        inputMode="numeric"
+        keyboardType={kind === 'percent' ? 'decimal-pad' : 'number-pad'}
+        inputMode={kind === 'percent' ? 'decimal' : 'numeric'}
         returnKeyType={returnKeyType}
         onSubmitEditing={onSubmitEditing}
         selectionColor={theme.colors.primary}
@@ -69,6 +75,7 @@ export function MoneyInputRow({
           { color: theme.colors.text, minHeight: theme.size.touchMin },
         ]}
       />
+      {unit ? <Text style={[theme.type.money, { color: theme.colors.textSecondary }]}>{unit}</Text> : null}
     </Pressable>
   );
 }

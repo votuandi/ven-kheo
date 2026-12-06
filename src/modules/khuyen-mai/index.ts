@@ -1,13 +1,15 @@
-import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
 
-// Đăng ký vào sổ module. Màn tính thật thay ModulePlaceholder ở story của module.
+import { MODULE_ID } from './schema';
+import { KhuyenMaiScreen } from './screen';
+
+// Đăng ký vào sổ module (US-02). Màn tính: US-05.
 export const khuyenMai: ModuleDefinition = {
-  id: 'khuyen-mai',
+  id: MODULE_ID,
   title: 'modules.khuyen-mai.title',
   summary: 'modules.khuyen-mai.summary',
   icon: { ios: 'tag', android: 'sell' },
   trades: ['ban-hang'],
   status: 'available',
-  Screen: ModulePlaceholder,
+  Screen: KhuyenMaiScreen,
 };

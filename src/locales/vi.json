@@ -123,11 +123,71 @@
         "title": "Phí sàn đã đổi từ lần lưu trước",
         "delta": "Lãi mỗi đơn {delta} so với lần lưu: {before} → {after}.",
         "same": "Lãi mỗi đơn không đổi so với lần lưu."
-      }
+      },
+      "promo": "Thử khuyến mãi với giá này"
     },
     "khuyen-mai": {
       "title": "Khuyến mãi",
-      "summary": "Giảm bao nhiêu thì còn lãi"
+      "summary": "Giảm bao nhiêu thì còn lãi",
+      "typePicker": "Kiểu khuyến mãi",
+      "types": {
+        "percent": "Giảm %",
+        "amount": "Giảm tiền",
+        "buyXgetY": "Mua X tặng Y"
+      },
+      "fields": {
+        "price": "Giá gốc",
+        "cost": "Giá vốn",
+        "percentFees": "Phí sàn theo %",
+        "fixedFee": "Phí cố định mỗi đơn",
+        "adsPerOrder": "Quảng cáo mỗi đơn",
+        "packaging": "Đóng gói",
+        "placeholder": "0"
+      },
+      "source": {
+        "summary": "Giá gốc {price}",
+        "withPlatform": "Giá gốc {price} · {platform}",
+        "editCosts": "Sửa chi phí",
+        "doneCosts": "Xong",
+        "untitled": "Sản phẩm đang tính"
+      },
+      "discount": {
+        "label": "Mức giảm",
+        "buy": "Mua",
+        "get": "Tặng",
+        "unitItems": "sản phẩm",
+        "maxPercent": "Mức giảm tối đa 100%.",
+        "maxAmount": "Không giảm quá giá gốc {price}.",
+        "unitMoney": "đ",
+        "unitPercent": "%"
+      },
+      "compare": {
+        "before": "Trước",
+        "after": "Sau giảm",
+        "price": "Giá bán",
+        "orderRevenue": "Doanh thu mỗi đơn",
+        "profit": "Lãi mỗi đơn",
+        "orderProfit": "Lãi cả đơn",
+        "margin": "Biên lãi",
+        "loss": "Lỗ {amount}"
+      },
+      "max": {
+        "label": "Giảm tối đa trước khi lỗ",
+        "current": "Đang giảm {rate}",
+        "barLabel": "Đang giảm {rate}, điểm lỗ ở {max}",
+        "amount": "{amount} ({rate})",
+        "alreadyLoss": "Chưa giảm đã lỗ. Xem lại giá gốc và chi phí."
+      },
+      "multiplier": "Cần bán gấp {times} lần số đơn để giữ nguyên tổng lãi.",
+      "moreLoss": "Bán càng nhiều càng lỗ.",
+      "noProfit": "Sau giảm không còn lãi mỗi đơn.",
+      "needPrice": "Nhập giá gốc và giá vốn để xem lãi sau giảm.",
+      "save": "Lưu phương án",
+      "detail": {
+        "percent": "Giảm {rate}",
+        "amount": "Giảm {amount}",
+        "buyXgetY": "Mua {x} tặng {y}"
+      }
     },
     "quang-cao": {
       "title": "Quảng cáo",

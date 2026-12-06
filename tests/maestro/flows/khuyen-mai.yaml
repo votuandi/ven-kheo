@@ -1,0 +1,86 @@
+# US-05 AC 1, 2, 3, 4, 5, 6, 7: Khuyến mãi mở từ Lãi sàn (áo thun) và mở thẳng từ Trang chủ.
+appId: com.venkheo.app
+---
+# AC 6: mở từ Lãi sàn thì giá và chi phí điền sẵn.
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- tapOn:
+    id: "lai-san-adsPerOrder"
+- inputText: "12000"
+- tapOn:
+    id: "lai-san-packaging"
+- inputText: "3000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "lai-san-promo"
+- tapOn:
+    id: "lai-san-promo"
+- extendedWaitUntil:
+    visible:
+      id: "khuyen-mai-source"
+    timeout: 15000
+- assertVisible: "Giá gốc 150.000 đ · TikTok Shop"
+# AC 1, AC 2: giảm 20% (phí TikTok mẫu 10% và 3.000 đ).
+- tapOn:
+    id: "khuyen-mai-discount-percent"
+- inputText: "20"
+- hideKeyboard
+- assertVisible:
+    id: "khuyen-mai-price-after"
+    text: "120\\.000 đ"
+- assertVisible:
+    id: "khuyen-mai-profit-before"
+    text: "\\+47\\.000 đ"
+- assertVisible:
+    id: "khuyen-mai-profit-after"
+    text: "\\+20\\.000 đ"
+- assertVisible:
+    id: "khuyen-mai-margin-after"
+    text: "16,7%"
+- assertVisible:
+    id: "khuyen-mai-max-value"
+    text: "34,8%"
+- assertVisible: "Cần bán gấp 2,35 lần số đơn để giữ nguyên tổng lãi."
+# AC 4: giảm 40% thì lỗ.
+- tapOn:
+    id: "khuyen-mai-discount-percent"
+- eraseText: 4
+- inputText: "40"
+- hideKeyboard
+- assertVisible:
+    id: "khuyen-mai-profit-after"
+    text: "Lỗ −7\\.000 đ"
+- assertVisible: "Bán càng nhiều càng lỗ."
+# AC 7: không nhận quá 100%.
+- tapOn:
+    id: "khuyen-mai-discount-percent"
+- eraseText: 4
+- inputText: "101"
+- hideKeyboard
+- assertVisible:
+    id: "khuyen-mai-discount-percent"
+    text: "10"
+- assertVisible: "Mức giảm tối đa 100%."
+# AC 3, AC 5: mua 2 tặng 1, chi phí giữ nguyên.
+- tapOn: "Mua X tặng Y"
+- assertVisible:
+    id: "khuyen-mai-profit-after"
+    text: "\\+42\\.000 đ"
+- assertVisible: "Giá gốc 150.000 đ · TikTok Shop"
+# AC 6: mở thẳng từ Trang chủ thì tự nhập.
+- back
+- back
+- tapOn:
+    id: "module-tile-khuyen-mai"
+- extendedWaitUntil:
+    visible:
+      id: "khuyen-mai-costs"
+    timeout: 15000
+- assertVisible: "Nhập giá gốc và giá vốn để xem lãi sau giảm."

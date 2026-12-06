@@ -5,12 +5,16 @@ import type { AndroidSymbol } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import type { FeeTable } from '@/core/fee-table';
+import type { RouteParams } from '@/core/handoff';
 import type { TranslationKey } from '@/core/i18n';
 import type { RecordHeadline, SavedRecord } from '@/core/records';
 import type { TradeId, TradeSelection } from '@/core/trades';
 
-/** Tham số màn tính nhận từ vỏ app. `recordId` có khi mở lại một bản ghi đã lưu. */
-export type ModuleScreenProps = { recordId?: string };
+/**
+ * Tham số màn tính nhận từ vỏ app. `recordId` có khi mở lại một bản ghi đã lưu. `params` là các tham số
+ * điều hướng còn lại, để module khác chuyển dữ liệu sang (src/core/handoff.ts).
+ */
+export type ModuleScreenProps = { recordId?: string; params?: RouteParams };
 
 export type ModuleIcon = { ios: SFSymbol; android: AndroidSymbol };
 
