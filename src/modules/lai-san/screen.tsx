@@ -1,36 +1,29 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
+import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
-import { formatFeeDate, type FeeTable, type PlatformFees } from '@/core/fee-table';
+import { formatFeeDate } from '@/core/fee-table';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
-import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
-import type { SavedRecord } from '@/core/records';
+import { formatMoney, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
+import type { RecordDraft } from '@/core/records';
 import { useFeeState, useServices } from '@/core/services';
-import { useTheme } from '@/theme';
+import { fontFamilies, useTheme } from '@/theme';
 
-import { calcLaiSan, type LaiSanResult } from './calc';
+import type { LaiSanResult } from './calc';
 import { FeeCard } from './fee-card';
-import { resolveFees, type FeeOverrides, type FeeRow } from './fees';
-import { EMPTY_TEXTS, FIELDS, isMoneyField, MODULE_ID, PLATFORM_KEY, type MoneyField, type MoneyTexts } from './schema';
+import type { FeeOverrides, FeeRow } from './fees';
+import { computeLaiSan, findPlatform, fromRecordInputs, summarizeRecord, toRecordInputs } from './record';
+import { EMPTY_TEXTS, FIELDS, MODULE_ID, type MoneyField, type MoneyTexts } from './schema';
 
-function initialTexts(record: SavedRecord | undefined): MoneyTexts {
-  const texts = { ...EMPTY_TEXTS };
-  if (!record) return texts;
-  for (const [key, value] of Object.entries(record.inputs)) {
-    if (isMoneyField(key) && typeof value === 'number') texts[key] = formatMoneyInput(String(value));
-  }
-  return texts;
-}
-
-function findPlatform(table: FeeTable, id: string | undefined): PlatformFees {
-  return table.platforms.find((p) => p.id === id) ?? table.platforms[0];
-}
+/** Lãi lúc lưu và lãi tính lại bằng bảng phí hiện hành, khi bảng phí đã đổi từ lần lưu (US-08, AC 3). */
+type FeeChangeNotice = { before: number; after: number };
 
 /** Màn Lãi sàn (US-03): chọn sàn, nhập giá, xem phí sàn và lãi thật mỗi đơn. */
 export function LaiSanScreen({ recordId }: ModuleScreenProps) {
@@ -39,31 +32,55 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
   const { analytics, records } = useServices();
   // Bản mới tải về ở nền thì màn vẽ lại với mức mới; mức người dùng đã sửa giữ nguyên (US-10, AC 2, AC 7).
   const { table } = useFeeState();
-  const [record] = useState(() => (recordId ? records.get(recordId) : undefined));
-  const [platformId, setPlatformId] = useState(() => {
-    const saved = record?.inputs[PLATFORM_KEY];
-    return findPlatform(table, typeof saved === 'string' ? saved : undefined).id;
+  // Mở lại bản ghi: số đã nhập, sàn và mức phí đã sửa như lúc lưu; kết quả tính lại bằng bảng phí hiện hành (US-08, AC 2).
+  const [opened] = useState(() => {
+    const record = recordId ? records.get(recordId) : undefined;
+    if (!record) return null;
+    const state = fromRecordInputs(record.inputs);
+    const feeChanged = record.feeVersion !== undefined && record.feeVersion !== table.version;
+    const notice: FeeChangeNotice | null = feeChanged ? { before: record.headline.value, after: summarizeRecord(record.inputs, table).value } : null;
+    return { record, state, notice };
   });
-  const [texts, setTexts] = useState<MoneyTexts>(() => initialTexts(record));
+  const [platformId, setPlatformId] = useState(() => findPlatform(table, opened?.state.platformId).id);
+  const [texts, setTexts] = useState<MoneyTexts>(() => opened?.state.texts ?? { ...EMPTY_TEXTS });
   // Mức phí sửa tay giữ riêng cho từng sàn, để đổi qua lại không mất (AC 5, AC 6).
-  const [overrides, setOverrides] = useState<Readonly<Record<string, FeeOverrides>>>({});
+  const [overrides, setOverrides] = useState<Readonly<Record<string, FeeOverrides>>>(() =>
+    opened ? { [platformId]: opened.state.overrides } : {},
+  );
   const [editingFees, setEditingFees] = useState(false);
   const [showLines, setShowLines] = useState(false);
+  // Bản ghi đang sửa: bản vừa mở hoặc bản vừa lưu trên màn này.
+  const [current, setCurrent] = useState(() => (opened ? { id: opened.record.id, name: opened.record.name } : null));
+  const [feeNotice, setFeeNotice] = useState(() => opened?.notice ?? null);
+  const [saving, setSaving] = useState(false);
 
-  const platform = findPlatform(table, platformId);
-  const rows = resolveFees(platform.fees, overrides[platform.id] ?? {});
-  const money = (field: MoneyField) => parseMoneyOrZero(texts[field]);
   // Tính lại ngay trong lần vẽ khi một ô đổi, không cần nút Tính (AC 3). Ô bỏ trống tính là 0 (AC 2).
-  const result = calcLaiSan({
-    price: money('price'),
-    cost: money('cost'),
-    voucher: money('voucher'),
-    adsPerOrder: money('adsPerOrder'),
-    packaging: money('packaging'),
-    fees: rows.map((row) => row.fee),
-  });
+  const { platform, rows, result } = computeLaiSan(table, { platformId, texts, overrides: overrides[platformId] ?? {} });
+  const money = (field: MoneyField) => parseMoneyOrZero(texts[field]);
   const hasResult = money('price') > 0;
   const completed = hasResult && texts.cost !== '';
+  const inputs = useMemo(() => toRecordInputs(platform.id, texts, overrides[platform.id] ?? {}), [platform.id, texts, overrides]);
+  const inputsKey = JSON.stringify(inputs);
+  const [savedKey, setSavedKey] = useState(() => (opened ? JSON.stringify(toRecordInputs(platformId, opened.state.texts, opened.state.overrides)) : null));
+  const upToDate = savedKey === inputsKey;
+
+  const save = (name: string, mode: 'new' | 'overwrite') => {
+    const draft: RecordDraft = {
+      moduleId: MODULE_ID,
+      name,
+      detail: platform.name,
+      feeVersion: table.version,
+      inputs,
+      headline: { value: result.profit, kind: 'profit' },
+    };
+    const saved = (mode === 'overwrite' && current ? records.update(current.id, draft) : undefined) ?? records.create(draft);
+    // Chỉ mã module, không tên hay số tiền (AC 10).
+    analytics.track('record_saved', { module: MODULE_ID });
+    setCurrent({ id: saved.id, name: saved.name });
+    setSavedKey(inputsKey);
+    setFeeNotice(null);
+    setSaving(false);
+  };
 
   useEffect(() => {
     if (!completed) return;
@@ -94,6 +111,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
           gap: theme.space.md,
         }}
       >
+        {feeNotice ? <FeeChangedNotice notice={feeNotice} /> : null}
         <SegmentedControl
           testID="lai-san-platform"
           accessibilityLabel={t('modules.lai-san.platformPicker')}
@@ -132,12 +150,72 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
           onOpenTable={() => router.push('/fees')}
         />
       </ScrollView>
-      <Result result={result} rows={rows} texts={texts} hasResult={hasResult} showLines={showLines} onToggleLines={() => setShowLines((v) => !v)} />
+      <Result
+        result={result}
+        rows={rows}
+        texts={texts}
+        hasResult={hasResult}
+        showLines={showLines}
+        onToggleLines={() => setShowLines((v) => !v)}
+        actions={
+          hasResult ? (
+            <Button
+              testID="lai-san-save"
+              variant="accent"
+              label={t(upToDate ? 'record.savedLabel' : 'record.save')}
+              onPress={() => setSaving(true)}
+              style={styles.root}
+            />
+          ) : null
+        }
+      />
+      <NameSheet
+        testID="save-sheet"
+        visible={saving}
+        onClose={() => setSaving(false)}
+        title={t('record.saveTitle')}
+        // Đang sửa một bản ghi đã lưu: hỏi lưu đè hay lưu thành bản mới (AC 4).
+        hint={current ? t('record.overwriteHint', { name: current.name }) : undefined}
+        initialName={current?.name ?? ''}
+        actions={
+          current
+            ? [
+                { key: 'overwrite', label: t('record.overwrite'), variant: 'primary', onPress: (name) => save(name, 'overwrite') },
+                { key: 'new', label: t('record.saveNew'), variant: 'outline', onPress: (name) => save(name, 'new') },
+              ]
+            : [{ key: 'confirm', label: t('record.confirm'), variant: 'primary', onPress: (name) => save(name, 'new') }]
+        }
+      />
     </KeyboardAvoidingView>
   );
 }
 
+/** Báo bảng phí đã đổi từ lần lưu và mức chênh lệch lãi (US-08, AC 3). */
+function FeeChangedNotice({ notice }: { notice: FeeChangeNotice }) {
+  const theme = useTheme();
+  const delta = notice.after - notice.before;
+  return (
+    <View
+      testID="lai-san-fee-changed"
+      accessibilityRole="alert"
+      style={{ backgroundColor: theme.colors.goldTint, borderRadius: theme.radius.button, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}
+    >
+      <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>{t('modules.lai-san.feeChanged.title')}</Text>
+      <Text testID="lai-san-fee-changed-delta" style={[theme.type.notice, { color: theme.colors.goldText }]}>
+        {delta === 0
+          ? t('modules.lai-san.feeChanged.same')
+          : t('modules.lai-san.feeChanged.delta', {
+              delta: formatSignedMoney(delta),
+              before: formatSignedMoney(notice.before),
+              after: formatSignedMoney(notice.after),
+            })}
+      </Text>
+    </View>
+  );
+}
+
 type ResultProps = {
+  actions: ReactNode;
   result: LaiSanResult;
   rows: readonly FeeRow[];
   texts: MoneyTexts;
@@ -146,7 +224,7 @@ type ResultProps = {
   onToggleLines: () => void;
 };
 
-function Result({ result, rows, texts, hasResult, showLines, onToggleLines }: ResultProps) {
+function Result({ result, rows, texts, hasResult, showLines, onToggleLines, actions }: ResultProps) {
   const theme = useTheme();
   const muted = { color: theme.colors.onPrimaryMuted };
 
@@ -176,6 +254,7 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines }: Re
         </>
       }
       details={showLines ? <Lines result={result} rows={rows} texts={texts} /> : null}
+      actions={actions}
     />
   );
 }

@@ -1,6 +1,7 @@
 import type { ModuleDefinition } from '@/core/module-registry';
 
 import { MODULE_ID } from './schema';
+import { summarizeRecord } from './record';
 import { LaiSanScreen } from './screen';
 
 // Đăng ký vào sổ module (US-02). Màn tính: US-03.
@@ -12,4 +13,5 @@ export const laiSan: ModuleDefinition = {
   trades: ['ban-hang', 'handmade'],
   status: 'available',
   Screen: LaiSanScreen,
+  summarizeRecord,
 };

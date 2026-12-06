@@ -16,7 +16,7 @@ const record: SavedRecord = {
   id: 'r1',
   moduleId: 'quang-cao',
   name: 'Áo thun cổ tròn',
-  savedAt: 1,
+  createdAt: 0, savedAt: 1,
   inputs: { giaBan: 150000, giaVon: 80000, san: 'tiktok' },
   headline: { value: 37000, kind: 'profit' },
 };

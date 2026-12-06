@@ -240,17 +240,94 @@ describe('Lãi sàn: màn tính', () => {
     expect(analytics.entries()).toEqual([{ event: 'calc_completed', props: { module: 'lai-san', platform: 'tiktok' } }]);
   });
 
-  it('mở lại bản ghi đã lưu với sàn và số đã nhập', async () => {
-    const record: SavedRecord = {
-      id: 'r1',
+});
+
+const savedShirt = (extra: Partial<SavedRecord> = {}): SavedRecord => ({
+  id: 'r1',
+  moduleId: 'lai-san',
+  name: 'Áo thun cổ tròn',
+  detail: 'TikTok Shop',
+  createdAt: 0,
+  savedAt: 1,
+  feeVersion: 1,
+  inputs: { price: 150000, cost: 70000, voucher: 10000, adsPerOrder: 12000, packaging: 3000, platform: 'tiktok' },
+  headline: { value: 37000, kind: 'profit' },
+  ...extra,
+});
+
+describe('Lãi sàn: lưu và mở lại bản ghi (US-08)', () => {
+  it('AC 1, AC 10: chạm Lưu, đặt tên thì bản ghi đứng đầu danh sách; sự kiện chỉ mang mã module', async () => {
+    const { services, analytics } = await setup();
+    // Chưa có kết quả thì chưa có nút Lưu.
+    expect(screen.queryByTestId('lai-san-save')).toBeNull();
+    await fillJourney();
+    await userEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    expect(screen.getByText('Lưu phép tính')).toBeOnTheScreen();
+    // Tên trống thì không lưu được.
+    expect(screen.getByTestId('save-sheet-confirm')).toBeDisabled();
+    await type('save-sheet-name', 'Áo thun cổ tròn');
+    await userEvent.press(screen.getByTestId('save-sheet-confirm'));
+
+    const [saved] = services.records.list();
+    expect(saved).toMatchObject({
       moduleId: 'lai-san',
-      name: 'Áo thun',
-      savedAt: 1,
-      inputs: { price: 150000, cost: 70000, voucher: 10000, adsPerOrder: 12000, packaging: 3000, platform: 'tiktok' },
+      name: 'Áo thun cổ tròn',
+      detail: 'TikTok Shop',
+      feeVersion: 1,
+      inputs: { platform: 'tiktok', price: 150000, cost: 70000, voucher: 10000, adsPerOrder: 12000, packaging: 3000 },
       headline: { value: 37000, kind: 'profit' },
-    };
-    await setup({ records: [record], recordId: 'r1' });
+    });
+    expect(services.records.listRecent(3)[0]?.id).toBe(saved?.id);
+    expect(screen.queryByText('Lưu phép tính')).toBeNull();
+    expect(screen.getByTestId('lai-san-save')).toHaveTextContent('Đã lưu');
+    const saves = analytics.entries().filter((entry) => entry.event === 'record_saved');
+    expect(saves).toEqual([{ event: 'record_saved', props: { module: 'lai-san' } }]);
+    expect(JSON.stringify(analytics.entries())).not.toMatch(/Áo|150000|37000/);
+  });
+
+  it('AC 2: mở bản ghi thì mọi ô hiện đúng số đã lưu, mức phí đã sửa vẫn còn (US-10 AC 7)', async () => {
+    await setup({ records: [savedShirt({ inputs: { ...savedShirt().inputs, 'fee.commission': '3' } })], recordId: 'r1' });
     expect(screen.getByRole('tab', { name: 'TikTok Shop' })).toBeSelected();
-    expect(resultValue()).toHaveTextContent('+37.000 đ');
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('150.000');
+    expect(screen.getByTestId('lai-san-cost')).toHaveDisplayValue('70.000');
+    expect(screen.getByTestId('lai-san-voucher')).toHaveDisplayValue('10.000');
+    expect(screen.getByTestId('lai-san-adsPerOrder')).toHaveDisplayValue('12.000');
+    expect(screen.getByTestId('lai-san-packaging')).toHaveDisplayValue('3.000');
+    expect(screen.getByTestId('lai-san-fee-commission-edited')).toBeOnTheScreen();
+    // Hoa hồng 3% thay cho 4%: lãi tăng 1.500.
+    expect(resultValue()).toHaveTextContent('+38.500 đ');
+    expect(screen.queryByTestId('lai-san-fee-changed')).toBeNull();
+  });
+
+  it('AC 2, AC 3: bảng phí đã đổi từ lúc lưu thì tính lại bằng bảng mới và báo mức chênh lệch lãi', async () => {
+    const fees = makeFeeConfig({ table: tiktokCommissionChange().table });
+    await setup({ records: [savedShirt()], recordId: 'r1', feeConfig: fees.config });
+    expect(resultValue()).toHaveTextContent('+35.500 đ');
+    expect(screen.getByText('Phí sàn đã đổi từ lần lưu trước')).toBeOnTheScreen();
+    expect(screen.getByTestId('lai-san-fee-changed-delta')).toHaveTextContent('Lãi mỗi đơn −1.500 đ so với lần lưu: +37.000 đ → +35.500 đ.');
+  });
+
+  it('AC 4: sửa bản ghi đã lưu rồi chạm Lưu thì hỏi lưu đè hay lưu thành bản mới', async () => {
+    const fees = makeFeeConfig({ table: tiktokCommissionChange().table });
+    const { services, analytics } = await setup({ records: [savedShirt()], recordId: 'r1', feeConfig: fees.config });
+    expect(screen.getByTestId('lai-san-save')).toHaveTextContent('Đã lưu');
+    await type('lai-san-price', '160000');
+    expect(screen.getByTestId('lai-san-save')).toHaveTextContent('Lưu');
+    await userEvent.press(screen.getByTestId('lai-san-save'));
+    expect(screen.getByText('Bạn đang sửa “Áo thun cổ tròn”. Lưu đè bản cũ hay lưu thành bản mới?')).toBeOnTheScreen();
+    expect(screen.getByTestId('save-sheet-name')).toHaveDisplayValue('Áo thun cổ tròn');
+    await userEvent.press(screen.getByRole('button', { name: 'Lưu đè' }));
+    expect(services.records.list()).toHaveLength(1);
+    expect(services.records.get('r1')).toMatchObject({ inputs: { price: 160000 }, feeVersion: 2 });
+    // Lưu xong theo bảng phí mới thì thôi báo phí đổi.
+    expect(screen.queryByTestId('lai-san-fee-changed')).toBeNull();
+
+    await type('lai-san-cost', '80000');
+    await userEvent.press(screen.getByTestId('lai-san-save'));
+    await type('save-sheet-name', 'Áo thun giá mới');
+    await userEvent.press(screen.getByRole('button', { name: 'Lưu thành bản mới' }));
+    expect(services.records.list().map((r) => r.name)).toEqual(['Áo thun giá mới', 'Áo thun cổ tròn']);
+    expect(services.records.get('r1')?.inputs).toMatchObject({ cost: 70000 });
+    expect(analytics.entries().filter((entry) => entry.event === 'record_saved')).toHaveLength(2);
   });
 });

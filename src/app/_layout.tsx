@@ -38,6 +38,8 @@ export default function RootLayout() {
   // Bảng phí: nạp bản đã lưu và kiểm bản mới ở nền khi mở app và khi app quay lại trước mặt,
   // không chặn giao diện; lớp bảng phí tự giữ nhịp tối đa một lần mỗi 24 giờ (US-10, AC 2, AC 4).
   useEffect(() => {
+    // Bản ghi đã lưu trên máy (US-08, AC 9).
+    void appServices.records.load();
     void appServices.feeConfig.start();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void appServices.feeConfig.refresh();

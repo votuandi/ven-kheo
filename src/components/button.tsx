@@ -2,7 +2,7 @@ import { Platform, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle }
 
 import { useTheme, type Theme } from '@/theme';
 
-export type ButtonVariant = 'primary' | 'accent' | 'outlineOnPrimary';
+export type ButtonVariant = 'primary' | 'accent' | 'outlineOnPrimary' | 'outline';
 
 type Props = {
   label: string;
@@ -11,6 +11,7 @@ type Props = {
    * primary: nút chính trên nền màn (xanh đậm, cao 54).
    * accent: nút vàng trong khối kết quả (Lưu).
    * outlineOnPrimary: nút viền trắng trong khối kết quả (Chia sẻ, Tính ngược).
+   * outline: nút phụ viền xanh trên nền màn, đi cùng một nút primary (Lưu thành bản mới).
    */
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -45,6 +46,16 @@ function variantStyle(theme: Theme, variant: ButtonVariant) {
         },
         text: { ...theme.type.bodyStrong, color: theme.colors.onPrimary },
         ripple: theme.glass.onPrimaryFill,
+      };
+    case 'outline':
+      return {
+        container: {
+          minHeight: theme.size.primaryButtonHeight,
+          borderWidth: theme.glass.onPrimaryBorderWidth,
+          borderColor: theme.colors.primary,
+        },
+        text: { ...theme.type.buttonLarge, color: theme.colors.link },
+        ripple: theme.colors.primaryTint,
       };
   }
 }

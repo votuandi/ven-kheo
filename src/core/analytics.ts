@@ -7,6 +7,8 @@ export type AnalyticsEvents = {
   calc_completed: { module: string; platform?: string };
   /** Tệp bảng phí tải về bị bỏ qua: sai lược đồ hoặc phiên bản thấp hơn bản đang dùng (US-10, AC 3). */
   fee_config_rejected: { reason: 'schema' | 'version' };
+  /** Người dùng lưu một bản ghi, mới hay lưu đè (US-08, AC 10). Không mang tên sản phẩm hay số tiền. */
+  record_saved: { module: string };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

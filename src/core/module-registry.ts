@@ -4,7 +4,9 @@ import type { ComponentType } from 'react';
 import type { AndroidSymbol } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import type { FeeTable } from '@/core/fee-table';
 import type { TranslationKey } from '@/core/i18n';
+import type { RecordHeadline, SavedRecord } from '@/core/records';
 import type { TradeId, TradeSelection } from '@/core/trades';
 
 /** Tham số màn tính nhận từ vỏ app. `recordId` có khi mở lại một bản ghi đã lưu. */
@@ -27,6 +29,11 @@ type ModuleBase = {
 export type AvailableModule = ModuleBase & {
   status: 'available';
   Screen: ComponentType<ModuleScreenProps>;
+  /**
+   * Con số chính của một bản ghi, tính lại từ số đã nhập bằng bảng phí hiện hành (US-08). Bỏ trống thì
+   * danh sách hiện con số lúc lưu.
+   */
+  summarizeRecord?: (inputs: SavedRecord['inputs'], fees: FeeTable) => RecordHeadline;
 };
 
 export type ComingSoonModule = ModuleBase & { status: 'coming-soon' };

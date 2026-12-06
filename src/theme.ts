@@ -131,6 +131,8 @@ function buildTheme(scheme: ColorScheme) {
       solidFill: colors.onPrimary,
       activeFill: tokens.tabBar.activeFill,
     },
+    // Nền mờ sau tấm trượt: màu chữ chính ở độ mờ 32%.
+    overlay: { scrim: 'rgba(11,42,61,0.32)' },
     // Tối đa hai mức nổi.
     elevation: {
       card: tokens.glass.shadow,
