@@ -1,7 +1,7 @@
 import { promoHandoff } from './promo';
 
 describe('promoHandoff', () => {
-  it('cộng phí phần trăm thành một tỷ lệ, phí cố định cộng voucher thành một khoản', () => {
+  it('phí phần trăm thành một tỷ lệ; phí cố định, voucher và phần voucher trừ khỏi cơ sở phí thành một khoản', () => {
     const handoff = promoHandoff(
       {
         price: 150000,
@@ -17,6 +17,6 @@ describe('promoHandoff', () => {
       'TikTok Shop',
       'Áo thun',
     );
-    expect(handoff).toEqual({ name: 'Áo thun', platform: 'TikTok Shop', price: 150000, cost: 70000, percentFees: 0.1, fixedFee: 13000, adsPerOrder: 0, packaging: 3000 });
+    expect(handoff).toEqual({ name: 'Áo thun', platform: 'TikTok Shop', price: 150000, cost: 70000, percentFees: 0.1, fixedFee: 12400, adsPerOrder: 0, packaging: 3000 });
   });
 });

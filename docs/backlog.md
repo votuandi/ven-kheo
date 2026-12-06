@@ -27,7 +27,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-04](stories/US-04.md) Lãi sàn: tính ngược giá bán (3)
   - Ghi chú: hàm tính ngược, tấm tính ngược, nút "Dùng giá này" đã làm (AC 1–7). Phí phần trăm tính trên giá sau voucher hoặc có mức trần được ước lượng như tính trên giá bán (đúng công thức story), nên giá gợi ý có thể cao hơn mức tối thiểu; lãi hiện ra tính bằng hàm tính xuôi nên khớp màn Lãi sàn. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-05](stories/US-05.md) Khuyến mãi (3)
-  - Ghi chú: hàm tính, màn Khuyến mãi ba kiểu (giảm %, giảm tiền, mua X tặng Y), khối so sánh, thanh giảm tối đa, hệ số đơn, trạng thái lỗ, lưu phương án (AC 1–7). Lãi sàn có nút "Thử khuyến mãi với giá này" chuyển giá và chi phí qua tham số điều hướng (`src/core/handoff.ts`, vỏ app chuyển tham số còn lại cho màn tính); phí phần trăm cộng thành một tỷ lệ trên giá bán, voucher gộp vào phí cố định, như US-04. Hệ số đơn làm tròn lên hai chữ số. Nút Chia sẻ của mockup chờ US-09. Kiểm iOS và thiết bị thật còn hoãn.
+  - Ghi chú: hàm tính, màn Khuyến mãi ba kiểu (giảm %, giảm tiền, mua X tặng Y), khối so sánh, thanh giảm tối đa, hệ số đơn, trạng thái lỗ, lưu phương án (AC 1–7). Lãi sàn có nút "Thử khuyến mãi với giá này" chuyển giá và chi phí qua tham số điều hướng (`src/core/handoff.ts`, vỏ app chuyển tham số còn lại cho màn tính); chỉ phí phần trăm đổi theo giá bán giữ thành tỷ lệ; phí đã chạm trần, voucher và phần voucher trừ khỏi cơ sở phí gộp vào phí cố định, nên chưa giảm thì lãi bằng đúng lãi Lãi sàn. Hệ số đơn làm tròn lên hai chữ số. Nút Chia sẻ của mockup chờ US-09. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-06](stories/US-06.md) Quảng cáo (2)
 - [ ] [US-07](stories/US-07.md) Giá handmade (3)
 

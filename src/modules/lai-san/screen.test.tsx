@@ -437,7 +437,8 @@ describe('Lãi sàn: mở Khuyến mãi (US-05, AC 6)', () => {
     await setup();
     await fillJourney();
     await userEvent.press(screen.getByTestId('lai-san-promo'));
-    // TikTok Shop mẫu: 4% + 6% phí phần trăm; phí xử lý 3.000 đ cộng voucher 10.000 đ thành phí cố định.
+    // Bảng phí đóng gói, TikTok Shop: 4% + 6% phí phần trăm trên giá bán; phí xử lý 3.000 đ cộng voucher
+    // 10.000 đ thành phí cố định.
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/module/[id]',
       params: {
