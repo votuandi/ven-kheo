@@ -2,8 +2,7 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { toCostsParams, type CostsHandoff } from '@/core/handoff';
-import type { RouteParams } from '@/core/handoff';
+import { toCostsParams, type CostsHandoff, type RouteParams } from '@/core/handoff';
 import type { SavedRecord } from '@/core/records';
 import { makeServices } from '@/test/services';
 
