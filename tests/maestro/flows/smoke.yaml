@@ -5,4 +5,3 @@ appId: com.venkheo.app
 - assertVisible:
     id: "app-title"
     text: "Vén Khéo"
-- takeScreenshot: smoke-home

@@ -9,8 +9,10 @@ SERIAL=${1:?serial máy ảo}
 METRO_PORT=${2:?cổng Metro}
 FEE_PORT=${3:-8092}
 OUT=${MAESTRO_OUT:-.agents/evidence/maestro}
+JUNIT=${MAESTRO_JUNIT_DIR:-.agents/evidence/maestro}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
+mkdir -p "$JUNIT"
 
 adb -s "$SERIAL" reverse "tcp:$METRO_PORT" "tcp:$METRO_PORT" >/dev/null
 adb -s "$SERIAL" reverse "tcp:$FEE_PORT" "tcp:$FEE_PORT" >/dev/null
@@ -19,7 +21,8 @@ if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$FEE_PORT/"; then
   echo "Cổng $FEE_PORT đang có máy chủ; luồng mất mạng cần cổng trống." >&2
   exit 2
 fi
-maestro --device "$SERIAL" test -e METRO_PORT="$METRO_PORT" --test-output-dir "$OUT" tests/maestro/flows/fees-offline.yaml
+maestro --device "$SERIAL" test -e METRO_PORT="$METRO_PORT" --test-output-dir "$OUT" \
+  --format junit --output "$JUNIT/junit-fees-offline.xml" tests/maestro/flows/fees-offline.yaml
 
 python3 -m http.server "$FEE_PORT" --bind 127.0.0.1 --directory tests/maestro/fixtures/fees >/dev/null 2>&1 &
 SERVER=$!
@@ -28,4 +31,5 @@ for _ in $(seq 1 20); do
   curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$FEE_PORT/fees.json" && break
   sleep 0.25
 done
-maestro --device "$SERIAL" test -e METRO_PORT="$METRO_PORT" --test-output-dir "$OUT" tests/maestro/flows/fees-update.yaml
+maestro --device "$SERIAL" test -e METRO_PORT="$METRO_PORT" --test-output-dir "$OUT" \
+  --format junit --output "$JUNIT/junit-fees-update.xml" tests/maestro/flows/fees-update.yaml

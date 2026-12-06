@@ -37,4 +37,3 @@ appId: com.venkheo.app
     text: "4%"
 - assertVisible: "Tính trên giá bán · từ 03/07/2026"
 - assertVisible: "Chưa có lần đổi phí nào của sàn này."
-- takeScreenshot: us10-fees-offline
