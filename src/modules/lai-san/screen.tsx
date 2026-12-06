@@ -1,6 +1,6 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -59,7 +59,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
   const money = (field: MoneyField) => parseMoneyOrZero(texts[field]);
   const hasResult = money('price') > 0;
   const completed = hasResult && texts.cost !== '';
-  const inputs = useMemo(() => toRecordInputs(platform.id, texts, overrides[platform.id] ?? {}), [platform.id, texts, overrides]);
+  const inputs = toRecordInputs(platform.id, texts, overrides[platform.id] ?? {});
   const inputsKey = JSON.stringify(inputs);
   const [savedKey, setSavedKey] = useState(() => (opened ? JSON.stringify(toRecordInputs(platformId, opened.state.texts, opened.state.overrides)) : null));
   const upToDate = savedKey === inputsKey;

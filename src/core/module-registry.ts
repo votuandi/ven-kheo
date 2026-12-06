@@ -77,3 +77,18 @@ export function homeSections(registry: ModuleRegistry, selection: TradeSelection
   const others = available.filter((m) => !yours.includes(m));
   return { yours, explore: [...others, ...comingSoon] };
 }
+
+/** Bảng phí đã đổi từ lúc lưu bản ghi. Chỉ bản ghi của module dùng bảng phí mang `feeVersion`. */
+export function feeChangedSince(record: SavedRecord, fees: FeeTable): boolean {
+  return record.feeVersion !== undefined && record.feeVersion !== fees.version;
+}
+
+/**
+ * Con số chính của bản ghi theo bảng phí hiện hành (US-08): bảng phí chưa đổi thì đúng là con số lúc lưu,
+ * đã đổi thì module tính lại từ số đã nhập.
+ */
+export function currentHeadline(record: SavedRecord, registry: ModuleRegistry, fees: FeeTable): RecordHeadline {
+  const module = registry.get(record.moduleId);
+  if (!feeChangedSince(record, fees) || module?.status !== 'available' || !module.summarizeRecord) return record.headline;
+  return module.summarizeRecord(record.inputs, fees);
+}

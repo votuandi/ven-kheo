@@ -1,4 +1,5 @@
-import { createModuleRegistry, homeSections, type ModuleDefinition } from '@/core/module-registry';
+import { bundledFeeTable } from '@/core/fee-table';
+import { createModuleRegistry, currentHeadline, homeSections, type ModuleDefinition } from '@/core/module-registry';
 
 const Screen = () => null;
 const icon = { ios: 'tag', android: 'sell' } as const;
@@ -61,5 +62,20 @@ describe('createModuleRegistry', () => {
     expect(() => createModuleRegistry([available('a', ['tho']), available('a', ['tho'])])).toThrow('trùng');
     expect(() => createModuleRegistry([available('Lai San', ['tho'])])).toThrow('không hợp lệ');
     expect(() => createModuleRegistry([available('a', [])])).toThrow('nghề');
+  });
+});
+
+describe('currentHeadline (US-08)', () => {
+  const summarizeRecord = jest.fn(() => ({ value: 1, kind: 'profit' as const }));
+  const registry = createModuleRegistry([
+    { id: 'lai-san', title: 'modules.lai-san.title', summary: 'modules.lai-san.summary', icon, trades: ['ban-hang'], status: 'available', Screen, summarizeRecord },
+  ]);
+  const record = { id: 'r', moduleId: 'lai-san', name: 'A', createdAt: 0, savedAt: 0, inputs: {}, headline: { value: 37000, kind: 'profit' as const } };
+
+  it('bảng phí chưa đổi thì dùng con số lúc lưu; đã đổi thì module tính lại', () => {
+    expect(currentHeadline({ ...record, feeVersion: bundledFeeTable.version }, registry, bundledFeeTable).value).toBe(37000);
+    expect(currentHeadline(record, registry, bundledFeeTable).value).toBe(37000);
+    expect(summarizeRecord).not.toHaveBeenCalled();
+    expect(currentHeadline({ ...record, feeVersion: bundledFeeTable.version - 1 }, registry, bundledFeeTable).value).toBe(1);
   });
 });
