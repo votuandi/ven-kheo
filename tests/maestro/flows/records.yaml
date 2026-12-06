@@ -33,7 +33,6 @@ appId: com.venkheo.app
 - assertVisible:
     id: "lai-san-save"
     text: "Đã lưu"
-- takeScreenshot: us08-saved-button
 - back
 - assertVisible:
     id: "saved-row-.*"
@@ -57,7 +56,6 @@ appId: com.venkheo.app
 - inputText: "AO THUN"
 - hideKeyboard
 - assertVisible: "Ao Thun Co Tron"
-- takeScreenshot: us08-search
 # AC 2: mở bản ghi, mọi ô hiện đúng số đã lưu.
 - tapOn: "Ao Thun Co Tron"
 - extendedWaitUntil:
@@ -85,7 +83,6 @@ appId: com.venkheo.app
     id: "lai-san-save"
 - assertVisible: "Lưu đè"
 - assertVisible: "Lưu thành bản mới"
-- takeScreenshot: us08-overwrite
 - tapOn: "Lưu đè"
 - back
 - assertVisible: "Ao Thun Co Tron"
@@ -98,7 +95,6 @@ appId: com.venkheo.app
 - tapOn:
     id: "record-actions-delete"
 - assertVisible: "Hoàn tác"
-- takeScreenshot: us08-undo
 - tapOn: "Hoàn tác"
 - assertVisible: "Ao Thun Co Tron"
 - longPressOn: "Ao Thun Co Tron"

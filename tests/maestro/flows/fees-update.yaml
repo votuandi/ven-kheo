@@ -9,7 +9,6 @@ appId: com.venkheo.app
       id: "fee-banner"
     timeout: 20000
 - assertVisible: "Phí TikTok Shop vừa đổi.*"
-- takeScreenshot: us10-home-banner
 - tapOn:
     id: "fee-banner"
 - extendedWaitUntil:
@@ -26,7 +25,6 @@ appId: com.venkheo.app
 - assertVisible:
     id: "fees-change-commission"
 - assertVisible: "01/09/2026"
-- takeScreenshot: us10-fees-updated
 # AC 5: thẻ phí trong màn tính cùng ngày cập nhật mới, và tính theo mức mới.
 - back
 - tapOn:

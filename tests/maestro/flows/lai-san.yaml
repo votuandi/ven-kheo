@@ -10,7 +10,6 @@ appId: com.venkheo.app
     id: "lai-san-result-value"
 # AC 8: thẻ phí sàn có ngày cập nhật của bảng phí.
 - assertVisible: "Bảng phí cập nhật 03/08/2026"
-- takeScreenshot: us03-empty
 - tapOn: "TikTok Shop"
 - assertVisible: "Phí TikTok Shop"
 # AC 2: chỉ giá bán và giá vốn đã có kết quả; ô bỏ trống tính là 0.
@@ -49,7 +48,6 @@ appId: com.venkheo.app
     id: "lai-san-fee-transaction-amount"
     text: "−9\\.000 đ"
 - assertNotVisible: "Tính"
-- takeScreenshot: us03-tiktok
 # Chạm khối kết quả để xem từng dòng cộng trừ.
 - tapOn:
     id: "lai-san-result-toggle"
@@ -58,7 +56,6 @@ appId: com.venkheo.app
 - assertVisible:
     id: "lai-san-line-cost"
     text: "−70\\.000 đ"
-- takeScreenshot: us03-lines
 - tapOn:
     id: "lai-san-result-toggle"
 - assertNotVisible:

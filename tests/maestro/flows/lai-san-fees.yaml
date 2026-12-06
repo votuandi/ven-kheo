@@ -27,7 +27,6 @@ appId: com.venkheo.app
     id: "lai-san-voucher"
     text: "10\\.000"
 - assertVisible: "Phí dịch vụ 3%"
-- takeScreenshot: us03-lazada
 - tapOn: "TikTok Shop"
 - assertVisible: "Phí TikTok Shop"
 # 150.000 − 70.000 − 18.000 − 10.000 = 52.000.
@@ -53,7 +52,6 @@ appId: com.venkheo.app
     text: "\\+53\\.500 đ"
 - tapOn: "Xong"
 - assertVisible: "Phí giao dịch 5%"
-- takeScreenshot: us03-fee-edited
 - tapOn:
     id: "lai-san-fee-transaction-restore"
 - assertNotVisible: "đã sửa"
@@ -73,7 +71,6 @@ appId: com.venkheo.app
 - assertVisible:
     id: "lai-san-result-value"
     text: "−28\\.000 đ"
-- takeScreenshot: us03-loss
 # AC 7: xóa giá bán thì quay về hướng dẫn.
 # Chạm mép phải để con trỏ nằm sau chữ số cuối rồi mới xóa.
 - tapOn:

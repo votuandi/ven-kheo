@@ -29,4 +29,3 @@ appId: com.venkheo.app
     id: "app-title"
 - assertVisible:
     id: "explore-tile-nhap-hang"
-- takeScreenshot: us02-tabs-return

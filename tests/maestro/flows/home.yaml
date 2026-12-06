@@ -24,7 +24,6 @@ appId: com.venkheo.app
     direction: DOWN
 - assertVisible:
     id: "explore-tile-gia-von-mon"
-- takeScreenshot: us02-home
 # AC 4: chạm module sắp có thì hiện mô tả ngắn và nút "Báo tôi khi có".
 - tapOn:
     id: "explore-tile-gia-von-mon"
@@ -33,7 +32,6 @@ appId: com.venkheo.app
 - assertVisible: "Giá vốn từng món từ công thức, đủ lãi cả khi bán qua app giao đồ ăn"
 - tapOn: "Báo tôi khi có"
 - assertVisible: "Sẽ báo bạn khi có"
-- takeScreenshot: us02-coming-soon
 - back
 - assertNotVisible:
     id: "coming-soon-sheet"
