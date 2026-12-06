@@ -48,26 +48,37 @@ appId: com.venkheo.app
     id: "khuyen-mai-max-value"
     text: "34,8%"
 - assertVisible: "Cần bán gấp 2,35 lần số đơn để giữ nguyên tổng lãi."
-# AC 4: giảm 40% thì lỗ.
-- tapOn:
+# AC 5, AC 4: Giảm tiền có ô riêng; giảm 60.000 đ (quá mức tối đa) thì lỗ.
+- tapOn: "Giảm tiền"
+- extendedWaitUntil:
+    visible:
+      id: "khuyen-mai-discount-amount"
+    timeout: 5000
+- assertNotVisible:
     id: "khuyen-mai-discount-percent"
-- eraseText: 4
-- inputText: "40"
+- tapOn:
+    id: "khuyen-mai-discount-amount"
+- inputText: "60000"
 - hideKeyboard
+- assertVisible:
+    id: "khuyen-mai-price-after"
+    text: "90\\.000 đ"
 - assertVisible:
     id: "khuyen-mai-profit-after"
     text: "Lỗ −7\\.000 đ"
 - assertVisible: "Bán càng nhiều càng lỗ."
-# AC 7: không nhận quá 100%.
+# AC 7: gõ tiếp thành 600.000 đ thì dừng ở giá gốc 150.000 đ và báo giới hạn.
 - tapOn:
-    id: "khuyen-mai-discount-percent"
-- eraseText: 4
-- inputText: "101"
+    id: "khuyen-mai-discount-amount"
+- inputText: "0"
 - hideKeyboard
 - assertVisible:
-    id: "khuyen-mai-discount-percent"
-    text: "10"
-- assertVisible: "Mức giảm tối đa 100%."
+    id: "khuyen-mai-discount-amount"
+    text: "150\\.000"
+- assertVisible: "Không giảm quá giá gốc 150.000 đ."
+- assertVisible:
+    id: "khuyen-mai-profit-after"
+    text: "Lỗ −88\\.000 đ"
 # AC 3, AC 5: mua 2 tặng 1, chi phí giữ nguyên.
 - tapOn: "Mua X tặng Y"
 - assertVisible:

@@ -15,6 +15,7 @@ import {
   formatMoney,
   formatMoneyInput,
   formatPercent,
+  formatRateInput,
   formatRateTyping,
   formatSignedMoney,
   parseMoney,
@@ -86,18 +87,19 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
 
   const setCost = (field: CostField) => (text: string) => setCosts((prev) => ({ ...prev, [field]: text }));
 
-  // Mức giảm % chỉ nhận 0–100; mức giảm tiền không vượt giá gốc (AC 7). Gõ vượt thì giữ số cũ.
+  // Mức giảm % chỉ nhận 0–100; mức giảm tiền không vượt giá gốc (AC 7). Gõ hay dán số vượt thì đưa về mức
+  // tối đa và hiện một dòng nói giới hạn.
   const setPercent = (text: string) => {
     const next = formatRateTyping(text, DISCOUNT_RATE_OPTIONS);
     const ok = next === '' || parseRateInput(next, DISCOUNT_RATE_OPTIONS) !== null;
     setRejected(!ok);
-    if (ok) setDiscount((prev) => ({ ...prev, percent: next }));
+    setDiscount((prev) => ({ ...prev, percent: ok ? next : formatRateInput(1) }));
   };
   const setAmount = (text: string) => {
     const next = formatMoneyInput(text);
     const ok = price === 0 || (parseMoney(next) ?? 0) <= price;
     setRejected(!ok);
-    if (ok) setDiscount((prev) => ({ ...prev, amount: next }));
+    setDiscount((prev) => ({ ...prev, amount: ok ? next : formatMoneyInput(String(price)) }));
   };
   const setCount = (key: 'x' | 'y') => (text: string) =>
     setDiscount((prev) => ({ ...prev, [key]: text.replace(/\D/g, '').slice(0, MAX_ITEMS_DIGITS) }));
@@ -283,8 +285,6 @@ function DiscountInput({ type, discount, onPercent, onAmount, onX, onY, hint }: 
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
         inputMode={decimal ? 'decimal' : 'numeric'}
         selectionColor={theme.colors.primary}
-        // Chạm vào ô thì chọn sẵn số cũ, gõ số mới là thay luôn.
-        selectTextOnFocus
         style={big}
       />
       <Text style={[theme.type.bodyStrong, { color: theme.colors.textSecondary }]}>{unit}</Text>

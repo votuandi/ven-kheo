@@ -125,12 +125,12 @@ describe('Khuyến mãi: màn tính', () => {
     await fromLaiSan();
     await type('khuyen-mai-discount-percent', '100');
     expect(screen.getByTestId('khuyen-mai-discount-percent')).toHaveDisplayValue('100');
+    await type('khuyen-mai-discount-percent', '20');
     await type('khuyen-mai-discount-percent', '101');
     expect(screen.getByTestId('khuyen-mai-discount-percent')).toHaveDisplayValue('100');
     expect(screen.getByTestId('khuyen-mai-discount-hint')).toHaveTextContent('Mức giảm tối đa 100%.');
     await chooseType('Giảm tiền');
-    await type('khuyen-mai-discount-amount', '150000');
-    expect(screen.getByTestId('khuyen-mai-discount-amount')).toHaveDisplayValue('150.000');
+    await type('khuyen-mai-discount-amount', '30000');
     await type('khuyen-mai-discount-amount', '1500000');
     expect(screen.getByTestId('khuyen-mai-discount-amount')).toHaveDisplayValue('150.000');
     expect(screen.getByTestId('khuyen-mai-discount-hint')).toHaveTextContent('Không giảm quá giá gốc 150.000 đ.');
