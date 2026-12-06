@@ -1,0 +1,78 @@
+# US-04 AC 1, 2, 3, 5, 6: tính ngược giá bán từ màn Lãi sàn, ví dụ áo thun TikTok Shop.
+appId: com.venkheo.app
+---
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+# AC 6: chưa nhập giá vốn thì tấm tính ngược yêu cầu nhập giá vốn trước.
+- tapOn:
+    id: "lai-san-reverse"
+- assertVisible:
+    id: "reverse-need-cost"
+- assertVisible: "Nhập giá vốn trước để tính ngược giá bán."
+- assertNotVisible:
+    id: "reverse-price"
+- tapOn:
+    id: "reverse-enter-cost"
+- assertNotVisible:
+    id: "reverse-need-cost"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- tapOn:
+    id: "lai-san-voucher"
+- inputText: "10000"
+- tapOn:
+    id: "lai-san-adsPerOrder"
+- inputText: "12000"
+- tapOn:
+    id: "lai-san-packaging"
+- inputText: "3000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+37\\.000 đ"
+# AC 1: theo biên lãi 30% ra giá 164.000 đ, lãi 49.600 đ, biên lãi 30,2%.
+- tapOn:
+    id: "lai-san-reverse"
+- assertVisible: "Tính ngược giá bán"
+- assertVisible:
+    id: "reverse-fixed-cost"
+    text: "98\\.000 đ"
+- assertVisible:
+    id: "reverse-price"
+    text: "164\\.000 đ"
+- assertVisible: ".*\\+49\\.600 đ.*"
+- assertVisible: ".*30,2%.*"
+- assertVisible: "Đã làm tròn lên từ 163.333 đ"
+# AC 3: biên lãi 90% cộng phí 10% thì không có giá bán nào.
+- tapOn:
+    id: "reverse-margin"
+- eraseText: 4
+- inputText: "90"
+- hideKeyboard
+- assertVisible: "Không có giá bán nào đạt mức lãi này."
+- assertNotVisible:
+    id: "reverse-price"
+# AC 2: theo số tiền lãi 40.000 đ ra 154.000 đ.
+- tapOn: "Theo số tiền"
+- tapOn:
+    id: "reverse-profit"
+- inputText: "40000"
+- hideKeyboard
+- assertVisible:
+    id: "reverse-price"
+    text: "154\\.000 đ"
+# AC 5: Dùng giá này đưa giá gợi ý về ô giá bán và kết quả tính lại.
+- tapOn:
+    id: "reverse-use"
+- assertNotVisible:
+    id: "reverse-sheet"
+- assertVisible:
+    id: "lai-san-price"
+    text: "154\\.000"
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+40\\.600 đ"

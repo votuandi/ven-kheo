@@ -91,5 +91,16 @@
     "src/modules/lai-san/",
     "src/components/",
     "src/locales/vi.json"
+  ],
+  "flows/lai-san-reverse.yaml": [
+    "src/modules/lai-san/",
+    "src/components/result-panel.tsx",
+    "src/components/sheet.tsx",
+    "src/components/button.tsx",
+    "src/components/money-input-row.tsx",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts",
+    "config/fees/"
   ]
 }

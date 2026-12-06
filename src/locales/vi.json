@@ -97,6 +97,28 @@
         "lineProfit": "Lãi",
         "lineLoss": "Lỗ"
       },
+      "reverse": {
+        "open": "Tính ngược",
+        "title": "Tính ngược giá bán",
+        "intro": "Nhập mức lãi bạn muốn. Các chi phí lấy từ phép tính đang mở.",
+        "modePicker": "Cách đặt mục tiêu",
+        "byMargin": "Theo biên lãi",
+        "byProfit": "Theo số tiền",
+        "targetMargin": "Biên lãi mong muốn",
+        "targetProfit": "Lãi mong muốn mỗi đơn",
+        "fixedCost": "Chi phí cố định mỗi đơn",
+        "percentFees": "Phí sàn tính theo giá bán",
+        "suggested": "Giá bán gợi ý",
+        "profit": "Lãi",
+        "margin": "Biên lãi",
+        "roundedFrom": "Đã làm tròn lên từ {amount}",
+        "noPrice": "Không có giá bán nào đạt mức lãi này.",
+        "needTarget": "Nhập mức lãi bạn muốn để xem giá bán.",
+        "needCost": "Nhập giá vốn trước để tính ngược giá bán.",
+        "enterCost": "Nhập giá vốn",
+        "use": "Dùng giá này",
+        "close": "Đóng"
+      },
       "feeChanged": {
         "title": "Phí sàn đã đổi từ lần lưu trước",
         "delta": "Lãi mỗi đơn {delta} so với lần lưu: {before} → {after}.",

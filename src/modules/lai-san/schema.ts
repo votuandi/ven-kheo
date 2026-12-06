@@ -34,3 +34,9 @@ export function isMoneyField(key: string): key is MoneyField {
 }
 
 export type RecordInputs = Readonly<Record<string, RecordValue>>;
+
+/** Các mức biên lãi chọn nhanh ở tấm tính ngược (US-04, mockup 04). Tỷ lệ thập phân. */
+export const MARGIN_PRESETS: readonly number[] = [0.2, 0.25, 0.3, 0.4];
+
+/** Biên lãi mong muốn điền sẵn khi mở tấm tính ngược (mockup 04). */
+export const DEFAULT_TARGET_MARGIN = 0.3;
