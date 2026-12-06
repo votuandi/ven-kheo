@@ -79,5 +79,17 @@
     "config/fees/",
     "src/locales/vi.json",
     "tests/maestro/fixtures/fees/"
+  ],
+  "flows/records.yaml": [
+    "src/core/records.ts",
+    "src/core/storage.ts",
+    "src/core/services.ts",
+    "src/core/app-services.ts",
+    "src/app/_layout.tsx",
+    "src/screens/saved/",
+    "src/screens/home/",
+    "src/modules/lai-san/",
+    "src/components/",
+    "src/locales/vi.json"
   ]
 }

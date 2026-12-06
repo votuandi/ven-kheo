@@ -1,11 +1,11 @@
 // Nối dịch vụ thật cho vỏ app. Mỗi mục được thay khi story của nó xong:
-// lựa chọn nghề (US-01), bản ghi SQLite (US-08).
+// lựa chọn nghề (US-01).
 import { createLocalAnalytics } from '@/core/analytics';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
-import { createMemoryRecordStore } from '@/core/records';
+import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
-import { createSqliteKeyValueStore } from '@/core/storage';
+import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core/storage';
 import { skippedTrades } from '@/core/trades';
 import { moduleRegistry } from '@/modules';
 
@@ -15,7 +15,8 @@ const now = () => Date.now();
 export const appServices: AppServices = {
   modules: moduleRegistry,
   trades: skippedTrades,
-  records: createMemoryRecordStore(),
+  // Bản ghi đã lưu trên máy (US-08); nạp khi mở app ở src/app/_layout.tsx.
+  records: createRecordStore({ persistence: createSqliteRecordPersistence(), now }),
   analytics,
   feeConfig: createFeeConfig({
     bundled: bundledFeeTable,

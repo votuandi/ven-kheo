@@ -37,6 +37,12 @@ export function useFeeState(): FeeState {
   return useSyncExternalStore(feeConfig.subscribe, feeConfig.getState);
 }
 
+/** Mọi bản ghi đã lưu, sửa gần nhất trước (US-08). */
+export function useRecords(): readonly SavedRecord[] {
+  const { records } = useServices();
+  return useSyncExternalStore(records.subscribe, records.list);
+}
+
 export function useRecentRecords(limit: number): readonly SavedRecord[] {
   const { records } = useServices();
   return useSyncExternalStore(records.subscribe, () => records.listRecent(limit));

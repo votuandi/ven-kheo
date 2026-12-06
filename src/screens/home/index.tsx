@@ -29,7 +29,7 @@ export function Home() {
   const theme = useTheme();
   const router = useRouter();
   const { modules, trades, analytics, now } = useServices();
-  const { notice: feeNotice } = useFeeState();
+  const { notice: feeNotice, table: feeTable } = useFeeState();
   const recent = useRecentRecords(RECENT_LIMIT);
   const { yours, explore } = homeSections(modules, trades);
 
@@ -88,7 +88,7 @@ export function Home() {
         )}
 
         {recent.length > 0
-          ? section(t('home.recent'), 'home-recent', <RecentList records={recent} modules={modules} onOpen={openRecord} />)
+          ? section(t('home.recent'), 'home-recent', <RecentList records={recent} modules={modules} fees={feeTable} onOpen={openRecord} />)
           : null}
 
         {explore.length > 0

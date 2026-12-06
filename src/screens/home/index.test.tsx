@@ -18,13 +18,13 @@ const records: SavedRecord[] = [
     moduleId: 'lai-san',
     name: 'Áo thun cổ tròn',
     detail: 'TikTok Shop',
-    savedAt: 3,
+    createdAt: 0, savedAt: 3,
     inputs: { giaBan: 150000 },
     headline: { value: 37000, kind: 'profit' },
   },
-  { id: 'r2', moduleId: 'gia-handmade', name: 'Nến thơm 200 g', savedAt: 2, inputs: {}, headline: { value: 213000, kind: 'amount' } },
-  { id: 'r3', moduleId: 'lai-san', name: 'Ốp lưng', savedAt: 1, inputs: {}, headline: { value: -4000, kind: 'profit' } },
-  { id: 'r0', moduleId: 'lai-san', name: 'Bản cũ nhất', savedAt: 0, inputs: {}, headline: { value: 1000, kind: 'profit' } },
+  { id: 'r2', moduleId: 'gia-handmade', name: 'Nến thơm 200 g', createdAt: 0, savedAt: 2, inputs: {}, headline: { value: 213000, kind: 'amount' } },
+  { id: 'r3', moduleId: 'lai-san', name: 'Ốp lưng', createdAt: 0, savedAt: 1, inputs: {}, headline: { value: -4000, kind: 'profit' } },
+  { id: 'r0', moduleId: 'lai-san', name: 'Bản cũ nhất', createdAt: 0, savedAt: 0, inputs: {}, headline: { value: 1000, kind: 'profit' } },
 ];
 
 async function renderHome(options: Parameters<typeof makeServices>[0] = {}) {

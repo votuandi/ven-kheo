@@ -1,67 +1,37 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-
 import { GlassCard } from '@/components/glass-card';
+import { RecordRow } from '@/components/record-row';
+import type { FeeTable } from '@/core/fee-table';
 import { t } from '@/core/i18n';
-import type { ModuleRegistry } from '@/core/module-registry';
-import { formatMoney, formatSignedMoney } from '@/core/money';
+import { currentHeadline, type ModuleRegistry } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
-import { useTheme, type Theme } from '@/theme';
 
 type Props = {
   records: readonly SavedRecord[];
   modules: ModuleRegistry;
+  /** Bảng phí hiện hành: con số chính tính lại khi bảng phí đã đổi từ lúc lưu (US-08). */
+  fees: FeeTable;
   onOpen: (record: SavedRecord) => void;
 };
 
-function headline(record: SavedRecord, theme: Theme): { text: string; color: string } {
-  const { value, kind } = record.headline;
-  if (kind === 'amount') return { text: formatMoney(value), color: theme.colors.text };
-  if (value < 0) return { text: t('home.loss', { amount: formatSignedMoney(value) }), color: theme.colors.negative };
-  return { text: formatSignedMoney(value), color: value > 0 ? theme.colors.positive : theme.colors.text };
-}
-
 /** Danh sách "Gần đây": tên bản ghi, module và con số kết quả chính. */
-export function RecentList({ records, modules, onOpen }: Props) {
-  const theme = useTheme();
-
+export function RecentList({ records, modules, fees, onOpen }: Props) {
   return (
     <GlassCard separated style={{ paddingHorizontal: 0, overflow: 'hidden' }} testID="recent-list">
       {records.map((record) => {
         const module = modules.get(record.moduleId);
         const moduleTitle = module ? t(module.title) : '';
         const subtitle = record.detail ? t('home.recentSubtitle', { module: moduleTitle, detail: record.detail }) : moduleTitle;
-        const result = headline(record, theme);
         return (
-          <Pressable
+          <RecordRow
             key={record.id}
             testID={`recent-${record.id}`}
-            accessibilityRole="button"
-            accessibilityLabel={`${record.name}. ${subtitle}. ${result.text}`}
+            name={record.name}
+            subtitle={subtitle}
+            headline={currentHeadline(record, modules, fees)}
             onPress={() => onOpen(record)}
-            android_ripple={{ color: theme.colors.primaryTint }}
-            style={({ pressed }) => [
-              styles.row,
-              { minHeight: theme.size.twoLineRowMinHeight, paddingHorizontal: theme.space.cardX, gap: theme.space.md },
-              pressed ? { backgroundColor: theme.colors.primaryTint } : null,
-            ]}
-          >
-            <View style={[styles.text, { gap: theme.space.xxs }]}>
-              <Text numberOfLines={1} style={[theme.type.rowTitle, { color: theme.colors.text }]}>
-                {record.name}
-              </Text>
-              <Text numberOfLines={1} style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                {subtitle}
-              </Text>
-            </View>
-            <Text style={[theme.type.rowValue, { color: result.color }]}>{result.text}</Text>
-          </Pressable>
+          />
         );
       })}
     </GlassCard>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center' },
-  text: { flex: 1 },
-});

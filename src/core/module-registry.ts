@@ -4,7 +4,9 @@ import type { ComponentType } from 'react';
 import type { AndroidSymbol } from 'expo-symbols';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
+import type { FeeTable } from '@/core/fee-table';
 import type { TranslationKey } from '@/core/i18n';
+import type { RecordHeadline, SavedRecord } from '@/core/records';
 import type { TradeId, TradeSelection } from '@/core/trades';
 
 /** Tham số màn tính nhận từ vỏ app. `recordId` có khi mở lại một bản ghi đã lưu. */
@@ -27,6 +29,11 @@ type ModuleBase = {
 export type AvailableModule = ModuleBase & {
   status: 'available';
   Screen: ComponentType<ModuleScreenProps>;
+  /**
+   * Con số chính của một bản ghi, tính lại từ số đã nhập bằng bảng phí hiện hành (US-08). Bỏ trống thì
+   * danh sách hiện con số lúc lưu.
+   */
+  summarizeRecord?: (inputs: SavedRecord['inputs'], fees: FeeTable) => RecordHeadline;
 };
 
 export type ComingSoonModule = ModuleBase & { status: 'coming-soon' };
@@ -69,4 +76,19 @@ export function homeSections(registry: ModuleRegistry, selection: TradeSelection
   if (yours.length === 0) return { yours: available, explore: comingSoon };
   const others = available.filter((m) => !yours.includes(m));
   return { yours, explore: [...others, ...comingSoon] };
+}
+
+/** Bảng phí đã đổi từ lúc lưu bản ghi. Chỉ bản ghi của module dùng bảng phí mang `feeVersion`. */
+export function feeChangedSince(record: SavedRecord, fees: FeeTable): boolean {
+  return record.feeVersion !== undefined && record.feeVersion !== fees.version;
+}
+
+/**
+ * Con số chính của bản ghi theo bảng phí hiện hành (US-08): bảng phí chưa đổi thì đúng là con số lúc lưu,
+ * đã đổi thì module tính lại từ số đã nhập.
+ */
+export function currentHeadline(record: SavedRecord, registry: ModuleRegistry, fees: FeeTable): RecordHeadline {
+  const module = registry.get(record.moduleId);
+  if (!feeChangedSince(record, fees) || module?.status !== 'available' || !module.summarizeRecord) return record.headline;
+  return module.summarizeRecord(record.inputs, fees);
 }

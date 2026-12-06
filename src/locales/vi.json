@@ -28,7 +28,33 @@
     "recordNotFound": "Bản ghi này không còn trên máy."
   },
   "saved": {
-    "empty": "Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu."
+    "empty": "Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu.",
+    "emptyAction": "Mở {module}",
+    "searchLabel": "Tìm bản ghi",
+    "searchPlaceholder": "Tìm theo tên sản phẩm",
+    "filterLabel": "Lọc theo module",
+    "all": "Tất cả",
+    "noMatch": "Không có bản ghi nào khớp “{query}”.",
+    "rowHint": "Giữ để đổi tên, nhân bản hoặc xóa",
+    "subtitle": "{detail} · {edited}",
+    "edited": {
+      "today": "sửa hôm nay",
+      "yesterday": "sửa hôm qua",
+      "days": "sửa {count} ngày trước",
+      "date": "sửa {date}"
+    },
+    "feeChanged": "phí đã đổi từ lần lưu",
+    "actions": {
+      "title": "“{name}”",
+      "open": "Mở",
+      "rename": "Đổi tên",
+      "duplicate": "Nhân bản",
+      "delete": "Xóa",
+      "cancel": "Đóng"
+    },
+    "copyName": "{name} (bản sao)",
+    "deleted": "Đã xóa “{name}”",
+    "undo": "Hoàn tác"
   },
   "settings": {
     "pending": "Cài đặt sẽ có ở bản tới."
@@ -70,6 +96,11 @@
         "needPrice": "Nhập giá bán và giá vốn để xem lãi thật.",
         "lineProfit": "Lãi",
         "lineLoss": "Lỗ"
+      },
+      "feeChanged": {
+        "title": "Phí sàn đã đổi từ lần lưu trước",
+        "delta": "Lãi mỗi đơn {delta} so với lần lưu: {before} → {after}.",
+        "same": "Lãi mỗi đơn không đổi so với lần lưu."
       }
     },
     "khuyen-mai": {
@@ -110,5 +141,19 @@
     "changeNew": "{fee} áp dụng mức {to}.",
     "offline": "Chưa tải được bản mới. App vẫn dùng bảng phí trên máy.",
     "disclaimer": "Mức phí chỉ để tham khảo. Bạn sửa được từng mức trong mỗi phép tính. Luôn đối chiếu với trang chính sách người bán của sàn."
+  },
+  "record": {
+    "save": "Lưu",
+    "savedLabel": "Đã lưu",
+    "saveTitle": "Lưu phép tính",
+    "renameTitle": "Đổi tên",
+    "nameLabel": "Tên sản phẩm",
+    "namePlaceholder": "Ví dụ: Áo thun cổ tròn",
+    "confirm": "Lưu",
+    "overwriteHint": "Bạn đang sửa “{name}”. Lưu đè bản cũ hay lưu thành bản mới?",
+    "overwrite": "Lưu đè",
+    "saveNew": "Lưu thành bản mới",
+    "cancel": "Hủy",
+    "close": "Đóng"
   }
 }

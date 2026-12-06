@@ -21,6 +21,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-10](stories/US-10.md) Bảng phí cập nhật từ xa (5)
   - Ghi chú: tải bản mới ở nền tối đa một lần mỗi 24 giờ, từ chối tệp sai lược đồ hoặc phiên bản thấp hơn (`fee_config_rejected`), lưu bảng phí bằng SQLite, màn Bảng phí có kéo để làm mới và "Thay đổi gần đây", dải báo Trang chủ mở Bảng phí, thẻ phí hiện mức của sàn khi người dùng đã sửa. URL cấu hình đặt bằng `EXPO_PUBLIC_FEE_CONFIG_URL` (hosting chưa chốt; để trống thì chỉ dùng bản đóng gói). Bảng phí vẫn `sample: true`. Chưa làm bộ chọn ngành hàng và nhãn phí "Tùy chọn" của mockup (không có AC). Mức người dùng sửa chỉ sống trong phép tính đang mở cho tới US-08. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-08](stories/US-08.md) Lưu và xem lại bản ghi (5)
+  - Ghi chú: bản ghi lưu trong SQLite (lược đồ phiên bản 2, bảng `records`), giữ số đã nhập, mã sàn, mức phí người dùng sửa (xong phần chờ của US-10 AC 7), phiên bản bảng phí và lúc sửa cuối. Nút Lưu ở Lãi sàn mở tấm đặt tên, bản đang sửa thì hỏi lưu đè hay lưu bản mới; mở lại thì tính lại bằng bảng phí hiện hành và báo chênh lệch lãi khi phí đã đổi. Tab Đã lưu có tìm không dấu, bộ lọc module, nhóm theo module, giữ dòng để đổi tên/nhân bản/xóa, Hoàn tác 5 giây, trạng thái trống. `record_saved` chỉ mang mã module. Dải "còn bao nhiêu chỗ lưu miễn phí" của mockup thuộc US-11. Lãi sàn không có ô tên sản phẩm nên tên mặc định để trống. Kiểm iOS và thiết bị thật còn hoãn.
 
 ### Sprint 2 · Ba module còn lại
 - [ ] [US-04](stories/US-04.md) Lãi sàn: tính ngược giá bán (3)
