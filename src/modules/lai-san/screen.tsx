@@ -11,14 +11,15 @@ import { ResultPanel } from '@/components/result-panel';
 import { formatFeeDate } from '@/core/fee-table';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
-import { formatMoney, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
+import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
 import type { RecordDraft } from '@/core/records';
 import { useFeeState, useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
-import type { LaiSanResult } from './calc';
+import type { LaiSanCosts, LaiSanResult } from './calc';
 import { FeeCard } from './fee-card';
 import type { FeeOverrides, FeeRow } from './fees';
+import { ReverseSheet } from './reverse-sheet';
 import { computeLaiSan, findPlatform, fromRecordInputs, summarizeRecord, toRecordInputs } from './record';
 import { EMPTY_TEXTS, FIELDS, MODULE_ID, type MoneyField, type MoneyTexts } from './schema';
 
@@ -53,6 +54,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
   const [current, setCurrent] = useState(() => (opened ? { id: opened.record.id, name: opened.record.name } : null));
   const [feeNotice, setFeeNotice] = useState(() => opened?.notice ?? null);
   const [saving, setSaving] = useState(false);
+  const [reversing, setReversing] = useState(false);
 
   // Tính lại ngay trong lần vẽ khi một ô đổi, không cần nút Tính (AC 3). Ô bỏ trống tính là 0 (AC 2).
   const { platform, rows, result } = computeLaiSan(table, { platformId, texts, overrides: overrides[platformId] ?? {} });
@@ -63,6 +65,17 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
   const inputsKey = JSON.stringify(inputs);
   const [savedKey, setSavedKey] = useState(() => (opened ? JSON.stringify(toRecordInputs(platformId, opened.state.texts, opened.state.overrides)) : null));
   const upToDate = savedKey === inputsKey;
+  // Tấm tính ngược dùng đúng chi phí và mức phí đang mở; chưa nhập giá vốn thì yêu cầu nhập trước (US-04, AC 6).
+  const reverseCosts: LaiSanCosts | null =
+    texts.cost === ''
+      ? null
+      : {
+          cost: money('cost'),
+          voucher: money('voucher'),
+          adsPerOrder: money('adsPerOrder'),
+          packaging: money('packaging'),
+          fees: rows.map((row) => row.fee),
+        };
 
   const save = (name: string, mode: 'new' | 'overwrite') => {
     const draft: RecordDraft = {
@@ -158,16 +171,35 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
         showLines={showLines}
         onToggleLines={() => setShowLines((v) => !v)}
         actions={
-          hasResult ? (
+          <>
+            {hasResult ? (
+              <Button
+                testID="lai-san-save"
+                variant="accent"
+                label={t(upToDate ? 'record.savedLabel' : 'record.save')}
+                onPress={() => setSaving(true)}
+                style={styles.root}
+              />
+            ) : null}
             <Button
-              testID="lai-san-save"
-              variant="accent"
-              label={t(upToDate ? 'record.savedLabel' : 'record.save')}
-              onPress={() => setSaving(true)}
+              testID="lai-san-reverse"
+              variant="outlineOnPrimary"
+              label={t('modules.lai-san.reverse.open')}
+              onPress={() => setReversing(true)}
               style={styles.root}
             />
-          ) : null
+          </>
         }
+      />
+      <ReverseSheet
+        visible={reversing}
+        onClose={() => setReversing(false)}
+        costs={reverseCosts}
+        onUse={(price) => {
+          // Giá gợi ý vào ô giá bán; kết quả ở màn này tính lại ngay trong lần vẽ sau (US-04, AC 5).
+          setTexts((prev) => ({ ...prev, price: formatMoneyInput(String(price)) }));
+          setReversing(false);
+        }}
       />
       <NameSheet
         testID="save-sheet"
@@ -230,7 +262,14 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines, acti
 
   if (!hasResult) {
     // Giá bán bằng 0 hoặc bỏ trống: hướng dẫn thay cho con số (AC 7).
-    return <ResultPanel testID="lai-san-result" label={t('modules.lai-san.result.profit')} message={t('modules.lai-san.result.needPrice')} />;
+    return (
+      <ResultPanel
+        testID="lai-san-result"
+        label={t('modules.lai-san.result.profit')}
+        message={t('modules.lai-san.result.needPrice')}
+        actions={actions}
+      />
+    );
   }
 
   const margin = result.marginPercent === null ? '' : formatPercent(result.marginPercent / 100);

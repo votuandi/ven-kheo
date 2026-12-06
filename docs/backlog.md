@@ -25,6 +25,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 ### Sprint 2 · Ba module còn lại
 - [ ] [US-04](stories/US-04.md) Lãi sàn: tính ngược giá bán (3)
+  - Ghi chú: hàm tính ngược, tấm tính ngược, nút "Dùng giá này" đã làm (AC 1–7). Phí phần trăm tính trên giá sau voucher hoặc có mức trần được ước lượng như tính trên giá bán (đúng công thức story), nên giá gợi ý có thể cao hơn mức tối thiểu; lãi hiện ra tính bằng hàm tính xuôi nên khớp màn Lãi sàn. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-05](stories/US-05.md) Khuyến mãi (3)
 - [ ] [US-06](stories/US-06.md) Quảng cáo (2)
 - [ ] [US-07](stories/US-07.md) Giá handmade (3)

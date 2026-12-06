@@ -331,3 +331,98 @@ describe('Lãi sàn: lưu và mở lại bản ghi (US-08)', () => {
     expect(analytics.entries().filter((entry) => entry.event === 'record_saved')).toHaveLength(2);
   });
 });
+
+describe('Lãi sàn: tính ngược giá bán (US-04)', () => {
+  async function openReverse() {
+    await userEvent.press(screen.getByRole('button', { name: 'Tính ngược' }));
+  }
+
+  it('AC 1: áo thun TikTok Shop, biên lãi 30% ra giá 164.000 đ, lãi 49.600 đ, biên lãi 30,2%', async () => {
+    await setup();
+    await fillJourney();
+    await openReverse();
+    expect(screen.getByText('Tính ngược giá bán')).toBeOnTheScreen();
+    expect(screen.getByTestId('reverse-margin')).toHaveDisplayValue('30');
+    expect(screen.getByTestId('reverse-fixed-cost')).toHaveTextContent('98.000 đ');
+    expect(screen.getByTestId('reverse-percent-fees')).toHaveTextContent('10%');
+    expect(screen.getByTestId('reverse-price')).toHaveTextContent('164.000 đ');
+    expect(screen.getByTestId('reverse-profit-result')).toHaveTextContent('Lãi +49.600 đ');
+    expect(screen.getByTestId('reverse-margin-result')).toHaveTextContent('Biên lãi 30,2%');
+    expect(screen.getByTestId('reverse-rounded')).toHaveTextContent('Đã làm tròn lên từ 163.333 đ');
+  });
+
+  it('chạm mức chọn nhanh đổi biên lãi mong muốn và giá gợi ý', async () => {
+    await setup();
+    await fillJourney();
+    await openReverse();
+    await userEvent.press(screen.getByTestId('reverse-preset-20'));
+    expect(screen.getByTestId('reverse-margin')).toHaveDisplayValue('20');
+    // 98.000 ÷ 0,7 = 140.000
+    expect(screen.getByTestId('reverse-price')).toHaveTextContent('140.000 đ');
+    expect(screen.queryByTestId('reverse-rounded')).toBeNull();
+  });
+
+  it('AC 2: theo số tiền lãi 40.000 đ mỗi đơn ra giá 154.000 đ', async () => {
+    await setup();
+    await fillJourney();
+    await openReverse();
+    await userEvent.press(screen.getByRole('tab', { name: 'Theo số tiền' }));
+    expect(screen.getByTestId('reverse-message')).toHaveTextContent('Nhập mức lãi bạn muốn để xem giá bán.');
+    await type('reverse-profit', '40000');
+    expect(screen.getByTestId('reverse-price')).toHaveTextContent('154.000 đ');
+  });
+
+  it('AC 3: phí phần trăm cộng biên lãi từ 100% trở lên thì báo không có giá, không hiện con số', async () => {
+    await setup();
+    await fillJourney();
+    await openReverse();
+    await type('reverse-margin', '90');
+    expect(screen.getByTestId('reverse-message')).toHaveTextContent('Không có giá bán nào đạt mức lãi này.');
+    expect(screen.queryByTestId('reverse-price')).toBeNull();
+    expect(screen.queryByTestId('reverse-profit-result')).toBeNull();
+    expect(screen.getByTestId('reverse-use')).toBeDisabled();
+  });
+
+  it('AC 5: "Dùng giá này" đưa giá gợi ý về ô giá bán và kết quả tính lại', async () => {
+    await setup();
+    await fillJourney();
+    expect(resultValue()).toHaveTextContent('+37.000 đ');
+    await openReverse();
+    await userEvent.press(screen.getByRole('button', { name: 'Dùng giá này' }));
+    expect(screen.queryByTestId('reverse-price')).toBeNull();
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('164.000');
+    expect(resultValue()).toHaveTextContent('+49.600 đ');
+    expect(screen.getByTestId('lai-san-result-secondary')).toHaveTextContent('30,2%');
+  });
+
+  it('AC 6: chưa nhập giá vốn thì yêu cầu nhập giá vốn trước', async () => {
+    await setup();
+    await choosePlatform('TikTok Shop');
+    await openReverse();
+    expect(screen.getByTestId('reverse-need-cost')).toHaveTextContent('Nhập giá vốn trước để tính ngược giá bán.');
+    expect(screen.queryByTestId('reverse-margin')).toBeNull();
+    await userEvent.press(screen.getByRole('button', { name: 'Nhập giá vốn' }));
+    expect(screen.queryByTestId('reverse-need-cost')).toBeNull();
+  });
+
+  it('tính ngược dùng mức phí người dùng đã sửa cho phép tính đang mở', async () => {
+    await setup();
+    await fillJourney();
+    await userEvent.press(screen.getByRole('button', { name: 'Sửa mức phí' }));
+    await type('lai-san-fee-transaction-input', '16');
+    await userEvent.press(screen.getByRole('button', { name: 'Xong' }));
+    await openReverse();
+    expect(screen.getByTestId('reverse-percent-fees')).toHaveTextContent('20%');
+    // 98.000 ÷ (1 − 0,2 − 0,3) = 196.000
+    expect(screen.getByTestId('reverse-price')).toHaveTextContent('196.000 đ');
+  });
+
+  it('nút Đóng đóng tấm, giá bán giữ nguyên', async () => {
+    await setup();
+    await fillJourney();
+    await openReverse();
+    await userEvent.press(screen.getByRole('button', { name: 'Đóng' }));
+    expect(screen.queryByTestId('reverse-price')).toBeNull();
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('150.000');
+  });
+});
