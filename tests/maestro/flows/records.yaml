@@ -75,10 +75,12 @@ appId: com.venkheo.app
     text: "\\+62\\.000 đ"
 # AC 4: sửa rồi chạm Lưu thì hỏi lưu đè hay lưu thành bản mới.
 - tapOn:
-    id: "lai-san-price"
-- eraseText: 10
-- inputText: "160000"
+    id: "lai-san-voucher"
+- inputText: "10000"
 - hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+52\\.000 đ"
 - tapOn:
     id: "lai-san-save"
 - assertVisible: "Lưu đè"
@@ -87,6 +89,10 @@ appId: com.venkheo.app
 - tapOn: "Lưu đè"
 - back
 - assertVisible: "Ao Thun Co Tron"
+# Lưu đè: vẫn một bản ghi, con số mới.
+- assertVisible:
+    id: "saved-row-.*-value"
+    text: "\\+52\\.000 đ"
 # AC 5: xóa thì có Hoàn tác trong 5 giây.
 - longPressOn: "Ao Thun Co Tron"
 - tapOn:
