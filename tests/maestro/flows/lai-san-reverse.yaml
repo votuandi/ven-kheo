@@ -47,7 +47,6 @@ appId: com.venkheo.app
 - assertVisible: ".*\\+49\\.600 đ.*"
 - assertVisible: ".*30,2%.*"
 - assertVisible: "Đã làm tròn lên từ 163.333 đ"
-- takeScreenshot: us04-margin
 # AC 3: biên lãi 90% cộng phí 10% thì không có giá bán nào.
 - tapOn:
     id: "reverse-margin"
@@ -66,7 +65,6 @@ appId: com.venkheo.app
 - assertVisible:
     id: "reverse-price"
     text: "154\\.000 đ"
-- takeScreenshot: us04-profit
 # AC 5: Dùng giá này đưa giá gợi ý về ô giá bán và kết quả tính lại.
 - tapOn:
     id: "reverse-use"
