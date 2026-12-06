@@ -1,0 +1,105 @@
+# US-08: lưu, xem lại, sửa, xóa bản ghi trên Lãi sàn và tab Đã lưu.
+# Maestro chỉ gõ được chữ không dấu trên Android; tìm không phân biệt dấu kiểm ở test component.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+# AC 8: chưa có bản ghi thì tab Đã lưu hướng dẫn và có nút mở module đầu tiên của nghề.
+- tapOn: "Đã lưu"
+- assertVisible: "Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu."
+- tapOn:
+    id: "saved-empty-action"
+- extendedWaitUntil:
+    visible:
+      id: "lai-san-result"
+    timeout: 15000
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+62\\.000 đ"
+# AC 1: chạm Lưu, đặt tên.
+- tapOn:
+    id: "lai-san-save"
+- assertVisible: "Lưu phép tính"
+- inputText: "Ao Thun Co Tron"
+- tapOn:
+    id: "save-sheet-confirm"
+- assertVisible:
+    id: "lai-san-save"
+    text: "Đã lưu"
+- takeScreenshot: us08-saved-button
+- back
+- assertVisible:
+    id: "saved-row-.*"
+- assertVisible: "Ao Thun Co Tron"
+- assertVisible: "TikTok Shop · sửa hôm nay"
+- tapOn: "Trang chủ"
+- assertVisible:
+    id: "home-recent"
+- assertVisible: "Ao Thun Co Tron"
+# AC 9: tắt app rồi mở lại, bản ghi vẫn còn.
+- runFlow: ../common/relaunch.yaml
+- assertVisible: "Ao Thun Co Tron"
+- tapOn: "Đã lưu"
+# AC 6, AC 7: ô tìm kiếm và bộ lọc chỉ có module đang có bản ghi.
+- assertVisible:
+    id: "saved-filter-lai-san"
+- assertNotVisible:
+    id: "saved-filter-gia-handmade"
+- tapOn:
+    id: "saved-search"
+- inputText: "AO THUN"
+- hideKeyboard
+- assertVisible: "Ao Thun Co Tron"
+- takeScreenshot: us08-search
+# AC 2: mở bản ghi, mọi ô hiện đúng số đã lưu.
+- tapOn: "Ao Thun Co Tron"
+- extendedWaitUntil:
+    visible:
+      id: "lai-san-result"
+    timeout: 15000
+- assertVisible:
+    id: "lai-san-price"
+    text: "150\\.000"
+- assertVisible:
+    id: "lai-san-cost"
+    text: "70\\.000"
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+62\\.000 đ"
+# AC 4: sửa rồi chạm Lưu thì hỏi lưu đè hay lưu thành bản mới.
+- tapOn:
+    id: "lai-san-price"
+- eraseText: 10
+- inputText: "160000"
+- hideKeyboard
+- tapOn:
+    id: "lai-san-save"
+- assertVisible: "Lưu đè"
+- assertVisible: "Lưu thành bản mới"
+- takeScreenshot: us08-overwrite
+- tapOn: "Lưu đè"
+- back
+- assertVisible: "Ao Thun Co Tron"
+# AC 5: xóa thì có Hoàn tác trong 5 giây.
+- longPressOn: "Ao Thun Co Tron"
+- tapOn:
+    id: "record-actions-delete"
+- assertVisible: "Hoàn tác"
+- takeScreenshot: us08-undo
+- tapOn: "Hoàn tác"
+- assertVisible: "Ao Thun Co Tron"
+- longPressOn: "Ao Thun Co Tron"
+- tapOn:
+    id: "record-actions-delete"
+- assertVisible: "Hoàn tác"
+- extendedWaitUntil:
+    notVisible: "Hoàn tác"
+    timeout: 8000
+- assertVisible: "Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu."

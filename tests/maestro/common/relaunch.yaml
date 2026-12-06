@@ -1,0 +1,17 @@
+# Tắt hẳn app rồi mở lại, giữ dữ liệu trên máy (không clearState). Cổng Metro như launch.yaml.
+appId: com.venkheo.app
+---
+- stopApp
+- openLink: "venkheo://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A${typeof METRO_PORT === 'undefined' ? '8081' : METRO_PORT}"
+- tapOn:
+    text: "Close"
+    optional: true
+- runFlow:
+    when:
+      visible: "Go home"
+    commands:
+      - back
+- extendedWaitUntil:
+    visible:
+      id: "app-title"
+    timeout: 60000
