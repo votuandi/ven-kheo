@@ -283,6 +283,8 @@ function DiscountInput({ type, discount, onPercent, onAmount, onX, onY, hint }: 
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
         inputMode={decimal ? 'decimal' : 'numeric'}
         selectionColor={theme.colors.primary}
+        // Chạm vào ô thì chọn sẵn số cũ, gõ số mới là thay luôn.
+        selectTextOnFocus
         style={big}
       />
       <Text style={[theme.type.bodyStrong, { color: theme.colors.textSecondary }]}>{unit}</Text>
