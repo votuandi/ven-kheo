@@ -1,0 +1,48 @@
+# US-10 AC 2, AC 5, AC 6: máy chủ có bảng phí phiên bản 2 (tests/maestro/fixtures/fees/fees.json).
+# Mở app thì tải ở nền, Trang chủ hiện dải báo; chạm vào để xem dòng phí đổi.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+# AC 2: tải về và áp dụng ở nền; Trang chủ dùng được ngay, dải báo hiện khi bản mới về.
+- extendedWaitUntil:
+    visible:
+      id: "fee-banner"
+    timeout: 20000
+- assertVisible: "Phí TikTok Shop vừa đổi.*"
+- takeScreenshot: us10-home-banner
+- tapOn:
+    id: "fee-banner"
+- extendedWaitUntil:
+    visible:
+      id: "fees-updated"
+      text: "Cập nhật 01/09/2026 · phiên bản 2"
+    timeout: 10000
+- tapOn: "TikTok Shop"
+- assertVisible:
+    id: "fees-rule-commission-value"
+    text: "5%"
+# AC 6: mức cũ, mức mới và ngày áp dụng.
+- assertVisible: "Hoa hồng nền tảng tăng từ 4% lên 5%\\."
+- assertVisible:
+    id: "fees-change-commission"
+- assertVisible: "01/09/2026"
+- takeScreenshot: us10-fees-updated
+# AC 5: thẻ phí trong màn tính cùng ngày cập nhật mới, và tính theo mức mới.
+- back
+- tapOn:
+    id: "module-tile-lai-san"
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-fees-updated"
+    text: "Bảng phí cập nhật 01/09/2026"
+# 5% + 6% + 3.000 đ: 150.000 − 70.000 − 19.500 = 60.500.
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+60\\.500 đ"

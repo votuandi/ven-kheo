@@ -123,3 +123,16 @@ describe('calcLaiSan: bất biến', () => {
     expect(JSON.stringify(input)).toBe(snapshot);
   });
 });
+
+describe('calcLaiSan: mức trần của phí phần trăm (US-10, bảng phí khai báo mức trần)', () => {
+  const xtra: FeeItem = { code: 'xtra', type: 'percent', rate: 0.05, base: 'price', cap: 50000 };
+
+  it('phí vượt trần thì chỉ tính bằng mức trần', () => {
+    // 5% của 2.000.000 = 100.000, trần 50.000.
+    expect(calcLaiSan({ price: 2000000, cost: 0, fees: [xtra] }).feeLines).toEqual([{ code: 'xtra', amount: 50000 }]);
+  });
+
+  it('phí dưới trần thì tính như thường', () => {
+    expect(calcLaiSan({ price: 150000, cost: 0, fees: [xtra] }).feeLines).toEqual([{ code: 'xtra', amount: 7500 }]);
+  });
+});

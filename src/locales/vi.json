@@ -15,7 +15,8 @@
     "comingSoon": "Sắp có",
     "feeNotice": "Phí {platform} vừa đổi. Bảng phí cập nhật {date}",
     "loss": "Lỗ {amount}",
-    "recentSubtitle": "{module} · {detail}"
+    "recentSubtitle": "{module} · {detail}",
+    "feeNoticeHint": "Mở bảng phí"
   },
   "comingSoon": {
     "notify": "Báo tôi khi có",
@@ -54,16 +55,10 @@
         "restore": "Khôi phục",
         "restoreLabel": "Khôi phục mức mặc định của {fee}",
         "withRate": "{fee} {rate}%",
-        "codes": {
-          "commission": "Hoa hồng nền tảng",
-          "transaction": "Phí giao dịch",
-          "payment": "Phí thanh toán",
-          "service": "Phí dịch vụ",
-          "handling": "Phí xử lý đơn",
-          "other": "Phí khác ({code})"
-        },
         "unitPercent": "%",
-        "unitMoney": "đ"
+        "unitMoney": "đ",
+        "openTable": "Xem bảng phí",
+        "platformRate": "Sàn: {rate}"
       },
       "result": {
         "profit": "Lãi thật mỗi đơn",
@@ -97,5 +92,23 @@
       "title": "Nhập hàng",
       "summary": "Cộng mọi chi phí một lô hàng ra giá vốn từng sản phẩm"
     }
+  },
+  "fees": {
+    "title": "Bảng phí",
+    "updated": "Cập nhật {date} · phiên bản {version}",
+    "platformPicker": "Chọn sàn",
+    "basePrice": "Tính trên giá bán",
+    "baseAfterVoucher": "Tính trên giá sau voucher",
+    "fixed": "Cố định mỗi đơn",
+    "cap": "Tối đa {amount} mỗi đơn",
+    "since": "từ {date}",
+    "changes": "Thay đổi gần đây",
+    "noChanges": "Chưa có lần đổi phí nào của sàn này.",
+    "changeUp": "{fee} tăng từ {from} lên {to}.",
+    "changeDown": "{fee} giảm từ {from} xuống {to}.",
+    "changeOther": "{fee} đổi từ {from} sang {to}.",
+    "changeNew": "{fee} áp dụng mức {to}.",
+    "offline": "Chưa tải được bản mới. App vẫn dùng bảng phí trên máy.",
+    "disclaimer": "Mức phí chỉ để tham khảo. Bạn sửa được từng mức trong mỗi phép tính. Luôn đối chiếu với trang chính sách người bán của sàn."
   }
 }

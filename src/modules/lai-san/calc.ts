@@ -4,7 +4,15 @@ import { percentOneDecimal, roundMoney } from '@/core/money';
 /** Cơ sở tính phí phần trăm: giá bán, hay giá sau voucher shop chịu. Thuộc tính của từng loại phí trong bảng phí. */
 export type PercentFeeBase = 'price' | 'afterVoucher';
 
-export type PercentFee = { code: string; type: 'percent'; /** Tỷ lệ thập phân, 0.04 = 4% */ rate: number; base: PercentFeeBase };
+export type PercentFee = {
+  code: string;
+  type: 'percent';
+  /** Tỷ lệ thập phân, 0.04 = 4% */
+  rate: number;
+  base: PercentFeeBase;
+  /** Mức trần mỗi đơn, số nguyên đồng; phí sau làm tròn không vượt mức này. */
+  cap?: number;
+};
 export type FixedFee = { code: string; type: 'fixed'; /** Số nguyên đồng mỗi đơn */ amount: number };
 export type FeeItem = PercentFee | FixedFee;
 
@@ -38,7 +46,8 @@ export type LaiSanResult = {
 function feeAmount(fee: FeeItem, price: number, voucher: number): number {
   if (fee.type === 'fixed') return fee.amount;
   const base = fee.base === 'afterVoucher' ? Math.max(0, price - voucher) : price;
-  return roundMoney(fee.rate * base);
+  const amount = roundMoney(fee.rate * base);
+  return fee.cap === undefined ? amount : Math.min(amount, fee.cap);
 }
 
 /** Lãi mỗi đơn khi bán trên sàn: lãi = giá bán − giá vốn − phí sàn − voucher − quảng cáo − đóng gói. */

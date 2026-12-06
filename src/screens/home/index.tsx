@@ -8,7 +8,7 @@ import { isFeeNoticeActive } from '@/core/fee-notice';
 import { t } from '@/core/i18n';
 import { homeSections, type ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
-import { useRecentRecords, useServices } from '@/core/services';
+import { useFeeState, useRecentRecords, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
 import { ExploreTile } from './explore-tile';
@@ -28,7 +28,8 @@ function pairs<T>(items: readonly T[]): [T, T | undefined][] {
 export function Home() {
   const theme = useTheme();
   const router = useRouter();
-  const { modules, trades, analytics, feeNotice, now } = useServices();
+  const { modules, trades, analytics, now } = useServices();
+  const { notice: feeNotice } = useFeeState();
   const recent = useRecentRecords(RECENT_LIMIT);
   const { yours, explore } = homeSections(modules, trades);
 
@@ -74,7 +75,7 @@ export function Home() {
 
         {isFeeNoticeActive(feeNotice, now()) ? (
           <View style={{ marginTop: theme.space.md + 2 }}>
-            <FeeBanner notice={feeNotice} />
+            <FeeBanner notice={feeNotice} onPress={() => router.push('/fees')} />
           </View>
         ) : null}
 

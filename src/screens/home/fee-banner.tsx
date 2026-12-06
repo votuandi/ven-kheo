@@ -1,20 +1,25 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 
 import { ModuleIcon } from '@/components/module-icon';
 import { formatDate, type FeeNotice } from '@/core/fee-notice';
 import { t } from '@/core/i18n';
 import { useTheme } from '@/theme';
 
-/** Dải báo bảng phí vừa đổi. Liên kết tới màn Bảng phí thêm ở US-10. */
-export function FeeBanner({ notice }: { notice: FeeNotice }) {
+/** Dải báo bảng phí vừa đổi; chạm để mở màn Bảng phí (US-10). */
+export function FeeBanner({ notice, onPress }: { notice: FeeNotice; onPress: () => void }) {
   const theme = useTheme();
   return (
-    <View
+    <Pressable
       testID="fee-banner"
-      accessibilityRole="alert"
-      style={[
+      accessibilityRole="button"
+      accessibilityHint={t('home.feeNoticeHint')}
+      onPress={onPress}
+      android_ripple={{ color: theme.colors.goldTint, foreground: true }}
+      style={({ pressed }) => [
         styles.banner,
+        pressed && Platform.OS === 'ios' ? { opacity: 0.85 } : null,
         {
+          overflow: 'hidden',
           backgroundColor: theme.colors.goldTint,
           borderRadius: theme.radius.button - 2,
           minHeight: theme.size.touchMin,
@@ -28,7 +33,8 @@ export function FeeBanner({ notice }: { notice: FeeNotice }) {
       <Text style={[theme.type.notice, styles.text, { color: theme.colors.goldText }]}>
         {t('home.feeNotice', { platform: notice.platform, date: formatDate(notice.changedAt) })}
       </Text>
-    </View>
+      <ModuleIcon icon={{ ios: 'chevron.right', android: 'chevron_right' }} color={theme.colors.goldText} size={14} />
+    </Pressable>
   );
 }
 

@@ -1,11 +1,11 @@
-import { render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import type { ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
 import { moduleRegistry } from '@/modules';
 import { Home } from '@/screens/home';
-import { makeServices } from '@/test/services';
+import { makeFeeConfig, makeServices } from '@/test/services';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
@@ -97,12 +97,22 @@ describe('Trang chủ', () => {
 
   it('dải báo bảng phí chỉ hiện trong 7 ngày sau khi bảng phí đổi', async () => {
     const changedAt = new Date(2026, 7, 3).getTime();
-    const feeNotice = { platform: 'TikTok Shop', changedAt };
-    await renderHome({ feeNotice, now: () => changedAt + 24 * 3600 * 1000 });
+    const notice = { platform: 'TikTok Shop', changedAt };
+    await renderHome({ fees: { notice }, now: () => changedAt + 24 * 3600 * 1000 });
     expect(screen.getByText('Phí TikTok Shop vừa đổi. Bảng phí cập nhật 03/08/2026')).toBeOnTheScreen();
     await screen.unmount();
-    await renderHome({ feeNotice, now: () => changedAt + 8 * 24 * 3600 * 1000 });
+    await renderHome({ fees: { notice }, now: () => changedAt + 8 * 24 * 3600 * 1000 });
     expect(screen.queryByTestId('fee-banner')).toBeNull();
+  });
+
+  it('US-10: bản phí mới tải về ở nền thì dải báo hiện ngay, chạm để mở Bảng phí', async () => {
+    const changedAt = new Date(2026, 8, 1).getTime();
+    const fees = makeFeeConfig();
+    await renderHome({ feeConfig: fees.config, now: () => changedAt + 3600 * 1000 });
+    expect(screen.queryByTestId('fee-banner')).toBeNull();
+    await act(() => fees.update({ notice: { platform: 'TikTok Shop', changedAt } }));
+    await userEvent.press(screen.getByRole('button', { name: 'Phí TikTok Shop vừa đổi. Bảng phí cập nhật 01/09/2026' }));
+    expect(mockPush).toHaveBeenCalledWith('/fees');
   });
 
   it('AC8: module giả đăng ký vào sổ thì hiện trên Trang chủ, không đổi mã vỏ app', async () => {

@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -10,11 +11,11 @@ import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
 import type { SavedRecord } from '@/core/records';
-import { useServices } from '@/core/services';
+import { useFeeState, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
 import { calcLaiSan, type LaiSanResult } from './calc';
-import { feeName, FeeCard } from './fee-card';
+import { FeeCard } from './fee-card';
 import { resolveFees, type FeeOverrides, type FeeRow } from './fees';
 import { EMPTY_TEXTS, FIELDS, isMoneyField, MODULE_ID, PLATFORM_KEY, type MoneyField, type MoneyTexts } from './schema';
 
@@ -34,7 +35,10 @@ function findPlatform(table: FeeTable, id: string | undefined): PlatformFees {
 /** Màn Lãi sàn (US-03): chọn sàn, nhập giá, xem phí sàn và lãi thật mỗi đơn. */
 export function LaiSanScreen({ recordId }: ModuleScreenProps) {
   const theme = useTheme();
-  const { fees: table, analytics, records } = useServices();
+  const router = useRouter();
+  const { analytics, records } = useServices();
+  // Bản mới tải về ở nền thì màn vẽ lại với mức mới; mức người dùng đã sửa giữ nguyên (US-10, AC 2, AC 7).
+  const { table } = useFeeState();
   const [record] = useState(() => (recordId ? records.get(recordId) : undefined));
   const [platformId, setPlatformId] = useState(() => {
     const saved = record?.inputs[PLATFORM_KEY];
@@ -125,6 +129,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
           onToggleEditing={() => setEditingFees((v) => !v)}
           onChangeFee={setFee}
           onRestoreFee={restoreFee}
+          onOpenTable={() => router.push('/fees')}
         />
       </ScrollView>
       <Result result={result} rows={rows} texts={texts} hasResult={hasResult} showLines={showLines} onToggleLines={() => setShowLines((v) => !v)} />
@@ -185,7 +190,7 @@ function Lines({ result, rows, texts }: { result: LaiSanResult; rows: readonly F
     else if (field.required || value !== 0) lines.push({ key: field.key, label: t(field.label), amount: -value });
     if (field.key === 'cost') {
       rows.forEach((row, index) => {
-        lines.push({ key: `fee-${row.rule.code}`, label: feeName(row.rule.code), amount: -(result.feeLines[index]?.amount ?? 0) });
+        lines.push({ key: `fee-${row.rule.code}`, label: row.rule.name, amount: -(result.feeLines[index]?.amount ?? 0) });
       });
     }
   }

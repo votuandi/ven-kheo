@@ -1,10 +1,9 @@
-// Những gì vỏ app cần từ phần còn lại: sổ module, lựa chọn nghề, bản ghi, đo lường, dải báo phí.
+// Những gì vỏ app cần từ phần còn lại: sổ module, lựa chọn nghề, bản ghi, đo lường, bảng phí.
 // App thật nối ở src/core/app-services.ts; test truyền bản giả qua ServicesProvider.
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { Analytics } from '@/core/analytics';
-import type { FeeNotice } from '@/core/fee-notice';
-import type { FeeTable } from '@/core/fee-table';
+import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ModuleRegistry } from '@/core/module-registry';
 import type { RecordStore, SavedRecord } from '@/core/records';
 import type { TradeSelection } from '@/core/trades';
@@ -15,10 +14,8 @@ export type AppServices = {
   trades: TradeSelection;
   records: RecordStore;
   analytics: Analytics;
-  /** US-10 cấp từ bảng phí. */
-  feeNotice: FeeNotice | null;
-  /** Bảng phí sàn đang dùng. Bản hiện tại là bản đóng gói sẵn; US-10 thay bằng bản mới nhất hợp lệ. */
-  fees: FeeTable;
+  /** Bảng phí đang dùng, thay đổi gần đây và dải báo phí (US-10). */
+  feeConfig: FeeConfig;
   now: () => number;
 };
 
@@ -32,6 +29,12 @@ export function useServices(): AppServices {
   const services = useContext(ServicesContext);
   if (!services) throw new Error('Thiếu ServicesProvider ở gốc app');
   return services;
+}
+
+/** Bảng phí đang dùng; vẽ lại khi bản mới tải về ở nền (US-10, AC 2). */
+export function useFeeState(): FeeState {
+  const { feeConfig } = useServices();
+  return useSyncExternalStore(feeConfig.subscribe, feeConfig.getState);
 }
 
 export function useRecentRecords(limit: number): readonly SavedRecord[] {

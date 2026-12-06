@@ -2,24 +2,17 @@ import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { GlassCard } from '@/components/glass-card';
-import { t, type TranslationKey } from '@/core/i18n';
+import { formatFeeValue } from '@/core/fee-table';
+import { t } from '@/core/i18n';
 import { formatMoneyInput, formatRateTyping, formatSignedMoney } from '@/core/money';
 import { fontFamilies, useTheme } from '@/theme';
 
 import type { FeeRow } from './fees';
 
-const KNOWN_CODES = ['commission', 'transaction', 'payment', 'service', 'handling'] as const;
-
-/** Tên loại phí theo mã trong bảng phí; mã chưa biết vẫn hiện được. */
-export function feeName(code: string): string {
-  const known = KNOWN_CODES.find((c) => c === code);
-  if (known) return t(`modules.lai-san.fees.codes.${known}` satisfies TranslationKey);
-  return t('modules.lai-san.fees.codes.other', { code });
-}
-
+// Tên loại phí lấy từ bảng phí, nên sàn hay loại phí mới chỉ cần sửa tệp JSON (US-10, AC 8).
 function rowLabel(row: FeeRow): string {
-  if (row.fee.type !== 'percent') return feeName(row.fee.code);
-  return t('modules.lai-san.fees.withRate', { fee: feeName(row.fee.code), rate: row.text === '' ? '0' : formatRate(row) });
+  if (row.fee.type !== 'percent') return row.rule.name;
+  return t('modules.lai-san.fees.withRate', { fee: row.rule.name, rate: row.text === '' ? '0' : formatRate(row) });
 }
 
 function formatRate(row: FeeRow): string {
@@ -38,10 +31,12 @@ type Props = {
   onToggleEditing: () => void;
   onChangeFee: (code: string, text: string) => void;
   onRestoreFee: (code: string) => void;
+  /** Mở màn Bảng phí (US-10). */
+  onOpenTable: () => void;
 };
 
 /** Thẻ phí sàn do app tự tính; người dùng sửa được từng mức cho riêng phép tính này (AC 6). */
-export function FeeCard({ platformName, updatedAt, rows, amounts, editing, onToggleEditing, onChangeFee, onRestoreFee }: Props) {
+export function FeeCard({ platformName, updatedAt, rows, amounts, editing, onToggleEditing, onChangeFee, onRestoreFee, onOpenTable }: Props) {
   const theme = useTheme();
 
   return (
@@ -72,9 +67,22 @@ export function FeeCard({ platformName, updatedAt, rows, amounts, editing, onTog
           onRestore={() => onRestoreFee(row.rule.code)}
         />
       ))}
-      <Text testID="lai-san-fees-updated" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-        {t('modules.lai-san.fees.updatedAt', { date: updatedAt })}
-      </Text>
+      <View style={[styles.line, { gap: theme.space.sm }]}>
+        <Text testID="lai-san-fees-updated" style={[theme.type.caption, styles.grow, { color: theme.colors.textSecondary }]}>
+          {t('modules.lai-san.fees.updatedAt', { date: updatedAt })}
+        </Text>
+        <Pressable
+          testID="lai-san-fees-table"
+          accessibilityRole="link"
+          onPress={onOpenTable}
+          hitSlop={theme.space.sm}
+          style={[styles.headerButton, { minHeight: theme.size.touchMin, paddingLeft: theme.space.md }]}
+        >
+          <Text style={[theme.type.caption, { fontFamily: fontFamilies[600], color: theme.colors.link }]}>
+            {t('modules.lai-san.fees.openTable')}
+          </Text>
+        </Pressable>
+      </View>
     </GlassCard>
   );
 }
@@ -92,7 +100,7 @@ function FeeLineRow({ row, amount, editing, onChange, onRestore }: RowProps) {
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const code = row.rule.code;
   const percent = row.rule.type === 'percent';
-  const name = feeName(code);
+  const name = row.rule.name;
 
   return (
     <View testID={`lai-san-fee-${code}`} style={{ gap: theme.space.xxs }}>
@@ -152,6 +160,10 @@ function FeeLineRow({ row, amount, editing, onChange, onRestore }: RowProps) {
             ]}
           >
             {t('modules.lai-san.fees.edited')}
+          </Text>
+          {/* Mức người dùng sửa giữ nguyên khi bảng phí cập nhật; mức của sàn hiện bên cạnh (US-10, AC 7). */}
+          <Text testID={`lai-san-fee-${code}-platform`} style={[theme.type.caption, styles.grow, { color: theme.colors.textSecondary }]}>
+            {t('modules.lai-san.fees.platformRate', { rate: formatFeeValue(row.rule) })}
           </Text>
           <Pressable
             testID={`lai-san-fee-${code}-restore`}
