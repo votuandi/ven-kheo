@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
 
 const record: SavedRecord = {
   id: 'r1',
-  moduleId: 'quang-cao',
+  moduleId: 'gia-handmade',
   name: 'Áo thun cổ tròn',
   createdAt: 0, savedAt: 1,
   inputs: { giaBan: 150000, giaVon: 80000, san: 'tiktok' },
@@ -33,7 +33,7 @@ describe('Màn module', () => {
 
   it('AC6: mở lại bản ghi với đầy đủ số đã nhập', async () => {
     const { wrapper } = makeServices({ modules: moduleRegistry.all, records: [record] });
-    await render(<ModuleScreen id="quang-cao" recordId="r1" />, { wrapper });
+    await render(<ModuleScreen id="gia-handmade" recordId="r1" />, { wrapper });
     expect(screen.getByText('Áo thun cổ tròn')).toBeOnTheScreen();
     expect(screen.getByTestId('record-input-giaBan')).toHaveTextContent('150.000');
     expect(screen.getByTestId('record-input-giaVon')).toHaveTextContent('80.000');
