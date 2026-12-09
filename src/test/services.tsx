@@ -2,9 +2,10 @@
 import type { ReactNode } from 'react';
 
 import { createLocalAnalytics } from '@/core/analytics';
-import type { FeeConfig, FeeRefreshOutcome, FeeState } from '@/core/fee-config';
+import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
+import { createPreferenceStore } from '@/core/preferences';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
 import { ServicesProvider, type AppServices } from '@/core/services';
 import { skippedTrades } from '@/core/trades';
@@ -45,6 +46,7 @@ export function makeServices(
     records: createMemoryRecordStore(records),
     analytics,
     feeConfig: makeFeeConfig(fees).config,
+    preferences: createPreferenceStore(createMemoryKeyValueStore()),
     now: () => 0,
     ...rest,
   } satisfies AppServices;

@@ -1,4 +1,4 @@
-import { fromAdsParams, fromCostsParams, toAdsParams, toCostsParams, type CostsHandoff } from '@/core/handoff';
+import { fromAdsParams, fromCostsParams, fromPriceParams, toAdsParams, toCostsParams, toPriceParams, type CostsHandoff } from '@/core/handoff';
 
 const handoff: CostsHandoff = {
   name: 'Áo thun cổ tròn',
@@ -43,5 +43,20 @@ describe('tham số Lãi sàn → Quảng cáo (US-06)', () => {
     expect(fromAdsParams({ id: 'quang-cao' })).toBeNull();
     expect(fromAdsParams({ price: '150000', profitBeforeAds: 'abc' })).toBeNull();
     expect(fromAdsParams({ price: '-1', profitBeforeAds: '100' })).toBeNull();
+  });
+});
+
+describe('tham số Giá handmade → Lãi sàn (US-07)', () => {
+  it('đi rồi về giữ nguyên', () => {
+    const price = { name: 'Nến thơm 200 g', price: 213000, cost: 106700 };
+    expect(fromPriceParams(toPriceParams(price))).toEqual(price);
+    expect(fromPriceParams(toPriceParams({ price: 0, cost: 0 }))).toEqual({ price: 0, cost: 0 });
+  });
+
+  it('thiếu hoặc sai dạng thì trả null', () => {
+    expect(fromPriceParams(undefined)).toBeNull();
+    expect(fromPriceParams({ id: 'lai-san' })).toBeNull();
+    expect(fromPriceParams({ price: '213000', cost: '1,5' })).toBeNull();
+    expect(fromPriceParams({ price: '-1', cost: '100' })).toBeNull();
   });
 });

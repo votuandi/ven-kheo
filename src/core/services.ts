@@ -5,6 +5,7 @@ import { createContext, createElement, useContext, useSyncExternalStore, type Re
 import type { Analytics } from '@/core/analytics';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ModuleRegistry } from '@/core/module-registry';
+import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { RecordStore, SavedRecord } from '@/core/records';
 import type { TradeSelection } from '@/core/trades';
 
@@ -16,6 +17,8 @@ export type AppServices = {
   analytics: Analytics;
   /** Bảng phí đang dùng, thay đổi gần đây và dải báo phí (US-10). */
   feeConfig: FeeConfig;
+  /** Cài đặt module nhớ cho lần sau, ví dụ giá công và kho vật tư (US-07). */
+  preferences: PreferenceStore;
   now: () => number;
 };
 
@@ -46,4 +49,10 @@ export function useRecords(): readonly SavedRecord[] {
 export function useRecentRecords(limit: number): readonly SavedRecord[] {
   const { records } = useServices();
   return useSyncExternalStore(records.subscribe, () => records.listRecent(limit));
+}
+
+/** Một cài đặt đã lưu; vẽ lại khi nó đổi hoặc khi nạp xong lúc mở app. */
+export function usePreference(key: string): PreferenceValue | undefined {
+  const { preferences } = useServices();
+  return useSyncExternalStore(preferences.subscribe, () => preferences.get(key));
 }

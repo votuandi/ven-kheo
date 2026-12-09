@@ -94,3 +94,32 @@ export function fromAdsParams(params: RouteParams | undefined): AdsHandoff | nul
   if (price === null || price < 0 || profitBeforeAds === null) return null;
   return { ...(params.name ? { name: params.name } : {}), price, profitBeforeAds };
 }
+
+/** Giá bán và giá vốn một sản phẩm, ví dụ từ Giá handmade sang Lãi sàn (US-07, AC 9). */
+export type PriceHandoff = {
+  /** Tên sản phẩm của bản ghi, nếu có. */
+  name?: string;
+  /** Giá bán, số nguyên đồng. */
+  price: number;
+  /** Giá vốn, số nguyên đồng. */
+  cost: number;
+};
+
+export function toPriceParams(handoff: PriceHandoff): Record<string, string> {
+  return { price: String(handoff.price), cost: String(handoff.cost), ...(handoff.name ? { name: handoff.name } : {}) };
+}
+
+/** Đọc lại tham số; thiếu hoặc sai dạng thì trả `null` (mở như từ Trang chủ). */
+export function fromPriceParams(params: RouteParams | undefined): PriceHandoff | null {
+  if (!params) return null;
+  const read = (key: string) => {
+    const raw = params[key];
+    if (raw === undefined || raw.trim() === '') return null;
+    const value = Number(raw);
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
+  };
+  const price = read('price');
+  const cost = read('cost');
+  if (price === null || cost === null) return null;
+  return { ...(params.name ? { name: params.name } : {}), price, cost };
+}

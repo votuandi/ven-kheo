@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
 import { moduleRegistry } from '@/modules';
@@ -32,7 +33,9 @@ describe('Màn module', () => {
   });
 
   it('AC6: mở lại bản ghi với đầy đủ số đã nhập', async () => {
-    const { wrapper } = makeServices({ modules: moduleRegistry.all, records: [record] });
+    // Mọi module bản 1.0 đã có màn tính thật; màn giữ chỗ hiện số đã lưu của bản ghi.
+    const placeholder: ModuleDefinition = { ...moduleRegistry.get('gia-handmade')!, status: 'available', Screen: ModulePlaceholder };
+    const { wrapper } = makeServices({ modules: [placeholder], records: [record] });
     await render(<ModuleScreen id="gia-handmade" recordId="r1" />, { wrapper });
     expect(screen.getByText('Áo thun cổ tròn')).toBeOnTheScreen();
     expect(screen.getByTestId('record-input-giaBan')).toHaveTextContent('150.000');

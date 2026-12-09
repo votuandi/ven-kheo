@@ -1,7 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { formatDecimalTyping, formatMoneyInput, formatRateTyping } from '@/core/money';
+import { formatDecimalTyping, formatMoneyInput, formatRateTyping, QUANTITY_INPUT } from '@/core/money';
 import { fontFamilies, useTheme } from '@/theme';
 
 type Props = {
@@ -13,8 +13,8 @@ type Props = {
   /** Ô chính (giá bán, giá vốn) đậm hơn ô phụ. */
   emphasis?: 'primary' | 'secondary';
   /** `percent`: ô phần trăm (`4,5`), bàn phím có dấu phẩy, đơn vị % sau số. `decimal`: số thập phân không phải
-   * tiền (ROAS `4,0`). Mặc định ô tiền. */
-  kind?: 'money' | 'percent' | 'decimal';
+   * tiền (ROAS `4,0`). `quantity`: lượng hoặc số phút (`1000`, `0,125`). Mặc định ô tiền. */
+  kind?: 'money' | 'percent' | 'decimal' | 'quantity';
   /** Dòng phụ dưới nhãn, ví dụ nguồn của số điền sẵn. */
   caption?: string;
   /** Đơn vị hiện sau số, ví dụ `%`. */
@@ -25,7 +25,12 @@ type Props = {
   onSubmitEditing?: TextInputProps['onSubmitEditing'];
 };
 
-const FORMATTERS = { money: formatMoneyInput, percent: formatRateTyping, decimal: formatDecimalTyping } as const;
+const FORMATTERS = {
+  money: formatMoneyInput,
+  percent: formatRateTyping,
+  decimal: (text: string) => formatDecimalTyping(text),
+  quantity: (text: string) => formatDecimalTyping(text, QUANTITY_INPUT),
+} as const;
 
 /** Một dòng nhập tiền: nhãn bên trái, số bên phải, chạm cả dòng để nhập. */
 export function MoneyInputRow({

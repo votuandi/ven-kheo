@@ -17,14 +17,14 @@ beforeEach(() => mockPush.mockClear());
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
-async function setup(options: { records?: SavedRecord[]; recordId?: string; feeConfig?: FeeConfig } = {}) {
+async function setup(options: { records?: SavedRecord[]; recordId?: string; feeConfig?: FeeConfig; params?: Record<string, string> } = {}) {
   const services = makeServices({ records: options.records, ...(options.feeConfig ? { feeConfig: options.feeConfig } : {}) });
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={metrics}>
       <services.wrapper>{children}</services.wrapper>
     </SafeAreaProvider>
   );
-  await render(<LaiSanScreen recordId={options.recordId} />, { wrapper: Wrapper });
+  await render(<LaiSanScreen recordId={options.recordId} params={options.params} />, { wrapper: Wrapper });
   return services;
 }
 
@@ -470,5 +470,20 @@ describe('Lãi sàn: mở Quảng cáo (US-06)', () => {
       pathname: '/module/[id]',
       params: { id: 'quang-cao', price: '150000', profitBeforeAds: '49000' },
     });
+  });
+});
+
+describe('Lãi sàn: mở từ Giá handmade (US-07, AC 9)', () => {
+  it('điền sẵn giá bán và giá vốn, tên sản phẩm gợi ý khi lưu', async () => {
+    await setup({ params: { id: 'lai-san', price: '213000', cost: '106700', name: 'Nến thơm 200 g' } });
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('213.000');
+    expect(screen.getByTestId('lai-san-cost')).toHaveDisplayValue('106.700');
+    await userEvent.press(screen.getByTestId('lai-san-save'));
+    expect(screen.getByTestId('save-sheet-name')).toHaveDisplayValue('Nến thơm 200 g');
+  });
+
+  it('tham số sai dạng thì mở trống như từ Trang chủ', async () => {
+    await setup({ params: { id: 'lai-san', price: 'abc', cost: '106700' } });
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('');
   });
 });

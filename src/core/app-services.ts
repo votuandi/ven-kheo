@@ -3,6 +3,7 @@
 import { createLocalAnalytics } from '@/core/analytics';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
+import { createPreferenceStore } from '@/core/preferences';
 import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
 import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core/storage';
@@ -27,5 +28,7 @@ export const appServices: AppServices = {
     now,
     analytics,
   }),
+  // Cài đặt nhớ cho lần sau (US-07); nạp khi mở app ở src/app/_layout.tsx.
+  preferences: createPreferenceStore(createSqliteKeyValueStore()),
   now,
 };

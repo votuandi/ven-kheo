@@ -243,7 +243,71 @@
     },
     "gia-handmade": {
       "title": "Giá handmade",
-      "summary": "Vật tư cộng công ra giá bán"
+      "summary": "Vật tư cộng công ra giá bán",
+      "materials": {
+        "label": "Vật tư",
+        "add": "Thêm vật tư",
+        "empty": "Thêm vật tư bạn dùng cho một sản phẩm.",
+        "caption": "{used} · gói {pack} giá {price}"
+      },
+      "units": {
+        "g": "g",
+        "kg": "kg",
+        "ml": "ml",
+        "l": "l",
+        "cai": "cái",
+        "m": "m"
+      },
+      "fields": {
+        "laborMinutes": "Số phút làm",
+        "laborRate": "Giá công mỗi giờ",
+        "overhead": "Chi phí chung",
+        "wholesaleFactor": "Hệ số sỉ",
+        "retailFactor": "Hệ số lẻ",
+        "placeholder": "0"
+      },
+      "labor": {
+        "label": "Công làm",
+        "caption": "{minutes} phút · {rate} mỗi giờ"
+      },
+      "overhead": {
+        "caption": "Điện, dụng cụ, hao hụt · {amount}"
+      },
+      "factors": {
+        "label": "Hệ số giá",
+        "hint": "Giá bán = giá vốn × hệ số, làm tròn đến 1.000 đ."
+      },
+      "result": {
+        "unitCost": "Giá vốn một sản phẩm",
+        "wholesale": "Giá sỉ · ×{factor}",
+        "retail": "Giá lẻ · ×{factor}",
+        "profit": "Lãi {profit} · {margin}",
+        "loss": "Lỗ {profit} · {margin}",
+        "needInputs": "Thêm vật tư hoặc công làm để ra giá bán."
+      },
+      "toLaiSan": "Tính lãi khi bán trên sàn",
+      "detail": "Giá vốn {cost}",
+      "sheet": {
+        "addTitle": "Thêm vật tư",
+        "editTitle": "Sửa vật tư",
+        "name": "Tên vật tư",
+        "namePlaceholder": "Ví dụ: Sáp đậu nành",
+        "library": "Có trong kho",
+        "libraryItem": "Gói {pack} giá {price}",
+        "packPrice": "Giá mua cả gói",
+        "packSize": "Lượng trong gói",
+        "used": "Dùng cho một sản phẩm",
+        "packUnit": "Đơn vị của gói",
+        "usedUnit": "Đơn vị lượng dùng",
+        "cost": "Chi phí cho một sản phẩm",
+        "needInputs": "Nhập tên, giá gói, lượng trong gói và lượng dùng.",
+        "done": "Xong",
+        "delete": "Xóa vật tư",
+        "updateTitle": "Cập nhật sản phẩm đã lưu?",
+        "updateHint": "Giá {name} trong kho đã đổi. {count} sản phẩm đã lưu đang dùng giá cũ.",
+        "update": "Cập nhật {count} sản phẩm",
+        "keep": "Giữ giá cũ ở các sản phẩm đó"
+      }
     },
     "gia-von-mon": {
       "title": "Giá vốn món",
