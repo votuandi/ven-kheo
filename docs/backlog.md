@@ -29,6 +29,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-05](stories/US-05.md) Khuyến mãi (3)
   - Ghi chú: hàm tính, màn Khuyến mãi ba kiểu (giảm %, giảm tiền, mua X tặng Y), khối so sánh, thanh giảm tối đa, hệ số đơn, trạng thái lỗ, lưu phương án (AC 1–7). Lãi sàn có nút "Thử khuyến mãi với giá này" chuyển giá và chi phí qua tham số điều hướng (`src/core/handoff.ts`, vỏ app chuyển tham số còn lại cho màn tính); chỉ phí phần trăm đổi theo giá bán giữ thành tỷ lệ; phí đã chạm trần, voucher và phần voucher trừ khỏi cơ sở phí gộp vào phí cố định, nên chưa giảm thì lãi bằng đúng lãi Lãi sàn. Hệ số đơn làm tròn lên hai chữ số. Nút Chia sẻ của mockup chờ US-09. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-06](stories/US-06.md) Quảng cáo (2)
+  - Ghi chú: hàm tính, màn Quảng cáo (ROAS hòa vốn, chi tối đa, ROAS mục tiêu, kiểm chiến dịch đang chạy), báo lỗ trước quảng cáo và mục tiêu không đạt được, lưu bản ghi (AC 1–8). Lãi sàn có nút "Tính quảng cáo với giá này" chuyển giá bán và lãi trước quảng cáo (lãi Lãi sàn khi chưa trừ quảng cáo mỗi đơn) qua tham số điều hướng. ROAS làm tròn gần nhất hai chữ số; chi thực tế làm tròn đến 1 đ; lãi mỗi ngày ước tính làm tròn gần nhất đến 1.000 đ. Trạng thái so trên lãi sau quảng cáo chưa làm tròn ROAS. Nút Chia sẻ của mockup chờ US-09. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-07](stories/US-07.md) Giá handmade (3)
 
 ### Sprint 3 · Chia sẻ, chọn nghề, kiếm tiền

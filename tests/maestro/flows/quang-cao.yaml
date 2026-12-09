@@ -1,0 +1,128 @@
+# US-06 AC 1–8: Quảng cáo mở từ Lãi sàn (áo thun) và mở thẳng từ Trang chủ.
+appId: com.venkheo.app
+---
+# Mở từ Lãi sàn: giá bán 150.000 đ, lãi trước quảng cáo 49.000 đ điền sẵn (phí TikTok mẫu 10% và 3.000 đ).
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- tapOn:
+    id: "lai-san-voucher"
+- inputText: "10000"
+- tapOn:
+    id: "lai-san-adsPerOrder"
+- inputText: "12000"
+- tapOn:
+    id: "lai-san-packaging"
+- inputText: "3000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "lai-san-ads"
+- tapOn:
+    id: "lai-san-ads"
+- extendedWaitUntil:
+    visible:
+      id: "quang-cao-base"
+    timeout: 15000
+- assertVisible:
+    id: "quang-cao-profitBeforeAds"
+    text: "49\\.000"
+# AC 1, AC 8: ROAS hòa vốn 3,06, chi tối đa 49.000 đ.
+- assertVisible:
+    id: "quang-cao-break-even-roas"
+    text: "3,06"
+- assertVisible:
+    id: "quang-cao-max-spend-value"
+    text: "49\\.000 đ"
+# AC 2: lãi mong muốn 20.000 đ.
+- tapOn:
+    id: "quang-cao-targetProfit"
+- inputText: "20000"
+- hideKeyboard
+- assertVisible:
+    id: "quang-cao-target-roas"
+    text: "5,17"
+- assertVisible:
+    id: "quang-cao-target-spend"
+    text: "29\\.000 đ"
+# AC 3, AC 5: ROAS 4,0 và ngân sách 500.000 đ mỗi ngày.
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-runningRoas"
+- tapOn:
+    id: "quang-cao-runningRoas"
+- inputText: "4.0"
+- tapOn:
+    id: "quang-cao-dailyBudget"
+- inputText: "500000"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-daily"
+- assertVisible:
+    id: "quang-cao-status"
+    text: "Có lãi, chưa đạt mục tiêu"
+- assertVisible:
+    id: "quang-cao-actual-spend"
+    text: "37\\.500 đ"
+- assertVisible:
+    id: "quang-cao-profit-after"
+    text: "\\+11\\.500 đ"
+- assertVisible:
+    id: "quang-cao-daily"
+    text: "≈153\\.000 đ"
+# AC 4: ROAS 2,5 thấp hơn hòa vốn thì đang lỗ 11.000 đ mỗi đơn.
+- tapOn:
+    id: "quang-cao-runningRoas"
+- eraseText: 5
+- inputText: "2.5"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-profit-after"
+- assertVisible:
+    id: "quang-cao-status"
+    text: "Đang lỗ"
+- assertVisible: "Lỗ mỗi đơn sau quảng cáo"
+- assertVisible:
+    id: "quang-cao-profit-after"
+    text: ".*11\\.000 đ"
+# AC 7: lãi mong muốn bằng lãi trước quảng cáo thì không đạt được bằng quảng cáo.
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-targetProfit"
+    direction: UP
+- tapOn:
+    id: "quang-cao-targetProfit"
+- eraseText: 8
+- inputText: "49000"
+- hideKeyboard
+- assertVisible:
+    id: "quang-cao-target-unreachable"
+- assertNotVisible:
+    id: "quang-cao-target-roas"
+# AC 6: mở thẳng từ Trang chủ, lãi trước quảng cáo 0 thì báo đã lỗ, không hiện ROAS.
+- back
+- back
+- tapOn:
+    id: "module-tile-quang-cao"
+- extendedWaitUntil:
+    visible:
+      id: "quang-cao-need-inputs"
+    timeout: 15000
+- tapOn:
+    id: "quang-cao-price"
+- inputText: "150000"
+- tapOn:
+    id: "quang-cao-profitBeforeAds"
+- inputText: "0"
+- hideKeyboard
+- assertVisible:
+    id: "quang-cao-loss-before-ads"
+- assertNotVisible:
+    id: "quang-cao-break-even-roas"
