@@ -124,7 +124,8 @@
         "delta": "Lãi mỗi đơn {delta} so với lần lưu: {before} → {after}.",
         "same": "Lãi mỗi đơn không đổi so với lần lưu."
       },
-      "promo": "Thử khuyến mãi với giá này"
+      "promo": "Thử khuyến mãi với giá này",
+      "ads": "Tính quảng cáo với giá này"
     },
     "khuyen-mai": {
       "title": "Khuyến mãi",
@@ -191,7 +192,54 @@
     },
     "quang-cao": {
       "title": "Quảng cáo",
-      "summary": "ROAS hòa vốn, chi tối đa mỗi đơn"
+      "summary": "ROAS hòa vốn, chi tối đa mỗi đơn",
+      "fields": {
+        "price": "Giá bán",
+        "profitBeforeAds": "Lãi trước quảng cáo",
+        "targetProfit": "Lãi mong muốn mỗi đơn",
+        "runningRoas": "ROAS đang chạy",
+        "dailyBudget": "Ngân sách mỗi ngày",
+        "placeholder": "0"
+      },
+      "source": "Lấy từ {name}",
+      "breakEven": {
+        "label": "ROAS hòa vốn",
+        "hint": "Doanh thu trên mỗi đồng quảng cáo. Thấp hơn mức này là lỗ."
+      },
+      "maxSpend": {
+        "label": "Chi tối đa mỗi đơn",
+        "hint": "Chi đến mức này thì lãi bằng 0."
+      },
+      "target": {
+        "roas": "ROAS mục tiêu",
+        "spend": "Chi mục tiêu mỗi đơn",
+        "hint": "ROAS cần đạt để còn lãi mong muốn sau quảng cáo.",
+        "unreachable": "Mục tiêu này không đạt được bằng quảng cáo trả tiền. Lãi mong muốn phải thấp hơn lãi trước quảng cáo {profit}."
+      },
+      "campaign": {
+        "label": "Kiểm tra chiến dịch đang chạy",
+        "roasHint": "Lấy số ROAS trong trình quản lý quảng cáo của sàn."
+      },
+      "status": {
+        "LOSS": "Đang lỗ",
+        "BREAK_EVEN": "Hòa vốn",
+        "PROFIT_BELOW_TARGET": "Có lãi, chưa đạt mục tiêu",
+        "PROFIT_AT_TARGET": "Có lãi, đạt mục tiêu",
+        "PROFIT": "Có lãi"
+      },
+      "rows": {
+        "actualSpend": "Chi thực tế mỗi đơn",
+        "profitAfter": "Lãi mỗi đơn sau quảng cáo",
+        "lossAfter": "Lỗ mỗi đơn sau quảng cáo",
+        "daily": "Lãi ước tính mỗi ngày",
+        "dailyLoss": "Lỗ ước tính mỗi ngày",
+        "approx": "≈{amount}"
+      },
+      "lossBeforeAds": "Sản phẩm đã lỗ trước khi chạy quảng cáo. Xem lại giá bán và chi phí trước.",
+      "needInputs": "Nhập giá bán và lãi trước quảng cáo để xem ROAS hòa vốn.",
+      "save": "Lưu",
+      "detail": "ROAS hòa vốn {roas}",
+      "detailLoss": "Lỗ trước quảng cáo"
     },
     "gia-handmade": {
       "title": "Giá handmade",

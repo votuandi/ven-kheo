@@ -61,3 +61,36 @@ export function fromCostsParams(params: RouteParams | undefined): CostsHandoff |
     packaging,
   };
 }
+
+/** Giá bán và lãi mỗi đơn trước quảng cáo, ví dụ từ Lãi sàn sang Quảng cáo (US-06). */
+export type AdsHandoff = {
+  /** Tên sản phẩm của bản ghi, nếu có. */
+  name?: string;
+  /** Giá bán, số nguyên đồng. */
+  price: number;
+  /** Lãi mỗi đơn trước quảng cáo, số nguyên đồng; âm là đã lỗ trước quảng cáo. */
+  profitBeforeAds: number;
+};
+
+export function toAdsParams(handoff: AdsHandoff): Record<string, string> {
+  return {
+    price: String(handoff.price),
+    profitBeforeAds: String(handoff.profitBeforeAds),
+    ...(handoff.name ? { name: handoff.name } : {}),
+  };
+}
+
+/** Đọc lại tham số; thiếu hoặc sai dạng thì trả `null` (mở như từ Trang chủ). */
+export function fromAdsParams(params: RouteParams | undefined): AdsHandoff | null {
+  if (!params) return null;
+  const read = (key: string) => {
+    const raw = params[key];
+    if (raw === undefined || raw.trim() === '') return null;
+    const value = Number(raw);
+    return Number.isSafeInteger(value) ? value : null;
+  };
+  const price = read('price');
+  const profitBeforeAds = read('profitBeforeAds');
+  if (price === null || price < 0 || profitBeforeAds === null) return null;
+  return { ...(params.name ? { name: params.name } : {}), price, profitBeforeAds };
+}

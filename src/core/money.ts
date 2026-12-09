@@ -177,3 +177,30 @@ export function formatDecimal(value: number): string {
   const fraction = String(hundredths % 100).padStart(2, '0').replace(/0+$/, '');
   return `${value < 0 && hundredths > 0 ? '-' : ''}${whole}${fraction ? DECIMAL + fraction : ''}`;
 }
+
+/** Tỷ số luôn hiện đủ hai chữ số thập phân, dấu phẩy (ROAS, US-06 AC 8): `3.06` → `3,06`, `4` → `4,00`. */
+export function formatRatio(value: number): string {
+  if (!Number.isFinite(value)) throw new RangeError(`Số không hợp lệ: ${value}`);
+  const hundredths = Math.round(snapToInteger(Math.abs(value) * 100));
+  const whole = groupDigits(String(Math.floor(hundredths / 100)));
+  const fraction = String(hundredths % 100).padStart(2, '0');
+  return `${value < 0 && hundredths > 0 ? '-' : ''}${whole}${DECIMAL}${fraction}`;
+}
+
+/** Số chữ số phần nguyên và phần thập phân tối đa của ô nhập số thập phân không phải tiền. */
+const DECIMAL_INPUT = { whole: 3, fraction: 2 } as const;
+
+/** Ô nhập số thập phân không phải tiền (ROAS `4,0`) khi đang gõ: chữ số và một dấu phẩy. */
+export function formatDecimalTyping(text: string): string {
+  const cleaned = text.replace('.', ',').replace(/[^\d,]/g, '');
+  const [whole = '', ...rest] = cleaned.split(',');
+  const head = whole.slice(0, DECIMAL_INPUT.whole);
+  return rest.length > 0 ? `${head},${rest.join('').slice(0, DECIMAL_INPUT.fraction)}` : head;
+}
+
+/** Đọc ô nhập số thập phân: `4,0` hoặc `4.0` → `4`. Bỏ trống hoặc sai dạng trả `null`. */
+export function parseDecimalInput(text: string): number | null {
+  const compact = text.replace(/\s/g, '').replace(',', '.');
+  if (!/^\d{1,3}(\.\d{0,2})?$/.test(compact)) return null;
+  return Number(compact);
+}

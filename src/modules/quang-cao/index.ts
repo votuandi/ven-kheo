@@ -1,13 +1,15 @@
-import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
 
-// Đăng ký vào sổ module. Màn tính thật thay ModulePlaceholder ở story của module.
+import { MODULE_ID } from './schema';
+import { QuangCaoScreen } from './screen';
+
+// Đăng ký vào sổ module (US-02). Màn tính: US-06.
 export const quangCao: ModuleDefinition = {
-  id: 'quang-cao',
+  id: MODULE_ID,
   title: 'modules.quang-cao.title',
   summary: 'modules.quang-cao.summary',
   icon: { ios: 'megaphone', android: 'campaign' },
   trades: ['ban-hang'],
   status: 'available',
-  Screen: ModulePlaceholder,
+  Screen: QuangCaoScreen,
 };
