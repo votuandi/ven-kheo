@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 189,
+  "generation": 190,
   "active": {
     "run_id": "f0dbcb7b-f620-42a8-9c9f-389bc127dd8f",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "fa16bd9fb7c0d159ad3009892d8a32a7bbeedf79",
     "branch": "agent/us-06-453c92c131",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 17,
     "head_sha": "f45cf2a607b8ab9759f524d1bdbabd32d13e8ee6",
     "evidence_version": 2,
@@ -25,11 +25,11 @@
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796835636.7621872
+      "expires_at": 1796835665.3652375
     },
-    "updated_at": 1796833836.762186,
+    "updated_at": 1796833865.3652365,
     "unresolved_failures": [],
-    "next_action": "Owner: stop adb-relay holding 127.0.0.1:5037, run adb.exe start-server on Windows, restart relay, launch AVD Medium_Phone_API_36.0; then resume: android.py doctor --fix, build, maestro via run-check, then independent review.",
+    "next_action": null,
     "plan": {
       "policy_version": 2,
       "changed_files": [
@@ -456,6 +456,12 @@
           "runtime": true
         }
       ]
+    },
+    "review": {
+      "head_sha": "f45cf2a607b8ab9759f524d1bdbabd32d13e8ee6",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
