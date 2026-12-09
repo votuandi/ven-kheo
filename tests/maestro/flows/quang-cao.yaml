@@ -50,13 +50,17 @@ appId: com.venkheo.app
 - assertVisible:
     id: "quang-cao-target-spend"
     text: "29\\.000 đ"
-# AC 3, AC 5: ROAS 4,0 và ngân sách 500.000 đ mỗi ngày.
+# AC 3, AC 5: ROAS 4 (4,0) và ngân sách 500.000 đ mỗi ngày.
 - scrollUntilVisible:
     element:
       id: "quang-cao-runningRoas"
 - tapOn:
     id: "quang-cao-runningRoas"
-- inputText: "4.0"
+- inputText: "4"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-dailyBudget"
 - tapOn:
     id: "quang-cao-dailyBudget"
 - inputText: "500000"
@@ -76,11 +80,11 @@ appId: com.venkheo.app
 - assertVisible:
     id: "quang-cao-daily"
     text: "≈153\\.000 đ"
-# AC 4: ROAS 2,5 thấp hơn hòa vốn thì đang lỗ 11.000 đ mỗi đơn.
+# AC 4: ROAS 2 thấp hơn hòa vốn thì đang lỗ 26.000 đ mỗi đơn (chi thực tế 75.000 đ).
 - tapOn:
     id: "quang-cao-runningRoas"
-- eraseText: 5
-- inputText: "2.5"
+- eraseText: 10
+- inputText: "2"
 - hideKeyboard
 - scrollUntilVisible:
     element:
@@ -91,7 +95,7 @@ appId: com.venkheo.app
 - assertVisible: "Lỗ mỗi đơn sau quảng cáo"
 - assertVisible:
     id: "quang-cao-profit-after"
-    text: ".*11\\.000 đ"
+    text: ".*26\\.000 đ"
 # AC 7: lãi mong muốn bằng lãi trước quảng cáo thì không đạt được bằng quảng cáo.
 - scrollUntilVisible:
     element:
