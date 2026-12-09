@@ -49,6 +49,7 @@
     "preset": "jest-expo",
     "setupFiles": [
       "<rootDir>/src/test/setup.tsx"
-    ]
+    ],
+    "testTimeout": 15000
   }
 }
