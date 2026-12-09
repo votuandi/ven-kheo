@@ -1,0 +1,140 @@
+# US-07 AC 1, 2, 3, 9: nến thơm 200 g từ Trang chủ, rồi mở Lãi sàn với giá vốn và giá lẻ.
+appId: com.venkheo.app
+---
+- runFlow: ../common/launch.yaml
+- scrollUntilVisible:
+    element:
+      id: "module-tile-gia-handmade"
+- tapOn:
+    id: "module-tile-gia-handmade"
+- extendedWaitUntil:
+    visible:
+      id: "gia-handmade-materials"
+    timeout: 15000
+# AC 3: gói 1 kg giá 120.000 đ, dùng 200 g thì dòng đó là 24.000 đ.
+- tapOn:
+    id: "gia-handmade-add-material"
+- tapOn:
+    id: "material-sheet-name"
+- inputText: "Sap dau nanh"
+- tapOn:
+    id: "material-sheet-packPrice"
+- inputText: "120000"
+- tapOn:
+    id: "material-sheet-packSize"
+- inputText: "1"
+- tapOn:
+    id: "material-sheet-used"
+- inputText: "200"
+- hideKeyboard
+# Đơn vị gói: "kg" đầu tiên thuộc thanh đơn vị gói; lượng dùng giữ g.
+- tapOn:
+    text: "kg"
+    index: 0
+- assertVisible:
+    id: "material-sheet-cost"
+    text: "24\\.000 đ"
+- tapOn:
+    id: "material-sheet-done"
+- assertVisible:
+    id: "gia-handmade-line-0-cost"
+    text: "24\\.000 đ"
+# Tinh dầu: chai 100 ml giá 200.000 đ, dùng 15 ml.
+- tapOn:
+    id: "gia-handmade-add-material"
+- tapOn:
+    id: "material-sheet-name"
+- inputText: "Tinh dau"
+- tapOn:
+    id: "material-sheet-packPrice"
+- inputText: "200000"
+- tapOn:
+    id: "material-sheet-packSize"
+- inputText: "100"
+- tapOn:
+    id: "material-sheet-used"
+- inputText: "15"
+- hideKeyboard
+- tapOn: "ml"
+- tapOn:
+    id: "material-sheet-done"
+# Hũ thủy tinh 18.000 đ, bấc và nhãn 5.000 đ: mỗi thứ 1 cái.
+- tapOn:
+    id: "gia-handmade-add-material"
+- tapOn:
+    id: "material-sheet-name"
+- inputText: "Hu thuy tinh"
+- tapOn:
+    id: "material-sheet-packPrice"
+- inputText: "18000"
+- tapOn:
+    id: "material-sheet-packSize"
+- inputText: "1"
+- tapOn:
+    id: "material-sheet-used"
+- inputText: "1"
+- hideKeyboard
+- tapOn: "cái"
+- tapOn:
+    id: "material-sheet-done"
+- tapOn:
+    id: "gia-handmade-add-material"
+- tapOn:
+    id: "material-sheet-name"
+- inputText: "Bac va nhan"
+- tapOn:
+    id: "material-sheet-packPrice"
+- inputText: "5000"
+- tapOn:
+    id: "material-sheet-packSize"
+- inputText: "1"
+- tapOn:
+    id: "material-sheet-used"
+- inputText: "1"
+- hideKeyboard
+- tapOn: "cái"
+- tapOn:
+    id: "material-sheet-done"
+- assertVisible:
+    id: "gia-handmade-material-total"
+    text: "77\\.000 đ"
+# Công làm: 20 phút ở 60.000 đ mỗi giờ.
+- scrollUntilVisible:
+    element:
+      id: "gia-handmade-laborRate"
+- tapOn:
+    id: "gia-handmade-laborMinutes"
+- inputText: "20"
+- tapOn:
+    id: "gia-handmade-laborRate"
+- inputText: "60000"
+- hideKeyboard
+# AC 1, AC 2.
+- assertVisible:
+    id: "gia-handmade-unit-cost"
+    text: "106\\.700 đ"
+- assertVisible:
+    id: "gia-handmade-wholesale-price"
+    text: "160\\.000 đ"
+- assertVisible:
+    id: "gia-handmade-wholesale-profit"
+    text: "Lãi 53\\.300 đ · 33,3%"
+- assertVisible:
+    id: "gia-handmade-retail-price"
+    text: "213\\.000 đ"
+- assertVisible:
+    id: "gia-handmade-retail-profit"
+    text: "Lãi 106\\.300 đ · 49,9%"
+# AC 9: Lãi sàn mở với giá vốn 106.700 đ và giá bán 213.000 đ.
+- tapOn:
+    id: "gia-handmade-lai-san"
+- extendedWaitUntil:
+    visible:
+      id: "lai-san-result"
+    timeout: 15000
+- assertVisible:
+    id: "lai-san-price"
+    text: "213\\.000"
+- assertVisible:
+    id: "lai-san-cost"
+    text: "106\\.700"

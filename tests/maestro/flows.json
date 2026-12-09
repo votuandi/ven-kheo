@@ -126,5 +126,18 @@
     "src/core/money.ts",
     "src/locales/vi.json",
     "src/theme.ts"
+  ],
+  "flows/gia-handmade.yaml": [
+    "src/modules/gia-handmade/",
+    "src/modules/lai-san/screen.tsx",
+    "src/core/handoff.ts",
+    "src/core/preferences.ts",
+    "src/core/services.ts",
+    "src/components/money-input-row.tsx",
+    "src/components/sheet.tsx",
+    "src/components/glass-card.tsx",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts"
   ]
 }
