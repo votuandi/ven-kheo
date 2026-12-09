@@ -80,10 +80,35 @@ appId: com.venkheo.app
 - assertVisible:
     id: "quang-cao-daily"
     text: "≈153\\.000 đ"
-# AC 4: ROAS 2 thấp hơn hòa vốn thì đang lỗ 26.000 đ mỗi đơn (chi thực tế 75.000 đ).
+# AC 7, AC 4: mở thẳng từ Trang chủ (ô mới, không sửa ô cũ). Lãi mong muốn bằng lãi trước quảng cáo thì không đạt
+# được bằng quảng cáo; ROAS 2 thấp hơn hòa vốn thì đang lỗ 26.000 đ mỗi đơn (chi thực tế 75.000 đ).
+- back
+- back
+- tapOn:
+    id: "module-tile-quang-cao"
+- extendedWaitUntil:
+    visible:
+      id: "quang-cao-need-inputs"
+    timeout: 15000
+- tapOn:
+    id: "quang-cao-price"
+- inputText: "150000"
+- tapOn:
+    id: "quang-cao-profitBeforeAds"
+- inputText: "49000"
+- tapOn:
+    id: "quang-cao-targetProfit"
+- inputText: "49000"
+- hideKeyboard
+- assertVisible:
+    id: "quang-cao-target-unreachable"
+- assertNotVisible:
+    id: "quang-cao-target-roas"
+- scrollUntilVisible:
+    element:
+      id: "quang-cao-runningRoas"
 - tapOn:
     id: "quang-cao-runningRoas"
-- eraseText: 10
 - inputText: "2"
 - hideKeyboard
 - scrollUntilVisible:
@@ -96,22 +121,7 @@ appId: com.venkheo.app
 - assertVisible:
     id: "quang-cao-profit-after"
     text: ".*26\\.000 đ"
-# AC 7: lãi mong muốn bằng lãi trước quảng cáo thì không đạt được bằng quảng cáo.
-- scrollUntilVisible:
-    element:
-      id: "quang-cao-targetProfit"
-    direction: UP
-- tapOn:
-    id: "quang-cao-targetProfit"
-- eraseText: 8
-- inputText: "49000"
-- hideKeyboard
-- assertVisible:
-    id: "quang-cao-target-unreachable"
-- assertNotVisible:
-    id: "quang-cao-target-roas"
-# AC 6: mở thẳng từ Trang chủ, lãi trước quảng cáo 0 thì báo đã lỗ, không hiện ROAS.
-- back
+# AC 6: mở lại từ Trang chủ, lãi trước quảng cáo 0 thì báo đã lỗ, không hiện ROAS.
 - back
 - tapOn:
     id: "module-tile-quang-cao"
