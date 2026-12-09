@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 188,
+  "generation": 189,
   "active": {
     "run_id": "f0dbcb7b-f620-42a8-9c9f-389bc127dd8f",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796835623.2977474
+      "expires_at": 1796835636.7621872
     },
-    "updated_at": 1796833823.2977462,
+    "updated_at": 1796833836.762186,
     "unresolved_failures": [],
     "next_action": "Owner: stop adb-relay holding 127.0.0.1:5037, run adb.exe start-server on Windows, restart relay, launch AVD Medium_Phone_API_36.0; then resume: android.py doctor --fix, build, maestro via run-check, then independent review.",
     "plan": {
