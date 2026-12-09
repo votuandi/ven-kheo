@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 171,
+  "generation": 172,
   "active": {
     "run_id": "f0dbcb7b-f620-42a8-9c9f-389bc127dd8f",
     "task": {
@@ -14,23 +14,20 @@
     },
     "base_sha": "fa16bd9fb7c0d159ad3009892d8a32a7bbeedf79",
     "branch": "agent/us-06-453c92c131",
-    "phase": "implement",
+    "phase": "blocked",
     "pr_number": 17,
     "head_sha": "848fc6f135fc98f8579d792aec42053b83910617",
     "evidence_version": 2,
     "pending": [
-      "android-build: emulator-5554 not attached; Windows adb server down (adb protocol fault through adb-relay). Need: stop relay, adb.exe start-server, restart relay, launch AVD Medium_Phone_API_36.0, then run android.py build + maestro (flow quang-cao)",
-      "android-maestro: same blocker as android-build"
+      "android-build",
+      "android-maestro"
     ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796829196.515785
-    },
-    "updated_at": 1796827396.5157845,
+    "lease": null,
+    "updated_at": 1796827416.611178,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -421,7 +418,8 @@
           ]
         }
       ]
-    }
+    },
+    "next_action": "Owner: stop adb-relay holding 127.0.0.1:5037, run adb.exe start-server on Windows, restart relay, launch AVD Medium_Phone_API_36.0; then resume: android.py doctor --fix, build, maestro via run-check, then independent review."
   },
   "history": [
     {
