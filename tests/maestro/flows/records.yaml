@@ -28,6 +28,12 @@ appId: com.venkheo.app
     id: "lai-san-save"
 - assertVisible: "Lưu phép tính"
 - inputText: "Ao Thun Co Tron"
+# Bàn phím mở sẵn (ô tên tự focus) che nút của tấm lưu trên Android: ẩn bàn phím rồi chờ nút hiện.
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "save-sheet-confirm"
+    timeout: 5000
 - tapOn:
     id: "save-sheet-confirm"
 - assertVisible:
@@ -81,6 +87,11 @@ appId: com.venkheo.app
     text: "\\+52\\.000 đ"
 - tapOn:
     id: "lai-san-save"
+# Không ẩn bàn phím ở đây: bàn phím chưa kịp mở thì phím quay lại đóng luôn tấm lưu.
+- extendedWaitUntil:
+    visible:
+      id: "save-sheet-overwrite"
+    timeout: 5000
 - assertVisible: "Lưu đè"
 - assertVisible: "Lưu thành bản mới"
 - tapOn: "Lưu đè"

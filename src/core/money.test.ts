@@ -1,4 +1,4 @@
-import { formatDecimal, formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
+import { formatDecimal, formatDecimalTyping, formatRatio, parseDecimalInput, formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -263,5 +263,31 @@ describe('formatDecimal', () => {
     expect(formatDecimal(2)).toBe('2');
     expect(formatDecimal(1234.5)).toBe('1.234,5');
     expect(formatDecimal(0)).toBe('0');
+  });
+});
+
+describe('formatRatio (US-06, AC 8)', () => {
+  it('luôn hai chữ số thập phân, dấu phẩy', () => {
+    expect(formatRatio(3.06)).toBe('3,06');
+    expect(formatRatio(5.1)).toBe('5,10');
+    expect(formatRatio(4)).toBe('4,00');
+    expect(formatRatio(1234.5)).toBe('1.234,50');
+    expect(formatRatio(3.0612)).toBe('3,06');
+  });
+});
+
+describe('ô nhập số thập phân', () => {
+  it('khi gõ chỉ giữ chữ số và một dấu phẩy, tối đa hai chữ số thập phân', () => {
+    expect(formatDecimalTyping('4.0')).toBe('4,0');
+    expect(formatDecimalTyping('4,567')).toBe('4,56');
+    expect(formatDecimalTyping('12345')).toBe('123');
+    expect(formatDecimalTyping('a4')).toBe('4');
+  });
+
+  it('đọc dấu phẩy hoặc dấu chấm, bỏ trống trả null', () => {
+    expect(parseDecimalInput('4,0')).toBe(4);
+    expect(parseDecimalInput('3.06')).toBe(3.06);
+    expect(parseDecimalInput('')).toBeNull();
+    expect(parseDecimalInput(',')).toBeNull();
   });
 });

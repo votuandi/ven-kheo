@@ -1,7 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { formatMoneyInput, formatRateTyping } from '@/core/money';
+import { formatDecimalTyping, formatMoneyInput, formatRateTyping } from '@/core/money';
 import { fontFamilies, useTheme } from '@/theme';
 
 type Props = {
@@ -12,8 +12,11 @@ type Props = {
   onChangeText: (text: string) => void;
   /** Ô chính (giá bán, giá vốn) đậm hơn ô phụ. */
   emphasis?: 'primary' | 'secondary';
-  /** `percent`: ô phần trăm (`4,5`), bàn phím có dấu phẩy, đơn vị % sau số. Mặc định ô tiền. */
-  kind?: 'money' | 'percent';
+  /** `percent`: ô phần trăm (`4,5`), bàn phím có dấu phẩy, đơn vị % sau số. `decimal`: số thập phân không phải
+   * tiền (ROAS `4,0`). Mặc định ô tiền. */
+  kind?: 'money' | 'percent' | 'decimal';
+  /** Dòng phụ dưới nhãn, ví dụ nguồn của số điền sẵn. */
+  caption?: string;
   /** Đơn vị hiện sau số, ví dụ `%`. */
   unit?: string;
   placeholder?: string;
@@ -21,6 +24,8 @@ type Props = {
   returnKeyType?: TextInputProps['returnKeyType'];
   onSubmitEditing?: TextInputProps['onSubmitEditing'];
 };
+
+const FORMATTERS = { money: formatMoneyInput, percent: formatRateTyping, decimal: formatDecimalTyping } as const;
 
 /** Một dòng nhập tiền: nhãn bên trái, số bên phải, chạm cả dòng để nhập. */
 export function MoneyInputRow({
@@ -30,6 +35,7 @@ export function MoneyInputRow({
   emphasis = 'secondary',
   kind = 'money',
   unit,
+  caption,
   placeholder,
   testID,
   returnKeyType,
@@ -45,27 +51,29 @@ export function MoneyInputRow({
       onPress={() => input.current?.focus()}
       style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.md }]}
     >
-      <Text
-        style={[
-          theme.type.body,
-          // Nhãn ô chính trong mockup đậm 500.
-          primary ? { fontFamily: fontFamilies[500] } : null,
-          styles.label,
-          { color: primary ? theme.colors.text : theme.colors.textTertiary },
-        ]}
-      >
-        {label}
-      </Text>
+      <View style={styles.label}>
+        <Text
+          style={[
+            theme.type.body,
+            // Nhãn ô chính trong mockup đậm 500.
+            primary ? { fontFamily: fontFamilies[500] } : null,
+            { color: primary ? theme.colors.text : theme.colors.textTertiary },
+          ]}
+        >
+          {label}
+        </Text>
+        {caption ? <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{caption}</Text> : null}
+      </View>
       <TextInput
         ref={input}
         testID={testID}
         accessibilityLabel={label}
         value={value}
-        onChangeText={(text) => onChangeText(kind === 'percent' ? formatRateTyping(text) : formatMoneyInput(text))}
+        onChangeText={(text) => onChangeText(FORMATTERS[kind](text))}
         placeholder={placeholder}
         placeholderTextColor={theme.colors.textSecondary}
-        keyboardType={kind === 'percent' ? 'decimal-pad' : 'number-pad'}
-        inputMode={kind === 'percent' ? 'decimal' : 'numeric'}
+        keyboardType={kind === 'money' ? 'number-pad' : 'decimal-pad'}
+        inputMode={kind === 'money' ? 'numeric' : 'decimal'}
         returnKeyType={returnKeyType}
         onSubmitEditing={onSubmitEditing}
         selectionColor={theme.colors.primary}

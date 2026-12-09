@@ -1,4 +1,4 @@
-import { fromCostsParams, toCostsParams, type CostsHandoff } from '@/core/handoff';
+import { fromAdsParams, fromCostsParams, toAdsParams, toCostsParams, type CostsHandoff } from '@/core/handoff';
 
 const handoff: CostsHandoff = {
   name: 'Áo thun cổ tròn',
@@ -28,5 +28,20 @@ describe('tham số chuyển giá và chi phí giữa module', () => {
     expect(fromCostsParams({ ...params, percentFees: '1' })).toBeNull();
     const { packaging: _drop, ...missing } = params;
     expect(fromCostsParams(missing)).toBeNull();
+  });
+});
+
+describe('tham số Lãi sàn → Quảng cáo (US-06)', () => {
+  it('đi rồi về giữ nguyên, kể cả lãi âm', () => {
+    const ads = { name: 'Áo thun cổ tròn', price: 150000, profitBeforeAds: 49000 };
+    expect(fromAdsParams(toAdsParams(ads))).toEqual(ads);
+    expect(fromAdsParams(toAdsParams({ price: 150000, profitBeforeAds: -2000 }))).toEqual({ price: 150000, profitBeforeAds: -2000 });
+  });
+
+  it('thiếu hoặc sai dạng thì trả null', () => {
+    expect(fromAdsParams(undefined)).toBeNull();
+    expect(fromAdsParams({ id: 'quang-cao' })).toBeNull();
+    expect(fromAdsParams({ price: '150000', profitBeforeAds: 'abc' })).toBeNull();
+    expect(fromAdsParams({ price: '-1', profitBeforeAds: '100' })).toBeNull();
   });
 });

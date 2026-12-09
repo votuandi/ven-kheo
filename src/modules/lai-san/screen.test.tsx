@@ -454,3 +454,21 @@ describe('Lãi sàn: mở Khuyến mãi (US-05, AC 6)', () => {
     });
   });
 });
+
+describe('Lãi sàn: mở Quảng cáo (US-06)', () => {
+  it('chưa có giá bán và giá vốn thì chưa có nút', async () => {
+    await setup();
+    expect(screen.queryByTestId('lai-san-ads')).toBeNull();
+  });
+
+  it('chuyển giá bán và lãi trước quảng cáo qua tham số điều hướng', async () => {
+    await setup();
+    await fillJourney();
+    await userEvent.press(screen.getByTestId('lai-san-ads'));
+    // Lãi 37.000 đ đã trừ quảng cáo 12.000 đ: lãi trước quảng cáo 49.000 đ.
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/module/[id]',
+      params: { id: 'quang-cao', price: '150000', profitBeforeAds: '49000' },
+    });
+  });
+});

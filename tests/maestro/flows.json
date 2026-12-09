@@ -114,5 +114,17 @@
     "src/core/money.ts",
     "src/locales/vi.json",
     "src/theme.ts"
+  ],
+  "flows/quang-cao.yaml": [
+    "src/modules/quang-cao/",
+    "src/modules/lai-san/",
+    "src/core/handoff.ts",
+    "src/app/module/",
+    "src/screens/module/",
+    "src/components/money-input-row.tsx",
+    "src/components/glass-card.tsx",
+    "src/core/money.ts",
+    "src/locales/vi.json",
+    "src/theme.ts"
   ]
 }

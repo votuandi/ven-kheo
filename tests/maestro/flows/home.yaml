@@ -38,11 +38,11 @@ appId: com.venkheo.app
 # AC 3: chạm thẻ module đang có thì mở màn tính của module đó.
 - scrollUntilVisible:
     element:
-      id: "module-tile-quang-cao"
+      id: "module-tile-gia-handmade"
     direction: UP
 - tapOn:
-    id: "module-tile-quang-cao"
-- assertVisible: "Quảng cáo"
+    id: "module-tile-gia-handmade"
+- assertVisible: "Giá handmade"
 - assertVisible: "Màn tính này đang được làm."
 - back
 - assertVisible: "Hôm nay tính gì?"

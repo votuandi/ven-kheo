@@ -9,7 +9,7 @@ import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
 import { formatFeeDate } from '@/core/fee-table';
-import { toCostsParams } from '@/core/handoff';
+import { toAdsParams, toCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
@@ -17,6 +17,7 @@ import type { RecordDraft } from '@/core/records';
 import { useFeeState, useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
+import { adsHandoff } from './ads';
 import type { LaiSanCosts, LaiSanResult } from './calc';
 import { FeeCard } from './fee-card';
 import type { FeeOverrides, FeeRow } from './fees';
@@ -174,6 +175,20 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
               router.push({
                 pathname: '/module/[id]',
                 params: { id: 'khuyen-mai', ...toCostsParams(promoHandoff({ ...reverseCosts, price: money('price') }, platform.name, current?.name)) },
+              })
+            }
+          />
+        ) : null}
+        {completed && reverseCosts ? (
+          <Button
+            testID="lai-san-ads"
+            variant="outline"
+            label={t('modules.lai-san.ads')}
+            // Mở Quảng cáo với giá bán và lãi trước quảng cáo, qua tham số điều hướng (US-06).
+            onPress={() =>
+              router.push({
+                pathname: '/module/[id]',
+                params: { id: 'quang-cao', ...toAdsParams(adsHandoff({ ...reverseCosts, price: money('price') }, current?.name)) },
               })
             }
           />
