@@ -1,22 +1,22 @@
 import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { packIds, type PackId } from '@/core/entitlements';
+import { type PackId, type PurchaseOption } from '@/core/entitlements';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { PaywallSource } from '@/core/paywall';
+import type { PurchaseOutcome, StorePrices } from '@/core/purchases';
 import { useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
 const BENEFITS = ['records', 'logo', 'ads', 'backup'] as const;
 
-/** Lý do một câu khi mua hoặc khôi phục không xong (AC 3). */
-type Message = Extract<
-  TranslationKey,
-  'purchase.unavailable' | 'purchase.cancelled' | 'purchase.failed' | 'purchase.restoreFailed' | 'purchase.nothingToRestore'
->;
+/** Lý do một câu khi khôi phục không xong; ở lại màn để thử lại (AC 4). */
+type Message = Extract<TranslationKey, 'purchase.unavailable' | 'purchase.restoreFailed' | 'purchase.nothingToRestore'>;
+
+type FailedPurchase = Exclude<PurchaseOutcome, { kind: 'purchased' }>['kind'];
 
 type Props = {
   source: PaywallSource;
@@ -27,22 +27,42 @@ type Props = {
 /**
  * Màn Mua gói (US-11, mockup 11): lý do mở, quyền lợi, hai gói mua một lần, khôi phục giao dịch.
  * Đóng màn (mua xong, Để sau, nút Đóng hay vuốt về) thì thao tác đang dở được hoàn tất nếu đã được phép (AC 2).
- * Giá lấy từ store ở US-11 phần 2; bản hiện tại chưa nối store nên không hiện giá.
+ * Mua hủy hoặc lỗi thì quay lại màn trước và báo lý do một câu ở đó (AC 3). Giá lấy từ store, không viết cứng (AC 7).
+ * Đã có gói Người bán thì chỉ còn lựa chọn nâng lên Trọn bộ (AC 10).
  */
 export function PurchaseScreen({ source, module }: Props) {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { analytics, entitlements, modules, paywall, purchases } = useServices();
-  const [selected, setSelected] = useState<PackId>('seller');
+  const { analytics, entitlements, modules, notices, paywall, purchases } = useServices();
+  const [options] = useState(() => entitlements.purchaseOptions());
+  const [selected, setSelected] = useState<PurchaseOption | undefined>(options[0]);
+  const [prices, setPrices] = useState<StorePrices>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+  const shown = useRef(false);
 
   useEffect(() => {
-    // Chỉ nơi mở và mã module, không tên sản phẩm hay số tiền (AC 11, quy tắc 6).
-    analytics.track('paywall_shown', module ? { source, module } : { source });
-    return () => paywall.settle();
+    // Chỉ nơi mở và mã module, không tên sản phẩm hay số tiền (AC 11, quy tắc 6). Strict Mode chạy hiệu ứng hai
+    // lần: ghi sự kiện một lần, và chỉ giải quyết thao tác đang dở khi màn thật sự đóng.
+    if (!shown.current) {
+      shown.current = true;
+      analytics.track('paywall_shown', module ? { source, module } : { source });
+    }
+    paywall.retain();
+    return () => paywall.release();
   }, [analytics, module, paywall, source]);
+
+  useEffect(() => {
+    let active = true;
+    purchases
+      .prices()
+      .then((next) => active && setPrices(next))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [purchases]);
 
   const fullModule = source === 'record-limit' && module ? modules.get(module) : undefined;
   const limit = module ? entitlements.recordLimit(module) : null;
@@ -53,18 +73,28 @@ export function PurchaseScreen({ source, module }: Props) {
   };
 
   const buy = async () => {
+    if (!selected) return;
     setBusy(true);
     setMessage(null);
-    const outcome = await purchases.purchase(selected);
+    analytics.track('purchase_started', { pack: selected });
+    const outcome = await purchases.purchase(selected).catch((): PurchaseOutcome => ({ kind: 'failed' }));
     setBusy(false);
-    if (outcome.kind === 'purchased') finish(outcome.owned);
-    else setMessage(`purchase.${outcome.kind}`);
+    if (outcome.kind === 'purchased') {
+      analytics.track('purchase_completed', { pack: selected });
+      finish(outcome.owned);
+      return;
+    }
+    const reason: FailedPurchase = outcome.kind;
+    analytics.track('purchase_failed', { pack: selected, reason });
+    // Quay lại màn trước, số đã nhập còn nguyên ở đó; lý do hiện ở màn trước (AC 3).
+    notices.show(`purchase.${reason}`);
+    router.back();
   };
 
   const restore = async () => {
     setBusy(true);
     setMessage(null);
-    const outcome = await purchases.restore();
+    const outcome = await purchases.restore().catch(() => ({ kind: 'failed' as const }));
     setBusy(false);
     if (outcome.kind === 'restored') {
       if (outcome.owned.length > 0) finish(outcome.owned);
@@ -73,6 +103,13 @@ export function PurchaseScreen({ source, module }: Props) {
       setMessage(outcome.kind === 'failed' ? 'purchase.restoreFailed' : 'purchase.unavailable');
     }
   };
+
+  const selectedPrice = selected ? prices[selected] : undefined;
+  const buyLabel = selected
+    ? selectedPrice
+      ? t('purchase.buyWithPrice', { action: t(`purchase.buy.${selected}`), price: selectedPrice })
+      : t(`purchase.buy.${selected}`)
+    : '';
 
   const onPrimary = { color: theme.colors.onPrimary };
   const muted = { color: theme.colors.onPrimaryMuted };
@@ -128,14 +165,21 @@ export function PurchaseScreen({ source, module }: Props) {
         </View>
 
         <View accessibilityRole="radiogroup" accessibilityLabel={t('purchase.choose')} style={{ gap: theme.space.sm + 2 }}>
-          {packIds.map((pack) => {
+          {options.length === 0 ? (
+            <Text testID="purchase-owned-all" style={[theme.type.body, onPrimary]}>
+              {t('purchase.ownedAll')}
+            </Text>
+          ) : null}
+          {options.map((pack) => {
             const checked = pack === selected;
+            const price = prices[pack];
             return (
               <Pressable
                 key={pack}
                 testID={`purchase-pack-${pack}`}
                 accessibilityRole="radio"
                 accessibilityState={{ checked }}
+                accessibilityLabel={[t(`purchase.packs.${pack}.name`), price].filter(Boolean).join(', ')}
                 onPress={() => setSelected(pack)}
                 style={[
                   styles.row,
@@ -163,6 +207,11 @@ export function PurchaseScreen({ source, module }: Props) {
                     {t(`purchase.packs.${pack}.summary`)}
                   </Text>
                 </View>
+                {price ? (
+                  <Text testID={`purchase-price-${pack}`} style={[theme.type.priceTag, { color: checked ? theme.colors.text : theme.colors.onPrimary }]}>
+                    {price}
+                  </Text>
+                ) : null}
               </Pressable>
             );
           })}
@@ -175,20 +224,24 @@ export function PurchaseScreen({ source, module }: Props) {
             {t(message)}
           </Text>
         ) : null}
-        <Pressable
-          testID="purchase-buy"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: busy, busy }}
-          disabled={busy}
-          onPress={buy}
-          android_ripple={{ color: theme.colors.goldDeep }}
-          style={[
-            styles.center,
-            { minHeight: theme.size.primaryButtonHeight, borderRadius: theme.radius.button, backgroundColor: theme.colors.gold, opacity: busy ? 0.6 : 1 },
-          ]}
-        >
-          <Text style={[theme.type.buttonLarge, { fontFamily: fontFamilies[700], color: theme.colors.text }]}>{t(`purchase.buy.${selected}`)}</Text>
-        </Pressable>
+        {selected ? (
+          <Pressable
+            testID="purchase-buy"
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy, busy }}
+            disabled={busy}
+            onPress={buy}
+            android_ripple={{ color: theme.colors.goldDeep }}
+            style={[
+              styles.center,
+              { minHeight: theme.size.primaryButtonHeight, borderRadius: theme.radius.button, backgroundColor: theme.colors.gold, opacity: busy ? 0.6 : 1 },
+            ]}
+          >
+            <Text style={[theme.type.buttonLarge, { fontFamily: fontFamilies[700], color: theme.colors.text }]}>
+              {buyLabel}
+            </Text>
+          </Pressable>
+        ) : null}
         <TextButton testID="purchase-restore" label={t('purchase.restore')} onPress={restore} disabled={busy} color={theme.colors.onPrimary} />
         <TextButton testID="purchase-later" label={t('purchase.later')} onPress={() => router.back()} color={theme.colors.onPrimaryMuted} />
       </View>

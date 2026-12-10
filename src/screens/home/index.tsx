@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdSlot } from '@/components/ad-slot';
 import { GroupLabel } from '@/components/group-label';
 import { isFeeNoticeActive } from '@/core/fee-notice';
 import { t } from '@/core/i18n';
@@ -101,6 +102,9 @@ export function Home() {
               )),
             )
           : null}
+
+        {/* Banner quảng cáo của bản miễn phí, cuối Trang chủ (US-11). */}
+        <AdSlot placement="home" style={{ marginTop: theme.space.xl }} />
       </ScrollView>
     </SafeAreaView>
   );

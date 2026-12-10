@@ -1,6 +1,8 @@
 import {
   ENTITLEMENTS_KEY,
   bundledPurchaseConfig,
+  packForOption,
+  purchaseOptionsFor,
   createEntitlements,
   createMemoryEntitlements,
   parseOwnedPacks,
@@ -122,3 +124,24 @@ describe('bộ đệm gói đã mua', () => {
     expect(entitlements.owned()).toEqual(['all']);
   });
 });
+
+describe('Lựa chọn mua (US-11, AC 10)', () => {
+  it('chưa mua: hai gói; có Người bán: chỉ nâng cấp; có Trọn bộ: hết', () => {
+    expect(purchaseOptionsFor(bundledPurchaseConfig, [])).toEqual(['seller', 'all']);
+    expect(purchaseOptionsFor(bundledPurchaseConfig, ['seller'])).toEqual(['upgrade']);
+    expect(purchaseOptionsFor(bundledPurchaseConfig, ['all'])).toEqual([]);
+    expect(createMemoryEntitlements(['seller']).purchaseOptions()).toEqual(['upgrade']);
+  });
+
+  it('cấu hình không có sản phẩm nâng cấp thì bán Trọn bộ', () => {
+    expect(purchaseOptionsFor(config, ['seller'])).toEqual(['all']);
+  });
+
+  it('nâng cấp cho gói Trọn bộ; mã nâng cấp còn là giá trị giữ chỗ', () => {
+    expect(packForOption('upgrade')).toBe('all');
+    expect(packForOption('seller')).toBe('seller');
+    expect(bundledPurchaseConfig.upgrade?.productId).toMatch(/^PLACEHOLDER/);
+    expect(parsePurchaseConfig({ ...(purchaseConfigData as object), upgrade: { productId: '' } })).toBeNull();
+  });
+});
+

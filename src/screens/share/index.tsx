@@ -26,12 +26,15 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const { analytics, entitlements, imageExport, now, paywall } = useServices();
+  const { ads, analytics, entitlements, imageExport, now, paywall } = useServices();
   const canRemoveLogo = useEntitlement('removeLogo');
   const card = useRef<ComponentRef<typeof View>>(null);
   const [date] = useState(() => formatShareDate(now()));
   const [hidingCost, setHidingCost] = useState(false);
   const [removingLogo, setRemovingLogo] = useState(false);
+  // Thưởng của quảng cáo có thưởng: đúng một ảnh kế tiếp không logo (US-11, AC 8).
+  const [rewarded, setRewarded] = useState(false);
+  const [watching, setWatching] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
@@ -52,6 +55,14 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
     router.push(paywallHref('remove-logo'));
   };
 
+  const watchAd = async () => {
+    setWatching(true);
+    const outcome = await ads.showRewarded().catch(() => 'unavailable' as const);
+    setWatching(false);
+    // Bỏ ngang hay không tải được thì không thưởng (AC 8).
+    if (outcome === 'rewarded') setRewarded(true);
+  };
+
   // Chụp đúng khung đang xem trước, rồi chia sẻ hoặc lưu. Sự kiện chỉ mang mã module và kiểu (AC 8).
   const run = async (kind: 'share' | 'save') => {
     setBusy(true);
@@ -60,11 +71,13 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
       const uri = await imageExport.capture(card);
       if (kind === 'share') {
         await imageExport.share(uri);
+        setRewarded(false);
       } else if ((await imageExport.save(uri)) === 'denied') {
         setStatus({ kind: 'denied' });
         return;
       } else {
         setStatus({ kind: 'saved' });
+        setRewarded(false);
       }
       analytics.track('result_shared', { module: content.moduleId, kind });
     } catch {
@@ -85,7 +98,7 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
         contentContainerStyle={{ paddingHorizontal: theme.space.xl, paddingTop: theme.space.md, paddingBottom: theme.space.lg, gap: theme.space.lg }}
       >
         <View style={styles.center}>
-          <ShareCard ref={card} content={content} lines={lines} date={date} showLogo={!(canRemoveLogo && removingLogo)} width={previewWidth} />
+          <ShareCard ref={card} content={content} lines={lines} date={date} showLogo={!((canRemoveLogo && removingLogo) || rewarded)} width={previewWidth} />
         </View>
         <View style={{ backgroundColor: theme.glass.onPrimaryFill, borderRadius: theme.radius.card, paddingHorizontal: theme.space.md + 2 }}>
           {hasCostLine(content.lines) ? (
@@ -142,6 +155,23 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
               />
             </Pressable>
           )}
+          {!canRemoveLogo && (rewarded || ads.rewardedAvailable()) ? (
+            // Xem hết một quảng cáo có thưởng để xuất một ảnh không logo (AC 8). Chỉ có khi nhà cung cấp có quảng cáo.
+            <Pressable
+              testID="share-rewarded"
+              accessibilityRole="button"
+              accessibilityState={{ disabled: rewarded || watching }}
+              disabled={rewarded || watching}
+              onPress={() => void watchAd()}
+              android_ripple={{ color: theme.glass.onPrimaryFill }}
+              style={[styles.row, optionRow, { borderTopWidth: theme.glass.onPrimaryBorderWidth, borderTopColor: theme.glass.onPrimaryBorderColor }]}
+            >
+              <View style={styles.root}>
+                <Text style={optionTitle}>{t(rewarded ? 'share.rewardedReady' : 'share.rewarded')}</Text>
+                <Text style={optionHint}>{t(rewarded ? 'share.rewardedReadyHint' : 'share.rewardedHint')}</Text>
+              </View>
+            </Pressable>
+          ) : null}
         </View>
         {status ? <StatusNote status={status} onOpenSettings={() => void imageExport.openSettings()} /> : null}
       </ScrollView>

@@ -11,7 +11,9 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NoticeHost } from '@/components/notice-host';
 import { appServices } from '@/core/app-services';
+import { syncOwnedPacks } from '@/core/purchases';
 import { ServicesProvider } from '@/core/services';
 import { AppStack } from '@/screens/root/app-stack';
 import { ThemeProvider } from '@/theme';
@@ -41,10 +43,17 @@ export default function RootLayout() {
   useEffect(() => {
     // Bản ghi đã lưu trên máy (US-08, AC 9).
     void appServices.records.load();
-    void appServices.preferences.load().then(() => setPreferencesReady(true));
+    // Gói đã mua: dùng bộ đệm ngay, rồi đối chiếu với store khi có mạng (US-11, AC 5).
+    const syncPacks = () => syncOwnedPacks(appServices.purchases, appServices.entitlements);
+    void appServices.preferences.load().then(() => {
+      setPreferencesReady(true);
+      void syncPacks();
+    });
     void appServices.feeConfig.start();
     const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void appServices.feeConfig.refresh();
+      if (state !== 'active') return;
+      void appServices.feeConfig.refresh();
+      void syncPacks();
     });
     return () => subscription.remove();
   }, []);
@@ -58,6 +67,7 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <ServicesProvider value={appServices}>
           <AppStack />
+          <NoticeHost />
         </ServicesProvider>
       </ThemeProvider>
     </SafeAreaProvider>

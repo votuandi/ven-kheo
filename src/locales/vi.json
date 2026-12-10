@@ -426,7 +426,11 @@
     "failed": "Chưa tạo được ảnh. Thử lại.",
     "denied": "Vén Khéo chưa có quyền lưu ảnh. Mở Cài đặt, chọn Quyền rồi bật Ảnh.",
     "openSettings": "Mở Cài đặt",
-    "platformFees": "Phí sàn"
+    "platformFees": "Phí sàn",
+    "rewarded": "Xem quảng cáo để bỏ logo",
+    "rewardedHint": "Xem hết một quảng cáo, ảnh kế tiếp không có logo",
+    "rewardedReady": "Ảnh kế tiếp không có logo",
+    "rewardedReadyHint": "Chia sẻ hoặc lưu ảnh để dùng lượt này"
   },
   "purchase": {
     "title": "Mua gói",
@@ -449,17 +453,25 @@
       "all": {
         "name": "Trọn bộ",
         "summary": "Mọi module hiện có và sau này: quán ăn, thợ, đi làm theo ca"
+      },
+      "upgrade": {
+        "name": "Nâng lên Trọn bộ",
+        "summary": "Bạn đã có gói Người bán. Thêm mọi module quán ăn, thợ, đi làm theo ca"
       }
     },
     "buy": {
       "seller": "Mua gói Người bán",
-      "all": "Mua gói Trọn bộ"
+      "all": "Mua gói Trọn bộ",
+      "upgrade": "Nâng lên Trọn bộ"
     },
+    "buyWithPrice": "{action} · {price}",
+    "ownedAll": "Bạn đã có gói Trọn bộ. Mọi module đều lưu không giới hạn.",
     "restore": "Khôi phục giao dịch đã mua",
     "later": "Để sau, tiếp tục dùng miễn phí",
     "unavailable": "Chưa kết nối được cửa hàng. Thử lại sau.",
     "cancelled": "Bạn đã hủy, chưa mua gói nào.",
     "failed": "Chưa thanh toán được. Kiểm tra mạng rồi thử lại.",
+    "pending": "Cửa hàng đang chờ bạn thanh toán xong. Gói sẽ mở khi giao dịch hoàn tất.",
     "restoreFailed": "Chưa khôi phục được. Kiểm tra mạng rồi thử lại.",
     "nothingToRestore": "Tài khoản cửa hàng này chưa mua gói nào."
   }

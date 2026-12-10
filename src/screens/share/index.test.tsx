@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, userEvent, within } from '@testing-libr
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import type { AdsProvider, RewardedOutcome } from '@/core/ads';
 import { createMemoryEntitlements, type Entitlements } from '@/core/entitlements';
 import { formatSignedMoney } from '@/core/money';
 import type { ShareContent, ShareLine } from '@/core/share';
@@ -40,10 +41,10 @@ const content: ShareContent = {
   ],
 };
 
-async function setup(options: { content?: ShareContent | null; entitlements?: Entitlements } = {}) {
+async function setup(options: { content?: ShareContent | null; entitlements?: Entitlements; ads?: AdsProvider } = {}) {
   const imageExport = makeImageExport();
   // 11/11/2026 theo giờ máy.
-  const services = makeServices({ imageExport, now: () => new Date(2026, 10, 11, 9).getTime(), ...(options.entitlements ? { entitlements: options.entitlements } : {}) });
+  const services = makeServices({ imageExport, now: () => new Date(2026, 10, 11, 9).getTime(), ...(options.entitlements ? { entitlements: options.entitlements } : {}), ...(options.ads ? { ads: options.ads } : {}) });
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={metrics}>
       <services.wrapper>{children}</services.wrapper>
@@ -170,5 +171,47 @@ describe('Chia sẻ và lưu ảnh', () => {
     expect(analytics.entries()).toEqual([]);
     await act(async () => {});
     expect(screen.getByTestId('share-send')).toBeEnabled();
+  });
+});
+
+describe('Quảng cáo có thưởng (US-11, AC 8)', () => {
+  const rewardedAds = (outcome: RewardedOutcome): AdsProvider => ({
+    Banner: null,
+    rewardedAvailable: () => true,
+    showRewarded: jest.fn(async () => outcome),
+  });
+
+  it('xem hết quảng cáo thì đúng một ảnh kế tiếp không logo', async () => {
+    const { imageExport } = await setup({ ads: rewardedAds('rewarded') });
+    expect(card().getByTestId('share-card-logo')).toBeOnTheScreen();
+    await userEvent.press(screen.getByTestId('share-rewarded'));
+    expect(card().queryByTestId('share-card-logo')).toBeNull();
+    expect(screen.getByTestId('share-rewarded')).toBeDisabled();
+    await userEvent.press(screen.getByTestId('share-send'));
+    expect(imageExport.share).toHaveBeenCalledTimes(1);
+    // Lượt thưởng đã dùng: ảnh sau có logo lại.
+    expect(card().getByTestId('share-card-logo')).toBeOnTheScreen();
+  });
+
+  it('bị từ chối quyền lưu thì chưa xuất ảnh, giữ lượt thưởng', async () => {
+    const { imageExport } = await setup({ ads: rewardedAds('rewarded') });
+    imageExport.save.mockResolvedValueOnce('denied');
+    await userEvent.press(screen.getByTestId('share-rewarded'));
+    await userEvent.press(screen.getByTestId('share-save'));
+    expect(card().queryByTestId('share-card-logo')).toBeNull();
+  });
+
+  it.each(['skipped', 'unavailable'] as const)('quảng cáo %s thì không thưởng, ảnh vẫn có logo', async (outcome) => {
+    await setup({ ads: rewardedAds(outcome) });
+    await userEvent.press(screen.getByTestId('share-rewarded'));
+    expect(card().getByTestId('share-card-logo')).toBeOnTheScreen();
+    expect(screen.getByTestId('share-rewarded')).toBeEnabled();
+  });
+
+  it('không có quảng cáo có thưởng hoặc đã mua gói thì không đề nghị xem', async () => {
+    await setup();
+    expect(screen.queryByTestId('share-rewarded')).toBeNull();
+    await setup({ ads: rewardedAds('rewarded'), entitlements: createMemoryEntitlements(['seller']) });
+    expect(screen.queryByTestId('share-rewarded')).toBeNull();
   });
 });

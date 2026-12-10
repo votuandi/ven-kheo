@@ -1,11 +1,17 @@
 // Nối dịch vụ thật cho vỏ app.
+import Constants from 'expo-constants';
+import { Platform } from 'react-native';
+
+import { noAdsProvider } from '@/core/ads';
 import { createLocalAnalytics } from '@/core/analytics';
-import { createEntitlements } from '@/core/entitlements';
+import { bundledPurchaseConfig, createEntitlements } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import { nativeImageExport } from '@/core/image-export';
 import { createPreferenceStore } from '@/core/preferences';
-import { unavailablePurchaseClient } from '@/core/purchases';
+import { createNotices } from '@/core/notices';
+import { unavailablePurchaseClient, type PurchaseClient } from '@/core/purchases';
+import { createRevenueCatClient } from '@/core/revenuecat';
 import { createPaywall } from '@/core/paywall';
 import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
@@ -17,6 +23,20 @@ const analytics = createLocalAnalytics();
 const now = () => Date.now();
 // Cài đặt nhớ cho lần sau (US-07) và lựa chọn nghề (US-01); nạp khi mở app ở src/app/_layout.tsx.
 const preferences = createPreferenceStore(createSqliteKeyValueStore());
+
+/**
+ * Cửa hàng mua gói (US-11). Khóa SDK công khai của RevenueCat đặt lúc build qua biến môi trường, không nằm trong
+ * git. Thiếu khóa, hoặc iOS chưa bật In-App Purchase (app.config.ts, `iosInAppPurchase`), thì mua và khôi phục
+ * báo chưa kết nối được cửa hàng.
+ */
+function createPurchaseClient(): PurchaseClient {
+  const iosIap = Constants.expoConfig?.extra?.iosInAppPurchase === true;
+  const apiKey = Platform.select({
+    ios: iosIap ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY : undefined,
+    android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
+  });
+  return apiKey ? createRevenueCatClient({ apiKey, config: bundledPurchaseConfig }) : unavailablePurchaseClient;
+}
 
 export const appServices: AppServices = {
   modules: moduleRegistry,
@@ -34,11 +54,13 @@ export const appServices: AppServices = {
     analytics,
   }),
   preferences,
-  // Gói đã mua lưu đệm trong cài đặt trên máy (US-11, AC 5). Mua và khôi phục qua store là US-11 phần 2.
+  // Gói đã mua lưu đệm trong cài đặt trên máy (US-11, AC 5); đối chiếu với store khi mở app ở src/app/_layout.tsx.
   entitlements: createEntitlements({ cache: preferences }),
   paywall: createPaywall(),
-  // Chưa nối store (US-11 phần 2): mua và khôi phục báo chưa kết nối được cửa hàng.
-  purchases: unavailablePurchaseClient,
+  purchases: createPurchaseClient(),
+  // Nhà cung cấp quảng cáo chưa chốt: không banner, không quảng cáo có thưởng.
+  ads: noAdsProvider,
+  notices: createNotices(),
   imageExport: nativeImageExport,
   now,
 };

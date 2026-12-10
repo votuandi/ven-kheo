@@ -32,6 +32,21 @@ describe('thao tác chờ màn Mua gói', () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
+  it('Strict Mode gỡ rồi gắn lại màn trong cùng lượt thì không bỏ thao tác đang dở', async () => {
+    const paywall = createPaywall();
+    const resume = jest.fn();
+    let allowed = false;
+    paywall.hold({ canResume: () => allowed, resume });
+    paywall.retain();
+    paywall.release();
+    paywall.retain();
+    await Promise.resolve();
+    allowed = true;
+    paywall.release();
+    await Promise.resolve();
+    expect(resume).toHaveBeenCalledTimes(1);
+  });
+
   it('đường tới màn Mua gói mang nơi mở; nơi mở lạ coi như từ Cài đặt', () => {
     expect(paywallHref('record-limit', 'lai-san')).toEqual({ pathname: '/purchase', params: { source: 'record-limit', module: 'lai-san' } });
     expect(paywallHref('settings')).toEqual({ pathname: '/purchase', params: { source: 'settings' } });
