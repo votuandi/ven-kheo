@@ -15,7 +15,7 @@ import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { createPreferenceStore } from '@/core/preferences';
 import { createMemoryRecordPersistence, createRecordStore, type SavedRecord } from '@/core/records';
 
-import fixtureV1 from './__fixtures__/backup-v1.json';
+import fixtureV1 from '@/test/backup-v1.json';
 
 const record = (id: string, savedAt: number, extra: Partial<SavedRecord> = {}): SavedRecord => ({
   id,
