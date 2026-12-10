@@ -150,6 +150,29 @@ appId: com.venkheo.app
 - assertVisible:
     id: "gia-handmade-retail-profit"
     text: "Lãi 106\\.300 đ · 49,9%"
+# US-09 AC 1, AC 3, AC 4: chia sẻ ảnh giá; ẩn giá vốn thì mất dòng vật tư, chi phí gộp bằng giá vốn.
+- tapOn:
+    id: "gia-handmade-share"
+- extendedWaitUntil:
+    visible:
+      id: "share-card"
+    timeout: 1000
+- assertVisible:
+    id: "share-card-value"
+    text: "213\\.000 đ"
+- assertVisible:
+    id: "share-line-materials"
+    text: "−77\\.000 đ"
+- tapOn:
+    id: "share-hide-cost"
+- assertNotVisible:
+    id: "share-line-materials"
+- assertVisible:
+    id: "share-line-other-costs"
+    text: "−106\\.700 đ"
+- back
+- assertVisible:
+    id: "gia-handmade-share"
 # AC 9: Lãi sàn mở với giá vốn 106.700 đ và giá bán 213.000 đ.
 - tapOn:
     id: "gia-handmade-lai-san"

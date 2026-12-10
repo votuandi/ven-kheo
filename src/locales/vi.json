@@ -319,6 +319,18 @@
         "updateHint": "Giá {name} trong kho đã đổi. {count} sản phẩm đã lưu đang dùng giá cũ.",
         "update": "Cập nhật {count} sản phẩm",
         "keep": "Giữ giá cũ ở các sản phẩm đó"
+      },
+      "share": {
+        "retail": "Giá lẻ · ×{factor}",
+        "wholesale": "Giá sỉ · ×{factor}",
+        "margin": "Biên lãi",
+        "wholesaleProfit": "Lãi giá sỉ",
+        "wholesaleLoss": "Lỗ giá sỉ",
+        "retailProfit": "Lãi giá lẻ",
+        "retailLoss": "Lỗ giá lẻ",
+        "materials": "Vật tư",
+        "labor": "Công làm",
+        "overhead": "Chi phí chung"
       }
     },
     "gia-von-mon": {
