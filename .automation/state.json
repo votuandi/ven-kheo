@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 274,
+  "generation": 275,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -18,16 +18,18 @@
     "pr_number": 19,
     "head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "android-maestro"
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796893195.9024606
+      "expires_at": 1796893205.1347399
     },
-    "updated_at": 1796891395.90246,
+    "updated_at": 1796891405.1347392,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
