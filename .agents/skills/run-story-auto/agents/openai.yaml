@@ -1,6 +1,6 @@
 interface:
   display_name: "Run Vén Khéo stories automatically"
   short_description: "Resume work, deliver tasks and merge eligible PRs"
-  default_prompt: "Use $run-story-auto to orchestrate Vén Khéo tasks through story-worker and story-reviewer subagents, merge only eligible PRs and continue within the Bản 1.0 scope."
+  default_prompt: "Use $run-story-auto to orchestrate Vén Khéo tasks through story-worker and story-reviewer subagents, merge only eligible PRs and continue within the configured release_scope."
 policy:
   allow_implicit_invocation: false

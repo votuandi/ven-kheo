@@ -13,7 +13,7 @@ from workflow import (ApiError, BridgePending, GitHub, Workflow, WorkflowError,
 from evidence import evidence_gate
 
 ROOT = Path(__file__).resolve().parents[2]
-CONFIG = json.loads((ROOT / "config/agents/workflow.json").read_text(encoding="utf-8"))
+CONFIG = {**json.loads((ROOT / "config/agents/workflow.json").read_text(encoding="utf-8")), "release_scope": "Bản 1.0"}  # fixtures use a fixed scope
 BACKLOG = "## Bản 1.0 (54 điểm)\n### Sprint 0\n- [ ] [US-05](stories/US-05.md) phần 1\n- [ ] [US-05](stories/US-05.md) phần 2\n## Giai đoạn 2 (33 điểm)\n- [ ] Later\n"
 
 

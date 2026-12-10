@@ -55,7 +55,7 @@ Mỗi lúc chỉ một task đang làm. State chỉ có một task active với 
 ## Tham số
 
 - `flatform=android|ios|both`, mặc định `android`, lưu cùng task và dùng lại khi `continue`.
-- `max_tasks=N` (chỉ `auto`): dừng sạch sau N task đã merge. Bỏ trống là chạy hết phạm vi `Bản 1.0`.
+- `max_tasks=N` (chỉ `auto`): dừng sạch sau N task đã merge. Bỏ trống là chạy hết phạm vi `release_scope`.
 
 ## Báo cáo cuối
 
@@ -65,4 +65,4 @@ Câu hỏi mở trong backlog không phải lý do dừng: worker dùng bảng p
 
 ## Không bao giờ
 
-Merge bằng quyền admin, force-push `main`, bật auto-merge trễ, gửi store, tiêu tiền, đổi AC, ghi một check chưa chạy là đạt, giành lease còn hạn của phiên khác, hay sang bản phát hành sau `Bản 1.0`.
+Merge bằng quyền admin, force-push `main`, bật auto-merge trễ, gửi store, tiêu tiền, đổi AC, ghi một check chưa chạy là đạt, giành lease còn hạn của phiên khác, hay sang bản phát hành ngoài `release_scope` khi chủ dự án chưa đổi nó.

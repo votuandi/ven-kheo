@@ -1,6 +1,6 @@
 # Hướng dẫn cho agent
 
-**Vén Khéo** là app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Kế hoạch, user story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong backlog. Phạm vi hiện tại là **Bản 1.0** (US-01 đến US-12); không làm story của bản sau khi chủ dự án chưa yêu cầu.
+**Vén Khéo** là app di động (iOS và Android) gồm nhiều máy tính nhỏ cho người bán hàng online, quán nhỏ, thợ và người làm ca tại Việt Nam. Kế hoạch, user story và mockup đã chốt. Việc của bạn là triển khai đúng thứ tự trong backlog. Bản 1.0 (US-01 đến US-12) đã merge, còn chờ kiểm chứng phát hành. Phạm vi hiện tại là **Bản 1.1** (US-13, US-14), theo `release_scope` trong `config/agents/workflow.json`; không làm story của bản sau khi chủ dự án chưa yêu cầu.
 
 Tệp này được nạp vào mọi phiên, nên chỉ chứa những gì luôn cần. Chi tiết nằm ở các tệp được trỏ tới; chỉ mở khi việc đang làm cần đến.
 

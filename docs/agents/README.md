@@ -122,7 +122,7 @@ Gọi rõ một trong hai runner:
 Codex dùng `$` thay `/`, ví dụ `$run-story-next flatform=android`. Tham số nền tảng: `flatform=android|ios|both`, mặc định `android`.
 
 - `run-story-next`: tiếp tục task dở hoặc làm task kế tiếp, mở PR, review, sửa, rồi báo sẵn sàng. Chủ dự án merge.
-- `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong phạm vi `Bản 1.0`. Không tự sang bản sau, không tự gửi store.
+- `run-story-auto`: như trên, tự merge khi đủ điều kiện rồi làm task kế trong `release_scope`. Không tự sang bản sau, không tự gửi store.
 
 ### Phiên điều phối và subagent
 
