@@ -115,6 +115,23 @@ describe('Trang chủ', () => {
     expect(mockPush).toHaveBeenCalledWith('/fees');
   });
 
+  it('US-01 AC4: chọn hai nghề thì "Của bạn" chỉ ghim module của hai nghề đó', async () => {
+    await renderHome({ trades: { kind: 'chosen', trades: ['ban-hang', 'handmade'] } });
+    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
+    expect(tileIds('explore-tile')).toEqual(['gia-von-mon', 'nhap-hang']);
+  });
+
+  it('US-01 AC6: chỉ chọn nghề "Sắp có" thì Trang chủ hiện mọi module đang có', async () => {
+    await renderHome({ trades: { kind: 'chosen', trades: ['lam-ca', 'tho'] } });
+    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
+  });
+
+  it('US-01 AC7: Trang chủ vẽ lại khi lựa chọn nghề đổi', async () => {
+    const { services } = await renderHome({ trades: { kind: 'skipped' } });
+    await act(async () => services.trades.set({ kind: 'chosen', trades: ['handmade'] }));
+    expect(tileIds('module-tile')).toEqual(['lai-san', 'gia-handmade']);
+  });
+
   it('AC8: module giả đăng ký vào sổ thì hiện trên Trang chủ, không đổi mã vỏ app', async () => {
     const FakeScreen = () => <Text>Màn giả</Text>;
     const fake: ModuleDefinition = {

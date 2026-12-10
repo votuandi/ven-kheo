@@ -1,5 +1,4 @@
-// Nối dịch vụ thật cho vỏ app. Mỗi mục được thay khi story của nó xong:
-// lựa chọn nghề (US-01).
+// Nối dịch vụ thật cho vỏ app.
 import { createLocalAnalytics } from '@/core/analytics';
 import { freeEntitlements } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
@@ -9,15 +8,17 @@ import { createPreferenceStore } from '@/core/preferences';
 import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
 import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core/storage';
-import { skippedTrades } from '@/core/trades';
+import { createTradeStore } from '@/core/trades';
 import { moduleRegistry } from '@/modules';
 
 const analytics = createLocalAnalytics();
 const now = () => Date.now();
+// Cài đặt nhớ cho lần sau (US-07) và lựa chọn nghề (US-01); nạp khi mở app ở src/app/_layout.tsx.
+const preferences = createPreferenceStore(createSqliteKeyValueStore());
 
 export const appServices: AppServices = {
   modules: moduleRegistry,
-  trades: skippedTrades,
+  trades: createTradeStore(preferences),
   // Bản ghi đã lưu trên máy (US-08); nạp khi mở app ở src/app/_layout.tsx.
   records: createRecordStore({ persistence: createSqliteRecordPersistence(), now }),
   analytics,
@@ -30,8 +31,7 @@ export const appServices: AppServices = {
     now,
     analytics,
   }),
-  // Cài đặt nhớ cho lần sau (US-07); nạp khi mở app ở src/app/_layout.tsx.
-  preferences: createPreferenceStore(createSqliteKeyValueStore()),
+  preferences,
   // Chưa có mua gói (US-11): chạy như bản miễn phí.
   entitlements: freeEntitlements,
   imageExport: nativeImageExport,

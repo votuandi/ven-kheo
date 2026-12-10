@@ -14,7 +14,7 @@ import { formatEdited } from '@/core/edited';
 import { t } from '@/core/i18n';
 import { currentHeadline, feeChangedSince, homeSections, type ModuleDefinition } from '@/core/module-registry';
 import { matchesRecordName, type SavedRecord } from '@/core/records';
-import { useFeeState, useRecords, useServices } from '@/core/services';
+import { useFeeState, useRecords, useServices, useTradeSelection } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
 /** Thời gian nút "Hoàn tác" còn hiện sau khi xóa (AC 5). */
@@ -28,7 +28,8 @@ type Group = { module: ModuleDefinition; records: SavedRecord[] };
 export function Saved() {
   const theme = useTheme();
   const router = useRouter();
-  const { modules, trades, records: store, now } = useServices();
+  const { modules, records: store, now } = useServices();
+  const trades = useTradeSelection();
   const { table } = useFeeState();
   const records = useRecords();
   const [query, setQuery] = useState('');

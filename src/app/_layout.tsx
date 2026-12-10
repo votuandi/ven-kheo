@@ -5,17 +5,16 @@ import {
   BeVietnamPro_700Bold,
   useFonts,
 } from '@expo-google-fonts/be-vietnam-pro';
-import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { appServices } from '@/core/app-services';
-import { t } from '@/core/i18n';
 import { ServicesProvider } from '@/core/services';
-import { ThemeProvider, themes } from '@/theme';
+import { AppStack } from '@/screens/root/app-stack';
+import { ThemeProvider } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -29,7 +28,9 @@ export default function RootLayout() {
   });
   // Bản 1.0 khóa giao diện sáng; US-32 chọn scheme theo hệ thống hoặc cài đặt tại đây.
   const scheme = 'light';
-  const done = loaded || error !== null;
+  // Lựa chọn nghề nằm trong cài đặt đã lưu: chờ nạp xong để biết có hiện màn Chọn nghề không (US-01, AC 1 và 2).
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const done = (loaded || error !== null) && preferencesReady;
 
   useEffect(() => {
     if (done) SplashScreen.hideAsync().catch(() => {});
@@ -40,7 +41,7 @@ export default function RootLayout() {
   useEffect(() => {
     // Bản ghi đã lưu trên máy (US-08, AC 9).
     void appServices.records.load();
-    void appServices.preferences.load();
+    void appServices.preferences.load().then(() => setPreferencesReady(true));
     void appServices.feeConfig.start();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void appServices.feeConfig.refresh();
@@ -56,43 +57,7 @@ export default function RootLayout() {
       <ThemeProvider scheme={scheme}>
         <StatusBar style="dark" />
         <ServicesProvider value={appServices}>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: themes[scheme].colors.background },
-              headerStyle: { backgroundColor: themes[scheme].colors.background },
-              headerTintColor: themes[scheme].colors.link,
-              headerTitleStyle: { ...themes[scheme].type.screenTitle, color: themes[scheme].colors.text },
-              headerShadowVisible: false,
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="module/[id]" options={{ headerShown: true, title: '' }} />
-            <Stack.Screen name="fees" options={{ headerShown: true, title: t('fees.title') }} />
-            <Stack.Screen
-              name="share"
-              options={{
-                headerShown: true,
-                presentation: 'modal',
-                title: t('share.title'),
-                headerStyle: { backgroundColor: themes[scheme].colors.primaryDeep },
-                headerTintColor: themes[scheme].colors.onPrimary,
-                headerTitleStyle: { ...themes[scheme].type.screenTitle, color: themes[scheme].colors.onPrimary },
-                contentStyle: { backgroundColor: themes[scheme].colors.primaryDeep },
-              }}
-            />
-            <Stack.Screen name="purchase" options={{ headerShown: true, title: t('purchase.title') }} />
-            <Stack.Screen
-              name="coming-soon/[id]"
-              options={{
-                presentation: 'formSheet',
-                sheetAllowedDetents: 'fitToContents',
-                sheetGrabberVisible: true,
-                sheetCornerRadius: themes[scheme].radius.resultPanelTop,
-                contentStyle: { backgroundColor: themes[scheme].colors.background },
-              }}
-            />
-          </Stack>
+          <AppStack />
         </ServicesProvider>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -10,7 +10,7 @@ import { createModuleRegistry, type ModuleDefinition } from '@/core/module-regis
 import { createPreferenceStore } from '@/core/preferences';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
 import { ServicesProvider, type AppServices } from '@/core/services';
-import { skippedTrades } from '@/core/trades';
+import { createTradeStore, skippedTrades, type TradeSelection } from '@/core/trades';
 
 /** Bảng phí đổi được bằng tay trong test, như khi bản mới tải về ở nền. */
 export function makeFeeConfig(initial: Partial<FeeState> = {}) {
@@ -44,21 +44,26 @@ export function makeImageExport(): jest.Mocked<ImageExport> {
 }
 
 export function makeServices(
-  overrides: Partial<Omit<AppServices, 'modules' | 'records'>> & {
+  overrides: Partial<Omit<AppServices, 'modules' | 'records' | 'trades'>> & {
     modules?: readonly ModuleDefinition[];
+    /** Lựa chọn nghề đã lưu; `null` là chưa qua màn Chọn nghề. Mặc định bỏ qua. */
+    trades?: TradeSelection | null;
     records?: readonly SavedRecord[];
     fees?: Partial<FeeState>;
   } = {},
 ) {
-  const { modules = [], records = [], fees, ...rest } = overrides;
+  const { modules = [], records = [], fees, trades = skippedTrades, ...rest } = overrides;
   const analytics = createLocalAnalytics();
+  const preferences = rest.preferences ?? createPreferenceStore(createMemoryKeyValueStore());
+  const tradeStore = createTradeStore(preferences);
+  if (trades) tradeStore.set(trades);
   const services = {
     modules: createModuleRegistry(modules),
-    trades: skippedTrades,
+    trades: tradeStore,
     records: createMemoryRecordStore(records),
     analytics,
     feeConfig: makeFeeConfig(fees).config,
-    preferences: createPreferenceStore(createMemoryKeyValueStore()),
+    preferences,
     entitlements: freeEntitlements,
     imageExport: makeImageExport(),
     now: () => 0,
