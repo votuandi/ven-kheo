@@ -37,8 +37,10 @@ describe('cấu hình gói', () => {
   });
 
   it('gói Người bán gồm đúng 4 module của bản 1.0', () => {
-    const available = moduleRegistry.all.filter((module) => module.status === 'available').map((module) => module.id).sort();
-    expect([...(bundledPurchaseConfig.packs.seller.modules as string[])].sort()).toEqual(available);
+    // Module sau bản 1.0 (từ US-13) chỉ thuộc gói Trọn bộ.
+    const release1 = ['gia-handmade', 'khuyen-mai', 'lai-san', 'quang-cao'];
+    expect([...(bundledPurchaseConfig.packs.seller.modules as string[])].sort()).toEqual(release1);
+    for (const id of release1) expect(moduleRegistry.get(id)?.status).toBe('available');
   });
 
   it('cấu hình sai cấu trúc bị từ chối', () => {

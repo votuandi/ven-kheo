@@ -444,7 +444,8 @@
         "grossProfit": "Lãi gộp mỗi phần",
         "suggested": "Muốn tỷ lệ giá vốn {rate}: bán {price}",
         "needInputs": "Thêm nguyên liệu để ra giá vốn.",
-        "needPrice": "Nhập giá bán để xem tỷ lệ giá vốn và lãi gộp."
+        "needPrice": "Nhập giá bán để xem tỷ lệ giá vốn và lãi gộp.",
+        "grossLoss": "Lỗ mỗi phần"
       },
       "detail": "Giá vốn {cost}",
       "sheet": {
@@ -470,7 +471,6 @@
         "updatedDone": "Xong"
       },
       "share": {
-        "unitCost": "Giá vốn một phần",
         "costRatio": "Tỷ lệ giá vốn",
         "price": "Giá bán",
         "grossProfit": "Lãi gộp tại quán",

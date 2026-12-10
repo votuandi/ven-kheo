@@ -53,9 +53,9 @@ describe('Trang chủ', () => {
 
   it('AC2: bỏ qua chọn nghề thì "Của bạn" có mọi module đang có, "Khám phá" chỉ còn module sắp có', async () => {
     await renderHome({ trades: { kind: 'skipped' } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
-    expect(tileIds('explore-tile')).toEqual(['gia-von-mon', 'nhap-hang']);
-    expect(within(screen.getByTestId('home-explore')).getAllByText('Sắp có')).toHaveLength(2);
+    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon']);
+    expect(tileIds('explore-tile')).toEqual(['nhap-hang']);
+    expect(within(screen.getByTestId('home-explore')).getAllByText('Sắp có')).toHaveLength(1);
   });
 
   it('AC3: chạm thẻ module đang có thì mở màn tính của module đó', async () => {
@@ -67,9 +67,9 @@ describe('Trang chủ', () => {
 
   it('AC4: chạm module sắp có thì mở tấm mô tả và gửi module_interest kèm mã module', async () => {
     const { analytics } = await renderHome();
-    await userEvent.press(screen.getByRole('button', { name: /^Giá vốn món\./ }));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/coming-soon/[id]', params: { id: 'gia-von-mon' } });
-    expect(analytics.entries()).toEqual([{ event: 'module_interest', props: { module: 'gia-von-mon' } }]);
+    await userEvent.press(screen.getByRole('button', { name: /^Nhập hàng\./ }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/coming-soon/[id]', params: { id: 'nhap-hang' } });
+    expect(analytics.entries()).toEqual([{ event: 'module_interest', props: { module: 'nhap-hang' } }]);
   });
 
   it('AC5: chưa có bản ghi nào thì mục "Gần đây" ẩn hoàn toàn', async () => {
@@ -123,7 +123,7 @@ describe('Trang chủ', () => {
 
   it('US-01 AC6: chỉ chọn nghề "Sắp có" thì Trang chủ hiện mọi module đang có', async () => {
     await renderHome({ trades: { kind: 'chosen', trades: ['lam-ca', 'tho'] } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
+    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon']);
   });
 
   it('US-01 AC7: Trang chủ vẽ lại khi lựa chọn nghề đổi', async () => {

@@ -6,7 +6,7 @@ import { lineCostOf, parseLines } from '@/core/materials';
 import type { RecordDraft, RecordHeadline, RecordValue } from '@/core/records';
 
 import { calcGiaHandmade, type GiaHandmadeResult } from './calc';
-import { DEFAULT_TEXTS, FIELDS, MODULE_ID, REMEMBERED, type Field, type GiaHandmadeState, type MaterialLine, type Texts } from './schema';
+import { DEFAULT_TEXTS, FIELDS, MODULE_ID, REMEMBERED, type Field, type GiaHandmadeState, type Texts } from './schema';
 
 export { lineCostOf, parseLine, parseLines } from '@/core/materials';
 

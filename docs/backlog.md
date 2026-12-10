@@ -47,6 +47,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 ## Bản 1.1 (13 điểm), phạm vi hiện tại
 - [ ] [US-13](stories/US-13.md) Giá vốn món (8)
+  - Ghi chú: module `src/modules/gia-von-mon` (nghề quán ăn), làm theo hợp đồng US-02/US-03 vì khuôn module chưa có. Hàm `calcGiaVonMon` qua vector US-13: hao hụt tính trên nguyên liệu, giá bán gợi ý = giá vốn ÷ tỷ lệ mục tiêu làm tròn lên 1.000 đ để không vượt mục tiêu (AC 3 không nói cách làm tròn), mục tiêu mặc định 30% theo mockup. Kênh giao đồ ăn bật bằng công tắc, chiết khấu nhập tay (AC 2). Kho nguyên liệu riêng (`gia-von-mon.ingredients`) dùng lại thành phần kho của US-07, đã tách ra `src/core/materials.ts` và `src/components/material-sheet.tsx`; Giá handmade giữ nguyên hành vi. Định lượng g, kg, ml, l, cái quy đổi từ quy cách gói (AC 5). Đổi giá một nguyên liệu trong kho thì mọi món đã lưu dùng nó tính lại ngay (không hỏi như US-07) và tấm nhập liệt kê các món đó (AC 4). Món làm thành phần (AC 6): món đã lưu có "Một mẻ ra" (lượng, đơn vị), giá theo giá vốn cả mẻ; chỉ món không dùng món khác mới chọn được, món đang là thành phần không nhận thêm món, nên tối đa 2 cấp; lưu đè món thành phần thì món dùng nó tính lại. Module sau 1.0 chỉ thuộc gói Trọn bộ, giới hạn miễn phí 3 bản. Kiểm bằng test unit và component; android-maestro không chạy (chủ dự án tự kiểm giao diện). Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-14](stories/US-14.md) Nhập hàng (5)
 
 ## Bản 2.0 (21 điểm), chưa kích hoạt
