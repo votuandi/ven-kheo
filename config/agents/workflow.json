@@ -131,9 +131,19 @@
         "native": true
       },
       "android-maestro": {
-        "gate": "development",
+        "gate": "release",
         "platform": "android",
         "native": true,
+        "defer_scopes": [
+          "logic",
+          "shared_ui",
+          "android_native",
+          "ios_native",
+          "device_sensitive",
+          "account_release",
+          "tooling"
+        ],
+        "na_scopes": [],
         "runtime_required": true
       },
       "ios-build": {

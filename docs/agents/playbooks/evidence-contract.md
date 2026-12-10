@@ -40,8 +40,8 @@ source directory is introduced; never reclassify merely to clear a blocker.
 | Scope | Development evidence | Release evidence |
 | --- | --- | --- |
 | logic | typecheck, lint, unit, shared fixtures, invariants | physical Android/iOS validation may be deferred |
-| shared_ui | typecheck, lint, unit, component, Android native build and assertion-bearing Maestro | iOS runtime and physical Android/iOS may be deferred if no native iOS/sensitive scope also applies |
-| android_native | typecheck, lint, unit, Android build and relevant Maestro runtime | physical Android/iOS may be deferred |
+| shared_ui | typecheck, lint, unit, component, Android native build (Maestro is a release-gate check since 2026-12-10; owner tests UI by hand) | iOS runtime and physical Android/iOS may be deferred if no native iOS/sensitive scope also applies |
+| android_native | typecheck, lint, unit, Android build (Maestro deferred to release) | physical Android/iOS may be deferred |
 | ios_native | typecheck, lint, unit, iOS build and iOS native runtime | physical devices may be deferred after required native runtime |
 | device_sensitive | purchases, ads, notifications require Android and iOS build/runtime | physical-device checks cannot be deferred by this default policy |
 | account_release | actual account/signing/store authorization/action evidence | no implicit purchase, signing or release authority |

@@ -24,6 +24,8 @@ Bảng trên là mặc định đề xuất. AC của story quyết định cu�
 
 ## Maestro
 
+**Từ 2026-12-10: không chạy, không viết, không sửa luồng Maestro khi làm story.** Chủ dự án tự kiểm giao diện bằng tay. Hành vi màn hình kiểm bằng test thành phần (React Native Testing Library), cộng unit, typecheck, lint; `android-build` chỉ chạy khi mã native hoặc thư viện đổi. Check `android-maestro` thuộc cổng phát hành, được hoãn khi merge và ghi "chưa chạy theo yêu cầu chủ dự án", không bao giờ ghi là đạt. Phần dưới giữ lại cho lần chạy trước phát hành.
+
 Chủ dự án tự kiểm giao diện bằng tay. Maestro chỉ chứng minh hành vi theo AC chạy đúng trên build native; **không chụp ảnh màn hình làm bằng chứng**, flow đạt là đủ.
 
 Ba lệnh, mỗi lệnh in một dòng (`scripts/agents/android.py`):

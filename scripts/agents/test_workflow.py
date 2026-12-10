@@ -318,10 +318,21 @@ class WorkflowTests(unittest.TestCase):
         value = evidence('shared_ui', 'src/screens/calendar.tsx', deferred=True)
         self.flow.checkpoint('owner1', value)
         self.assertTrue(self.flow.gate()['ready'])
-        for status in ['failed', 'blocked', 'deferred', 'not_applicable']:
+        for status in ['failed', 'blocked', 'not_applicable']:
             bad = copy.deepcopy(value)
             next(c for c in bad['verification']['checks'] if c['id'] == 'android-maestro')['status'] = status
             self.assertFalse(evidence_gate(bad, CONFIG, self.now)['ready'])
+
+    def test_android_maestro_is_release_gate_and_may_be_deferred_for_merge(self):
+        # Owner tests UI by hand (2026-12-10): Maestro no longer blocks merge, still blocks release.
+        self.assertEqual(CONFIG['evidence_policy']['checks']['android-maestro']['gate'], 'release')
+        value = evidence('shared_ui', 'src/screens/calendar.tsx', deferred=True)
+        check = next(c for c in value['verification']['checks'] if c['id'] == 'android-maestro')
+        check.update(next(c for c in value['verification']['checks'] if c['id'] == 'android-device'))
+        check['id'] = 'android-maestro'
+        self.assertEqual(check['status'], 'deferred')
+        self.assertTrue(evidence_gate(value, CONFIG, self.now)['ready'])
+        self.assertFalse(evidence_gate(value, CONFIG, self.now, release=True)['ready'])
         bad = copy.deepcopy(value)
         bad['verification']['checks'] = [c for c in bad['verification']['checks'] if c['id'] != 'android-maestro']
         self.assertFalse(evidence_gate(bad, CONFIG, self.now)['ready'])
