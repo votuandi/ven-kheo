@@ -1,10 +1,9 @@
 // Lớp quyền duy nhất quyết định tính năng trả phí (quy tắc 9). Màn hình hỏi lớp này, không tự kiểm gói.
 // Gói đã mua lưu đệm trong cài đặt trên máy (SQLite) để dùng khi mất mạng (US-11, AC 5). Mua, khôi phục và
 // đối chiếu với store là US-11 phần 2: phần đó gọi `grant` với các gói store trả về.
-import bundled from '../../config/purchases/default.json';
-
 import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { createPreferenceStore, type PreferenceStore } from '@/core/preferences';
+import { purchaseConfigData } from '@/core/purchase-config';
 
 export const packIds = ['seller', 'all'] as const;
 /** `seller`: gói Người bán. `all`: gói Trọn bộ. */
@@ -57,8 +56,8 @@ export function parsePurchaseConfig(value: unknown): PurchaseConfig | null {
   return { version, placeholder, freeRecordLimit, packs: { seller, all } };
 }
 
-const parsedBundled = parsePurchaseConfig(bundled);
-if (!parsedBundled) throw new Error('config/purchases/default.json sai cấu trúc');
+const parsedBundled = parsePurchaseConfig(purchaseConfigData);
+if (!parsedBundled) throw new Error('src/core/purchase-config.ts sai cấu trúc');
 export const bundledPurchaseConfig: PurchaseConfig = parsedBundled;
 
 /** Số bản ghi tối đa của một module với các gói đang có; `null` là không giới hạn. */

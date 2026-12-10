@@ -1,5 +1,3 @@
-import bundled from '../../config/purchases/default.json';
-
 import {
   ENTITLEMENTS_KEY,
   bundledPurchaseConfig,
@@ -12,6 +10,7 @@ import {
 } from '@/core/entitlements';
 import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { createPreferenceStore } from '@/core/preferences';
+import { purchaseConfigData } from '@/core/purchase-config';
 import { moduleRegistry } from '@/modules';
 
 const config: PurchaseConfig = {
@@ -23,6 +22,8 @@ const config: PurchaseConfig = {
     all: { productId: 'all', modules: 'all' },
   },
 };
+
+const bundled = purchaseConfigData as { packs: { seller: unknown } };
 
 describe('cấu hình gói', () => {
   it('bản đóng gói đọc được, giới hạn miễn phí 3 bản mỗi module và mã sản phẩm còn là giá trị giữ chỗ', () => {

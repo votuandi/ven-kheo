@@ -8,7 +8,7 @@ import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
-import { useSaveGate } from '@/components/save-gate';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { formatFeeDate } from '@/core/fee-table';
 import { fromPriceParams, toAdsParams, toCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';

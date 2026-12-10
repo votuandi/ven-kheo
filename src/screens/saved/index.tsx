@@ -9,7 +9,7 @@ import { GroupLabel } from '@/components/group-label';
 import { ModuleIcon } from '@/components/module-icon';
 import { NameSheet } from '@/components/name-sheet';
 import { RecordRow } from '@/components/record-row';
-import { useSaveGate } from '@/components/save-gate';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { Sheet } from '@/components/sheet';
 import { formatEdited } from '@/core/edited';
 import { t } from '@/core/i18n';

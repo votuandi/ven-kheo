@@ -8,7 +8,7 @@ import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
-import { useSaveGate } from '@/components/save-gate';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { fromCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';

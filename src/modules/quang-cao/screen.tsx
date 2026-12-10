@@ -8,7 +8,7 @@ import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
-import { useSaveGate } from '@/components/save-gate';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { fromAdsParams } from '@/core/handoff';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
