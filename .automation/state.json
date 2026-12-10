@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 252,
+  "generation": 253,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -14,22 +14,20 @@
     },
     "base_sha": "ad82b44e2b9a82ed465781e216dfcdb1fe696a18",
     "branch": "agent/us-09-7bbef097de",
-    "phase": "scope",
+    "phase": "review",
     "pr_number": 19,
     "head_sha": "809da5503f00baea4d88a3ee4846453fc4526a20",
     "evidence_version": 2,
-    "pending": [
-      "android-maestro"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796888909.6321871
+      "expires_at": 1796888963.3751209
     },
-    "updated_at": 1796887109.6321867,
+    "updated_at": 1796887163.3751202,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -499,6 +497,24 @@
             ".agents/evidence/android-build.json"
           ],
           "build_kind": "development"
+        },
+        {
+          "id": "android-maestro",
+          "status": "passed",
+          "tested_head_sha": "809da5503f00baea4d88a3ee4846453fc4526a20",
+          "platform": "android",
+          "command": "python3 scripts/agents/android.py maestro",
+          "summary": "exit 0 in 3293s; 34 log lines",
+          "timestamp": 1796887014.653537,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build @809da5503f00baea4d88a3ee4846453fc4526a20",
+          "artifacts": [
+            ".agents/evidence/logs/android-maestro-809da550-1796883721.log",
+            ".agents/evidence/maestro/junit.xml"
+          ],
+          "build_kind": "development",
+          "runtime": true
         }
       ]
     }
