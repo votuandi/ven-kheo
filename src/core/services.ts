@@ -3,7 +3,9 @@
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { Analytics } from '@/core/analytics';
+import type { Entitlements } from '@/core/entitlements';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
+import type { ImageExport } from '@/core/image-export';
 import type { ModuleRegistry } from '@/core/module-registry';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { RecordStore, SavedRecord } from '@/core/records';
@@ -19,6 +21,10 @@ export type AppServices = {
   feeConfig: FeeConfig;
   /** Cài đặt module nhớ cho lần sau, ví dụ giá công và kho vật tư (US-07). */
   preferences: PreferenceStore;
+  /** Lớp quyền duy nhất cho tính năng trả phí (US-11 nối gói đã mua). */
+  entitlements: Entitlements;
+  /** Chụp, chia sẻ và lưu ảnh kết quả (US-09). */
+  imageExport: ImageExport;
   now: () => number;
 };
 

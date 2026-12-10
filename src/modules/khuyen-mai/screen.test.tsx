@@ -4,9 +4,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { toCostsParams, type CostsHandoff, type RouteParams } from '@/core/handoff';
 import type { SavedRecord } from '@/core/records';
+import { fromShareParams } from '@/core/share';
 import { makeServices } from '@/test/services';
 
 import { KhuyenMaiScreen } from './screen';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
@@ -35,6 +39,38 @@ async function setup(options: { params?: RouteParams; records?: SavedRecord[]; r
 const type = (testID: string, text: string) => fireEvent.changeText(screen.getByTestId(testID), text);
 const chooseType = (name: string) => userEvent.press(screen.getByRole('tab', { name }));
 const fromLaiSan = () => setup({ params: toCostsParams(SHIRT) });
+
+function sharedContent() {
+  const call = mockPush.mock.calls.at(-1)?.[0] as { pathname: string; params: { content: string } };
+  expect(call.pathname).toBe('/share');
+  return fromShareParams(call.params);
+}
+
+describe('Khuyến mãi: chia sẻ kết quả thành ảnh (US-09)', () => {
+  it('AC 1, AC 3: chạm Chia sẻ mở màn xem trước với đúng các con số sau giảm', async () => {
+    await fromLaiSan();
+    await type('khuyen-mai-discount-percent', '20');
+    await userEvent.press(screen.getByTestId('khuyen-mai-share'));
+    const content = sharedContent();
+    expect(content).toMatchObject({
+      moduleId: 'khuyen-mai',
+      title: 'Áo thun cổ tròn',
+      context: 'TikTok Shop · Giảm 20%',
+      headline: { label: 'Lãi mỗi đơn sau giảm', value: '+20.000 đ', loss: false, secondary: { value: '16,7%' } },
+    });
+    expect(content?.lines.map((line) => line.value)).toEqual(['150.000 đ', '120.000 đ', '−100.000 đ', '+47.000 đ']);
+  });
+
+  it('AC 7: sau giảm bị lỗ thì ảnh mang chữ "Lỗ" và dấu trừ', async () => {
+    await fromLaiSan();
+    await type('khuyen-mai-discount-percent', '50');
+    await userEvent.press(screen.getByTestId('khuyen-mai-share'));
+    const headline = sharedContent()?.headline;
+    expect(headline).toMatchObject({ label: 'Lỗ mỗi đơn sau giảm', loss: true });
+    expect(headline?.value).toMatch(/^−/);
+    expect(screen.getByTestId('khuyen-mai-profit-after')).toHaveTextContent(`Lỗ ${headline?.value ?? ''}`);
+  });
+});
 
 describe('Khuyến mãi: màn tính', () => {
   it('AC 1: giảm 20% ra giá 120.000 đ, lãi 47.000 → 20.000 đ, biên lãi 16,7%', async () => {

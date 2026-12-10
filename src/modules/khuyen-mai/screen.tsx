@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +24,7 @@ import {
   parseRateInput,
 } from '@/core/money';
 import type { RecordDraft } from '@/core/records';
+import { toShareParams } from '@/core/share';
 import { useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
@@ -39,6 +41,7 @@ import {
   type CostTexts,
   type DiscountTexts,
 } from './schema';
+import { khuyenMaiShare } from './share';
 
 /** Tên sản phẩm và sàn của số liệu điền sẵn, hiện ở thẻ đầu màn như mockup. */
 type Source = { name?: string; platform?: string };
@@ -47,6 +50,7 @@ type Source = { name?: string; platform?: string };
 export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { analytics, records } = useServices();
   // Mở lại bản ghi Khuyến mãi, hoặc nhận giá và chi phí từ Lãi sàn (AC 6). Mở từ Trang chủ thì để trống.
   const [opened] = useState(() => {
@@ -193,11 +197,32 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
         )}
       </ScrollView>
       {hasResult ? (
-        <View style={{ paddingHorizontal: theme.space.xl, paddingTop: theme.space.sm, paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md) }}>
+        <View
+          style={[
+            styles.row,
+            { gap: theme.space.sm, paddingHorizontal: theme.space.xl, paddingTop: theme.space.sm, paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md) },
+          ]}
+        >
           <Button
             testID="khuyen-mai-save"
             label={t(savedKey === inputsKey ? 'record.savedLabel' : 'modules.khuyen-mai.save')}
             onPress={() => setSaving(true)}
+            style={styles.root}
+          />
+          <Button
+            testID="khuyen-mai-share"
+            variant="outline"
+            label={t('share.open')}
+            // Ảnh dựng từ đúng kết quả đang hiện (US-09, AC 1, AC 3).
+            onPress={() =>
+              router.push({
+                pathname: '/share',
+                params: toShareParams(
+                  khuyenMaiShare({ result, type, detail: detail(), platform: opened?.source.platform, name: current?.name ?? opened?.source.name }),
+                ),
+              })
+            }
+            style={styles.shareButton}
           />
         </View>
       ) : null}
@@ -447,6 +472,7 @@ const styles = StyleSheet.create({
   labelCell: { flex: 1.2 },
   cell: { flex: 1, textAlign: 'right' },
   number: { fontVariant: ['tabular-nums'] },
+  shareButton: { width: 120 },
   track: { position: 'absolute', left: 0, right: 0 },
   fill: { position: 'absolute', left: 0 },
 });

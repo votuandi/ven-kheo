@@ -12,6 +12,7 @@ import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatDecimal, formatMoney, formatPercent, parseDecimalInput, parseMoneyOrZero } from '@/core/money';
 import { usePreference, useServices } from '@/core/services';
+import { toShareParams } from '@/core/share';
 import { fontFamilies, useTheme } from '@/theme';
 
 import type { GiaHandmadeResult } from './calc';
@@ -20,6 +21,7 @@ import { applyItem, productsUsing, readLibrary, repricedDraft, upsertLibrary } f
 import { MaterialSheet, type UpdateQuestion } from './material-sheet';
 import { computeGiaHandmade, draftOf, fromRecordInputs, lineCostOf, readSettings, rememberField, textsFromSettings, toRecordInputs } from './record';
 import { FIELDS, LIBRARY_KEY, MODULE_ID, SETTINGS_KEY, type Field, type LibraryItem, type MaterialLine, type Texts } from './schema';
+import { giaHandmadeShare } from './share';
 
 /** Dòng đang mở trong tấm nhập: số thứ tự, hoặc `'new'` khi thêm dòng mới. */
 type Editing = number | 'new';
@@ -190,6 +192,20 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
         bottomInset={insets.bottom}
         saved={savedKey === inputsKey}
         onSave={() => setSaving(true)}
+        // Ảnh dựng từ đúng kết quả đang hiện (US-09, AC 1, AC 3).
+        onShare={() =>
+          router.push({
+            pathname: '/share',
+            params: toShareParams(
+              giaHandmadeShare({
+                result,
+                wholesaleFactor: formatDecimal(parseDecimalInput(texts.wholesaleFactor) ?? 0),
+                retailFactor: formatDecimal(parseDecimalInput(texts.retailFactor) ?? 0),
+                name: current?.name,
+              }),
+            ),
+          })
+        }
         // Mở Lãi sàn với giá vốn và giá lẻ, qua tham số điều hướng (AC 9).
         onLaiSan={() =>
           router.push({
@@ -254,11 +270,12 @@ type PricesProps = {
   bottomInset: number;
   saved: boolean;
   onSave: () => void;
+  onShare: () => void;
   onLaiSan: () => void;
 };
 
 /** Khối kết quả dính đáy (mockup): giá vốn, rồi giá sỉ và giá lẻ cạnh nhau kèm lãi (AC 1, AC 2). */
-function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onLaiSan }: PricesProps) {
+function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onShare, onLaiSan }: PricesProps) {
   const theme = useTheme();
   const muted = { color: theme.colors.onPrimaryMuted };
   const factor = (text: string) => formatDecimal(parseDecimalInput(text) ?? 0);
@@ -305,8 +322,9 @@ function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onLaiSan
           </View>
           <View style={[styles.row, { gap: theme.space.sm }]}>
             <Button testID="gia-handmade-save" variant="outlineOnPrimary" label={t(saved ? 'record.savedLabel' : 'record.save')} onPress={onSave} style={{ width: 96 }} />
-            <Button testID="gia-handmade-lai-san" variant="outlineOnPrimary" label={t('modules.gia-handmade.toLaiSan')} onPress={onLaiSan} style={styles.root} />
+            <Button testID="gia-handmade-share" variant="outlineOnPrimary" label={t('share.open')} onPress={onShare} style={{ width: 96 }} />
           </View>
+          <Button testID="gia-handmade-lai-san" variant="outlineOnPrimary" label={t('modules.gia-handmade.toLaiSan')} onPress={onLaiSan} />
         </>
       ) : (
         <Text testID="gia-handmade-need-inputs" style={[theme.type.bodyStrong, { color: theme.colors.onPrimary }]}>

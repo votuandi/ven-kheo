@@ -95,7 +95,18 @@ appId: com.venkheo.app
 - assertVisible: "Lưu đè"
 - assertVisible: "Lưu thành bản mới"
 - tapOn: "Lưu đè"
+- extendedWaitUntil:
+    notVisible:
+      id: "save-sheet-overwrite"
+    timeout: 5000
 - back
+# Bàn phím của ô tên có thể còn mở sau khi tấm lưu đóng: lần quay lại đầu chỉ đóng bàn phím.
+- runFlow:
+    when:
+      visible:
+        id: "lai-san-result"
+    commands:
+      - back
 - assertVisible: "Ao Thun Co Tron"
 # Lưu đè: vẫn một bản ghi, con số mới.
 - assertVisible:

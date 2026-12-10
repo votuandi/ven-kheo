@@ -2,8 +2,10 @@
 import type { ReactNode } from 'react';
 
 import { createLocalAnalytics } from '@/core/analytics';
+import { freeEntitlements } from '@/core/entitlements';
 import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
+import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
 import { createPreferenceStore } from '@/core/preferences';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
@@ -31,6 +33,16 @@ export function makeFeeConfig(initial: Partial<FeeState> = {}) {
   return { config, update, refresh };
 }
 
+/** Xuất ảnh giả: chụp trả một đường dẫn cố định, lưu được phép trừ khi test đổi. */
+export function makeImageExport(): jest.Mocked<ImageExport> {
+  return {
+    capture: jest.fn<ReturnType<ImageExport['capture']>, Parameters<ImageExport['capture']>>(async () => 'file:///tmp/ket-qua.png'),
+    share: jest.fn<Promise<void>, [string]>(async () => {}),
+    save: jest.fn<ReturnType<ImageExport['save']>, [string]>(async () => 'saved'),
+    openSettings: jest.fn<Promise<void>, []>(async () => {}),
+  };
+}
+
 export function makeServices(
   overrides: Partial<Omit<AppServices, 'modules' | 'records'>> & {
     modules?: readonly ModuleDefinition[];
@@ -47,6 +59,8 @@ export function makeServices(
     analytics,
     feeConfig: makeFeeConfig(fees).config,
     preferences: createPreferenceStore(createMemoryKeyValueStore()),
+    entitlements: freeEntitlements,
+    imageExport: makeImageExport(),
     now: () => 0,
     ...rest,
   } satisfies AppServices;

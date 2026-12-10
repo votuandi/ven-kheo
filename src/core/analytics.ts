@@ -9,6 +9,8 @@ export type AnalyticsEvents = {
   fee_config_rejected: { reason: 'schema' | 'version' };
   /** Người dùng lưu một bản ghi, mới hay lưu đè (US-08, AC 10). Không mang tên sản phẩm hay số tiền. */
   record_saved: { module: string };
+  /** Người dùng gửi ảnh kết quả qua bảng chia sẻ hoặc lưu vào thư viện (US-09, AC 8). Không mang nội dung ảnh. */
+  result_shared: { module: string; kind: 'share' | 'save' };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

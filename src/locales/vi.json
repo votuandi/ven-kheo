@@ -188,6 +188,18 @@
         "percent": "Giảm {rate}",
         "amount": "Giảm {amount}",
         "buyXgetY": "Mua {x} tặng {y}"
+      },
+      "share": {
+        "profit": "Lãi mỗi đơn sau giảm",
+        "loss": "Lỗ mỗi đơn sau giảm",
+        "orderProfit": "Lãi cả đơn sau giảm",
+        "orderLoss": "Lỗ cả đơn sau giảm",
+        "priceBefore": "Giá gốc",
+        "priceAfter": "Giá sau giảm",
+        "orderRevenueBefore": "Doanh thu cả đơn trước giảm",
+        "orderRevenueAfter": "Doanh thu cả đơn sau giảm",
+        "totalCost": "Tổng chi phí sau giảm",
+        "profitBefore": "Lãi trước giảm"
       }
     },
     "quang-cao": {
@@ -307,6 +319,18 @@
         "updateHint": "Giá {name} trong kho đã đổi. {count} sản phẩm đã lưu đang dùng giá cũ.",
         "update": "Cập nhật {count} sản phẩm",
         "keep": "Giữ giá cũ ở các sản phẩm đó"
+      },
+      "share": {
+        "retail": "Giá lẻ · ×{factor}",
+        "wholesale": "Giá sỉ · ×{factor}",
+        "margin": "Biên lãi",
+        "wholesaleProfit": "Lãi giá sỉ",
+        "wholesaleLoss": "Lỗ giá sỉ",
+        "retailProfit": "Lãi giá lẻ",
+        "retailLoss": "Lỗ giá lẻ",
+        "materials": "Vật tư",
+        "labor": "Công làm",
+        "overhead": "Chi phí chung"
       }
     },
     "gia-von-mon": {
@@ -349,5 +373,30 @@
     "saveNew": "Lưu thành bản mới",
     "cancel": "Hủy",
     "close": "Đóng"
+  },
+  "share": {
+    "open": "Chia sẻ",
+    "title": "Chia sẻ kết quả",
+    "close": "Đóng",
+    "preview": "Ảnh kết quả xem trước",
+    "otherCosts": "Chi phí khác",
+    "footer": "Tính bằng Vén Khéo",
+    "hideCost": "Ẩn giá vốn",
+    "hideCostHint": "Gộp giá vốn vào “Chi phí khác”",
+    "removeLogo": "Bỏ logo Vén Khéo",
+    "removeLogoLocked": "Có trong gói Người bán",
+    "removeLogoHint": "Ảnh không còn dòng “Tính bằng Vén Khéo”",
+    "locked": "Đang khóa",
+    "share": "Chia sẻ",
+    "save": "Lưu ảnh",
+    "saved": "Đã lưu ảnh vào thư viện.",
+    "failed": "Chưa tạo được ảnh. Thử lại.",
+    "denied": "Vén Khéo chưa có quyền lưu ảnh. Mở Cài đặt, chọn Quyền rồi bật Ảnh.",
+    "openSettings": "Mở Cài đặt",
+    "platformFees": "Phí sàn"
+  },
+  "purchase": {
+    "title": "Mua gói",
+    "pending": "Màn mua gói đang được làm. Bản hiện tại dùng miễn phí."
   }
 }

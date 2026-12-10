@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { SavedRecord } from '@/core/records';
+import { fromShareParams, hideCost } from '@/core/share';
 import { makeServices } from '@/test/services';
 
 import { draftOf, fromRecordInputs } from './record';
@@ -56,6 +57,61 @@ async function candle() {
 }
 
 const text = (testID: string) => screen.getByTestId(testID);
+
+function sharedContent() {
+  const call = mockPush.mock.calls.at(-1)?.[0] as { pathname: string; params: { content: string } };
+  expect(call.pathname).toBe('/share');
+  const content = fromShareParams(call.params);
+  if (!content) throw new Error('Nội dung chia sẻ sai dạng');
+  return content;
+}
+
+describe('Giá handmade: chia sẻ kết quả thành ảnh (US-09)', () => {
+  beforeEach(() => mockPush.mockClear());
+
+  it('chưa có kết quả thì chưa có nút Chia sẻ', async () => {
+    await setup();
+    expect(screen.queryByTestId('gia-handmade-share')).toBeNull();
+  });
+
+  it('AC 1, AC 3: chạm Chia sẻ mở màn xem trước với đúng giá sỉ, giá lẻ, lãi và các khoản chi phí', async () => {
+    await setup();
+    await candle();
+    await userEvent.press(text('gia-handmade-share'));
+    const content = sharedContent();
+    expect(content).toMatchObject({
+      moduleId: 'gia-handmade',
+      title: 'Giá handmade',
+      headline: { label: 'Giá lẻ · ×2', value: '213.000 đ', loss: false, secondary: { label: 'Biên lãi', value: '49,9%' } },
+    });
+    expect(content.lines.map((line) => [line.label, line.value])).toEqual([
+      ['Giá sỉ · ×1,5', '160.000 đ'],
+      ['Lãi giá sỉ', '+53.300 đ'],
+      ['Lãi giá lẻ', '+106.300 đ'],
+      ['Vật tư', '−77.000 đ'],
+      ['Công làm', '−20.000 đ'],
+      ['Chi phí chung', '−9.700 đ'],
+    ]);
+    // AC 4: ẩn giá vốn thì không còn dòng vật tư; chi phí gộp lại đúng bằng giá vốn, giá và lãi không đổi.
+    const hidden = hideCost(content.lines, 'Chi phí khác');
+    expect(hidden.map((line) => [line.label, line.value])).toEqual([
+      ['Giá sỉ · ×1,5', '160.000 đ'],
+      ['Lãi giá sỉ', '+53.300 đ'],
+      ['Lãi giá lẻ', '+106.300 đ'],
+      ['Chi phí khác', '−106.700 đ'],
+    ]);
+  });
+
+  it('AC 7: giá lẻ dưới giá vốn thì ảnh mang chữ "Lỗ" và dấu trừ', async () => {
+    await setup();
+    await candle();
+    await type('gia-handmade-retailFactor', '0,5');
+    await userEvent.press(text('gia-handmade-share'));
+    const content = sharedContent();
+    expect(content.headline.loss).toBe(true);
+    expect(content.lines.find((line) => line.key === 'retail-profit')).toMatchObject({ label: 'Lỗ giá lẻ', value: expect.stringMatching(/^−/) });
+  });
+});
 
 describe('Giá handmade: màn tính', () => {
   it('chưa có vật tư và công thì hướng dẫn nhập, chưa có giá', async () => {

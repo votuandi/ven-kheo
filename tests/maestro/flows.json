@@ -139,5 +139,20 @@
     "src/core/money.ts",
     "src/locales/vi.json",
     "src/theme.ts"
+  ],
+  "flows/share-image.yaml": [
+    "src/screens/share/",
+    "src/screens/purchase/",
+    "src/components/share-card.tsx",
+    "src/core/share.ts",
+    "src/core/image-export.ts",
+    "src/core/entitlements.ts",
+    "src/app/share.tsx",
+    "src/app/purchase.tsx",
+    "src/modules/lai-san/",
+    "src/locales/vi.json",
+    "src/theme.ts",
+    "app.config.ts",
+    "package.json"
   ]
 }

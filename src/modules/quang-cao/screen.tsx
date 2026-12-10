@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,17 +13,20 @@ import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatRatio, formatSignedMoney, parseMoney } from '@/core/money';
 import type { RecordDraft } from '@/core/records';
+import { toShareParams } from '@/core/share';
 import { useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
 import type { CampaignStatus, QuangCaoResult } from './calc';
 import { computeQuangCao, fromRecordInputs, headlineOf, textsFromHandoff, toRecordInputs } from './record';
 import { EMPTY_TEXTS, FIELDS, MODULE_ID, type Field, type QuangCaoTexts } from './schema';
+import { quangCaoShare } from './share';
 
 /** Màn Quảng cáo (US-06): ROAS hòa vốn, chi tối đa mỗi đơn, ROAS mục tiêu và kiểm chiến dịch đang chạy. */
 export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { analytics, records } = useServices();
   // Mở lại bản ghi Quảng cáo, hoặc nhận giá bán và lãi trước quảng cáo từ Lãi sàn. Mở từ Trang chủ thì để trống.
   const [opened] = useState(() => {
@@ -135,12 +139,40 @@ export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
         ) : null}
       </ScrollView>
       {hasResult ? (
-        <View style={{ paddingHorizontal: theme.space.xl, paddingTop: theme.space.sm, paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md) }}>
+        <View
+          style={[
+            styles.row,
+            { gap: theme.space.sm, paddingHorizontal: theme.space.xl, paddingTop: theme.space.sm, paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md) },
+          ]}
+        >
           <Button
             testID="quang-cao-save"
             label={t(savedKey === inputsKey ? 'record.savedLabel' : 'modules.quang-cao.save')}
             onPress={() => setSaving(true)}
+            style={styles.root}
           />
+          {showDetails ? (
+            <Button
+              testID="quang-cao-share"
+              variant="outline"
+              label={t('share.open')}
+              // Ảnh dựng từ đúng kết quả đang hiện (US-09, AC 1, AC 3); lỗ trước quảng cáo thì chưa có kết quả để gửi.
+              onPress={() =>
+                router.push({
+                  pathname: '/share',
+                  params: toShareParams(
+                    quangCaoShare({
+                      result,
+                      price: parseMoney(texts.price) ?? 0,
+                      profitBeforeAds: parseMoney(texts.profitBeforeAds) ?? 0,
+                      name: current?.name ?? opened?.sourceName,
+                    }),
+                  ),
+                })
+              }
+              style={styles.shareButton}
+            />
+          ) : null}
         </View>
       ) : null}
       <NameSheet
@@ -267,4 +299,5 @@ const styles = StyleSheet.create({
   stretch: { alignItems: 'stretch' },
   number: { fontVariant: ['tabular-nums'] },
   tall: { lineHeight: 42 },
+  shareButton: { width: 120 },
 });
