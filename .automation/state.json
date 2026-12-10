@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 281,
+  "generation": 282,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -14,22 +14,20 @@
     },
     "base_sha": "ad82b44e2b9a82ed465781e216dfcdb1fe696a18",
     "branch": "agent/us-09-7bbef097de",
-    "phase": "paused",
+    "phase": "ci",
     "pr_number": 19,
     "head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
     "evidence_version": 2,
-    "pending": [
-      "android-maestro"
-    ],
+    "pending": [],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796893841.5015543
+      "expires_at": 1796893860.4242573
     },
-    "updated_at": 1796892041.501553,
+    "updated_at": 1796892060.4242563,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -135,14 +133,17 @@
         {
           "id": "android-maestro",
           "type": "android-maestro",
-          "gate": "development",
+          "gate": "release",
           "platform": "android",
           "ac_ids": [
             "US-09-AC1",
+            "US-09-AC2",
             "US-09-AC3",
             "US-09-AC4",
             "US-09-AC5",
-            "US-09-AC6"
+            "US-09-AC6",
+            "US-09-AC7",
+            "US-09-AC8"
           ]
         },
         {
@@ -300,7 +301,7 @@
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1796891315.761861,
+          "timestamp": 1796892044.698168,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -311,13 +312,30 @@
           "deadline": "before_release"
         },
         {
+          "id": "android-maestro",
+          "status": "deferred",
+          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "platform": "android",
+          "command": "not run (deferred)",
+          "summary": "Deferred to release: android-maestro on android native runtime.",
+          "timestamp": 1796892044.698176,
+          "os": "not run (deferred)",
+          "device": "not run (deferred)",
+          "build": "not run (deferred)",
+          "artifacts": [],
+          "reason": "owner tests UI by hand, 2026-12-10",
+          "method": "Run the mapped AC on android native runtime with a development build of the recorded head.",
+          "completion_condition": "android-maestro passed with artifacts for every mapped AC.",
+          "deadline": "before_release"
+        },
+        {
           "id": "ios-build",
           "status": "deferred",
           "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1796891315.7618713,
+          "timestamp": 1796892044.6981845,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -335,7 +353,7 @@
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1796891315.7618768,
+          "timestamp": 1796892044.698187,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -353,7 +371,7 @@
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1796891315.7618802,
+          "timestamp": 1796892044.6981893,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -371,7 +389,7 @@
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1796891315.7618818,
+          "timestamp": 1796892044.6981916,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
