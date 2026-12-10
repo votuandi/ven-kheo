@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 283,
+  "generation": 284,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -16,7 +16,7 @@
     "branch": "agent/us-09-7bbef097de",
     "phase": "ci",
     "pr_number": 19,
-    "head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+    "head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
     "evidence_version": 2,
     "pending": [],
     "definition_of_done": false,
@@ -25,17 +25,25 @@
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796893886.4809055
+      "expires_at": 1796893971.5595515
     },
-    "updated_at": 1796892086.4809048,
+    "updated_at": 1796892171.5595503,
     "unresolved_failures": [],
+    "next_action": "Owner merges tooling PR 20 (android-maestro -> release gate). Then: story-worker reruns workflow.py plan + checkpoint at 9f7cb62 so android-maestro is seeded deferred, run gate, merge PR 19 (review round 2 passed, CI green).",
     "plan": {
       "policy_version": 2,
       "changed_files": [
+        ".claude/agents/story-worker.md",
+        ".codex/agents/story-worker.toml",
         "app.config.ts",
+        "config/agents/subagents/story-worker.md",
+        "config/agents/workflow.json",
+        "docs/agents/playbooks/evidence-contract.md",
+        "docs/agents/verification.md",
         "docs/backlog.md",
         "package-lock.json",
         "package.json",
+        "scripts/agents/test_workflow.py",
         "src/app/_layout.tsx",
         "src/app/purchase.tsx",
         "src/app/share.tsx",
@@ -292,16 +300,16 @@
       ]
     },
     "verification": {
-      "head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+      "head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1796892044.698168,
+          "timestamp": 1796892089.2362888,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -314,11 +322,11 @@
         {
           "id": "android-maestro",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-maestro on android native runtime.",
-          "timestamp": 1796892044.698176,
+          "timestamp": 1796892089.2362957,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -331,11 +339,11 @@
         {
           "id": "ios-build",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1796892044.6981845,
+          "timestamp": 1796892089.2363036,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -349,11 +357,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1796892044.698187,
+          "timestamp": 1796892089.2363062,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -367,11 +375,11 @@
         {
           "id": "ios-native-runtime",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1796892044.6981893,
+          "timestamp": 1796892089.2363083,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -385,11 +393,11 @@
         {
           "id": "ios-runtime",
           "status": "deferred",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1796892044.6981916,
+          "timestamp": 1796892089.2363105,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -403,133 +411,126 @@
         {
           "id": "typecheck",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npm run typecheck",
-          "summary": "exit 0 in 4s; 4 log lines",
-          "timestamp": 1796891320.1966875,
+          "summary": "exit 0 in 3s; 4 log lines",
+          "timestamp": 1796892100.879807,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/typecheck-9f7cb62e-1796891315.log"
+            ".agents/evidence/logs/typecheck-2d88271b-1796892097.log"
           ]
         },
         {
           "id": "lint",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npm run lint",
           "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1796891322.3616965,
+          "timestamp": 1796892102.586452,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/lint-9f7cb62e-1796891320.log"
+            ".agents/evidence/logs/lint-2d88271b-1796892100.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npx jest --silent",
-          "summary": "exit 0 in 25s; 5 log lines",
-          "timestamp": 1796891347.5815341,
+          "summary": "exit 0 in 21s; 5 log lines",
+          "timestamp": 1796892124.111309,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/unit-9f7cb62e-1796891322.log"
+            ".agents/evidence/logs/unit-2d88271b-1796892102.log"
           ]
         },
         {
           "id": "component",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npx jest src/screens src/components src/modules/lai-san/screen.test.tsx src/modules/khuyen-mai/screen.test.tsx src/modules/quang-cao/screen.test.tsx src/modules/gia-handmade/screen.test.tsx --silent",
-          "summary": "exit 0 in 22s; 5 log lines",
-          "timestamp": 1796891369.6051364,
+          "summary": "exit 0 in 21s; 5 log lines",
+          "timestamp": 1796892145.5856109,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/component-9f7cb62e-1796891347.log"
+            ".agents/evidence/logs/component-2d88271b-1796892124.log"
           ]
         },
         {
           "id": "fixtures",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npx jest src/test src/modules/lai-san/screen.test.tsx src/modules/gia-handmade/screen.test.tsx -t US-09 --silent",
           "summary": "exit 0 in 7s; 5 log lines",
-          "timestamp": 1796891376.3477442,
+          "timestamp": 1796892152.386192,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/fixtures-9f7cb62e-1796891369.log"
+            ".agents/evidence/logs/fixtures-2d88271b-1796892145.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "npx jest src/core/share.test.ts -t 'bất biến' --silent",
           "summary": "exit 0 in 2s; 5 log lines",
-          "timestamp": 1796891378.37796,
+          "timestamp": 1796892154.6615765,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/invariants-9f7cb62e-1796891376.log"
+            ".agents/evidence/logs/invariants-2d88271b-1796892152.log"
           ]
         },
         {
           "id": "agent-tests",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "host",
           "command": "bash -c 'python3 scripts/agents/verify.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && npx expo install --check'",
-          "summary": "exit 0 in 3s; 47 log lines",
-          "timestamp": 1796891381.712158,
+          "summary": "exit 0 in 3s; 48 log lines",
+          "timestamp": 1796892158.011061,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@9f7cb62eab01",
+          "build": "source@2d88271b9dc8",
           "artifacts": [
-            ".agents/evidence/logs/agent-tests-9f7cb62e-1796891378.log"
+            ".agents/evidence/logs/agent-tests-2d88271b-1796892154.log"
           ]
         },
         {
           "id": "android-build",
           "status": "passed",
-          "tested_head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "tested_head_sha": "2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "platform": "android",
           "command": "python3 scripts/agents/android.py build",
           "summary": "exit 0 in 3s; 1 log lines",
-          "timestamp": 1796891384.913243,
+          "timestamp": 1796892161.1123352,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "emulator-5554",
-          "build": "development build @9f7cb62eab01f0c494d910fff8309416a1af2505",
+          "build": "development build @2d88271b9dc81738fccd5b353cf2b99fa80d5bdb",
           "artifacts": [
-            ".agents/evidence/logs/android-build-9f7cb62e-1796891381.log",
+            ".agents/evidence/logs/android-build-2d88271b-1796892158.log",
             ".agents/evidence/android-build.json"
           ],
           "build_kind": "development"
         }
       ]
-    },
-    "next_action": "Owner merges tooling PR 20 (android-maestro -> release gate). Then: story-worker reruns workflow.py plan + checkpoint at 9f7cb62 so android-maestro is seeded deferred, run gate, merge PR 19 (review round 2 passed, CI green).",
-    "review": {
-      "head_sha": "9f7cb62eab01f0c494d910fff8309416a1af2505",
-      "status": "passed",
-      "kind": "independent",
-      "blocking_findings": []
     }
   },
   "history": [
