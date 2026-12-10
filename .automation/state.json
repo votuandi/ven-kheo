@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 234,
+  "generation": 235,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -16,10 +16,9 @@
     "branch": "agent/us-09-7bbef097de",
     "phase": "scope",
     "pr_number": 19,
-    "head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+    "head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
     "evidence_version": 2,
     "pending": [
-      "android-build",
       "android-maestro"
     ],
     "definition_of_done": false,
@@ -28,14 +27,15 @@
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796880719.9830267
+      "expires_at": 1796881127.1351388
     },
-    "updated_at": 1796878919.9830253,
+    "updated_at": 1796879327.1351378,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
       "changed_files": [
         "app.config.ts",
+        "docs/backlog.md",
         "package-lock.json",
         "package.json",
         "src/app/_layout.tsx",
@@ -71,7 +71,8 @@
         "android_native",
         "ios_native",
         "logic",
-        "shared_ui"
+        "shared_ui",
+        "tooling"
       ],
       "ac_ids": [
         "US-09-AC1",
@@ -84,6 +85,22 @@
         "US-09-AC8"
       ],
       "checks": [
+        {
+          "id": "agent-tests",
+          "type": "agent-tests",
+          "gate": "development",
+          "platform": "host",
+          "ac_ids": [
+            "US-09-AC1",
+            "US-09-AC2",
+            "US-09-AC3",
+            "US-09-AC4",
+            "US-09-AC5",
+            "US-09-AC6",
+            "US-09-AC7",
+            "US-09-AC8"
+          ]
+        },
         {
           "id": "android-build",
           "type": "android-build",
@@ -269,16 +286,16 @@
       ]
     },
     "verification": {
-      "head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+      "head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
       "checks": [
         {
           "id": "android-device",
           "status": "deferred",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "android",
           "command": "not run (deferred)",
           "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1796878718.3801053,
+          "timestamp": 1796879251.273952,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -291,11 +308,11 @@
         {
           "id": "ios-build",
           "status": "deferred",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-build on ios native runtime.",
-          "timestamp": 1796878718.3801162,
+          "timestamp": 1796879251.2739718,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -309,11 +326,11 @@
         {
           "id": "ios-device",
           "status": "deferred",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1796878718.3801222,
+          "timestamp": 1796879251.2739892,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -327,11 +344,11 @@
         {
           "id": "ios-native-runtime",
           "status": "deferred",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-native-runtime on ios native runtime.",
-          "timestamp": 1796878718.380125,
+          "timestamp": 1796879251.2739944,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -345,11 +362,11 @@
         {
           "id": "ios-runtime",
           "status": "deferred",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "ios",
           "command": "not run (deferred)",
           "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1796878718.380127,
+          "timestamp": 1796879251.2739983,
           "os": "not run (deferred)",
           "device": "not run (deferred)",
           "build": "not run (deferred)",
@@ -363,92 +380,124 @@
         {
           "id": "typecheck",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npm run typecheck",
-          "summary": "exit 0 in 3s; 4 log lines",
-          "timestamp": 1796878737.2742274,
+          "summary": "exit 0 in 4s; 4 log lines",
+          "timestamp": 1796879262.7847824,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/typecheck-72e06ed0-1796878734.log"
+            ".agents/evidence/logs/typecheck-44f098c9-1796879258.log"
           ]
         },
         {
           "id": "lint",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npm run lint",
           "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1796878738.8877547,
+          "timestamp": 1796879264.7494113,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/lint-72e06ed0-1796878737.log"
+            ".agents/evidence/logs/lint-44f098c9-1796879262.log"
           ]
         },
         {
           "id": "unit",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npx jest --silent",
-          "summary": "exit 0 in 19s; 5 log lines",
-          "timestamp": 1796878757.7999294,
+          "summary": "exit 0 in 21s; 5 log lines",
+          "timestamp": 1796879286.3306093,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/unit-72e06ed0-1796878738.log"
+            ".agents/evidence/logs/unit-44f098c9-1796879264.log"
           ]
         },
         {
           "id": "component",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npx jest src/screens src/components src/modules/lai-san/screen.test.tsx src/modules/khuyen-mai/screen.test.tsx src/modules/quang-cao/screen.test.tsx --silent",
-          "summary": "exit 0 in 14s; 5 log lines",
-          "timestamp": 1796878772.0469055,
+          "summary": "exit 0 in 15s; 5 log lines",
+          "timestamp": 1796879301.8819957,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/component-72e06ed0-1796878757.log"
+            ".agents/evidence/logs/component-44f098c9-1796879286.log"
           ]
         },
         {
           "id": "fixtures",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npx jest src/test src/modules/lai-san/screen.test.tsx -t US-09 --silent",
-          "summary": "exit 0 in 3s; 5 log lines",
-          "timestamp": 1796878775.3072855,
+          "summary": "exit 0 in 4s; 5 log lines",
+          "timestamp": 1796879306.2634091,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/fixtures-72e06ed0-1796878772.log"
+            ".agents/evidence/logs/fixtures-44f098c9-1796879301.log"
           ]
         },
         {
           "id": "invariants",
           "status": "passed",
-          "tested_head_sha": "72e06ed04cff2f11ff68ba3b81c1884407487134",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
           "platform": "host",
           "command": "npx jest src/core/share.test.ts -t 'bất biến' --silent",
           "summary": "exit 0 in 2s; 5 log lines",
-          "timestamp": 1796878777.1504092,
+          "timestamp": 1796879308.8583488,
           "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
           "device": "host",
-          "build": "source@72e06ed04cff",
+          "build": "source@44f098c968b0",
           "artifacts": [
-            ".agents/evidence/logs/invariants-72e06ed0-1796878775.log"
+            ".agents/evidence/logs/invariants-44f098c9-1796879306.log"
           ]
+        },
+        {
+          "id": "agent-tests",
+          "status": "passed",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
+          "platform": "host",
+          "command": "bash -c 'python3 scripts/agents/verify.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && npx expo install --check'",
+          "summary": "exit 0 in 4s; 47 log lines",
+          "timestamp": 1796879312.76739,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "host",
+          "build": "source@44f098c968b0",
+          "artifacts": [
+            ".agents/evidence/logs/agent-tests-44f098c9-1796879308.log"
+          ]
+        },
+        {
+          "id": "android-build",
+          "status": "passed",
+          "tested_head_sha": "44f098c968b070695ea8d384e9ee4ede00eb52d5",
+          "platform": "android",
+          "command": "python3 scripts/agents/android.py build",
+          "summary": "exit 0 in 5s; 1 log lines",
+          "timestamp": 1796879317.5892777,
+          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+          "device": "emulator-5554",
+          "build": "development build @44f098c968b070695ea8d384e9ee4ede00eb52d5",
+          "artifacts": [
+            ".agents/evidence/logs/android-build-44f098c9-1796879312.log",
+            ".agents/evidence/android-build.json"
+          ],
+          "build_kind": "development"
         }
       ]
     }
