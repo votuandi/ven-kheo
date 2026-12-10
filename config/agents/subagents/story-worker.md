@@ -12,7 +12,7 @@ Brief gồm: task id và tiêu đề, story và số AC thuộc lần này, nhá
 
 Chỉ đọc những gì task cần, mỗi thứ một lần:
 
-1. `docs/agents/rules.md` và `docs/agents/playbooks/story-delivery.md`. Có màn hình hoặc Maestro thì thêm `docs/agents/verification.md`.
+1. `docs/agents/rules.md` và `docs/agents/playbooks/story-delivery.md`. Có màn hình thì thêm `docs/agents/verification.md`. Không chạy hay viết luồng Maestro (chủ dự án tự kiểm giao diện, từ 2026-12-10); kiểm màn hình bằng test thành phần.
 2. Đúng tệp `docs/stories/US-XX.md`. Chỉ các AC trong brief là phạm vi lần này.
 3. Một playbook theo lĩnh vực (calc-correctness, new-module, ui-and-design, purchases). Thêm playbook thứ hai chỉ khi diff thật sự chạm lĩnh vực đó.
 4. Giao diện: mockup HTML của đúng màn đó và `design/tokens.json`. Chỉ mở ảnh PNG khi HTML không rõ bố cục.
