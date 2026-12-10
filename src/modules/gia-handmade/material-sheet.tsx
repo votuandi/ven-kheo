@@ -1,6 +1,6 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
@@ -35,6 +35,23 @@ type Props = {
 const MAX_SUGGESTIONS = 4;
 /** Phần chiều cao màn tấm nhập được chiếm; phần còn lại cuộn. */
 const MAX_HEIGHT = 0.72;
+/** Phần màn chừa cho tiêu đề tấm và mép trên khi bàn phím đang mở. */
+const KEYBOARD_GAP = 140;
+
+/** Chiều cao bàn phím đang mở trên Android; iOS đã có KeyboardAvoidingView của tấm trượt nên luôn 0. */
+function useAndroidKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const show = Keyboard.addListener('keyboardDidShow', (event) => setHeight(event.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
+}
 
 /** Tấm thêm hoặc sửa một dòng vật tư: tên (chọn từ kho), giá và lượng cả gói, lượng dùng cho một sản phẩm. */
 export function MaterialSheet({ visible, line, library, question, onDone, onDelete, onAnswer, onClose }: Props) {
@@ -79,6 +96,7 @@ function lineOf(draft: Draft): MaterialLine | null {
 function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 'library' | 'onDone' | 'onDelete'>) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
+  const keyboard = useAndroidKeyboardHeight();
   const [draft, setDraft] = useState(() => draftOf(line));
   const complete = lineOf(draft);
   const cost = complete ? calcMaterialLine(complete).lineCost : null;
@@ -102,7 +120,12 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
     setDraft((prev) => ({ ...prev, packUnit: unit, usedUnit: compatibleUnits(unit).includes(prev.usedUnit) ? prev.usedUnit : unit }));
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={[styles.scroll, { maxHeight: height * MAX_HEIGHT }]} contentContainerStyle={{ gap: theme.space.md }}>
+    <>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        style={[styles.scroll, { maxHeight: Math.min(height * MAX_HEIGHT, height - keyboard - KEYBOARD_GAP) }]}
+        contentContainerStyle={{ gap: theme.space.md }}
+      >
       <GlassCard>
         <View style={{ minHeight: theme.size.rowMinHeight, justifyContent: 'center', gap: theme.space.xxs, paddingVertical: theme.space.sm }}>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.gia-handmade.sheet.name')}</Text>
@@ -206,7 +229,10 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
       </View>
       <Button testID="material-sheet-done" label={t('modules.gia-handmade.sheet.done')} disabled={!complete} onPress={() => complete && onDone(complete)} />
       {line ? <Button testID="material-sheet-delete" variant="outline" label={t('modules.gia-handmade.sheet.delete')} onPress={onDelete} /> : null}
-    </ScrollView>
+      </ScrollView>
+      {/* Tấm trượt là Modal tràn viền: Android không co cửa sổ khi bàn phím mở, nên chừa chỗ để ô nhập không bị che. */}
+      <View style={{ height: keyboard }} />
+    </>
   );
 }
 

@@ -1,4 +1,5 @@
 # US-07 AC 1, 2, 3, 9: nến thơm 200 g từ Trang chủ, rồi mở Lãi sàn với giá vốn và giá lẻ.
+# Tấm nhập vật tư không ẩn bàn phím (Maestro không ẩn được bàn phím số trong Modal): cuộn tới ô và nút.
 appId: com.venkheo.app
 ---
 - runFlow: ../common/launch.yaml
@@ -23,14 +24,19 @@ appId: com.venkheo.app
 - tapOn:
     id: "material-sheet-packSize"
 - inputText: "1"
-- tapOn:
-    id: "material-sheet-used"
-- inputText: "200"
-- hideKeyboard
-# Đơn vị gói: "kg" đầu tiên thuộc thanh đơn vị gói; lượng dùng giữ g.
+# Đơn vị gói kg: "kg" đầu tiên thuộc thanh đơn vị gói; lượng dùng giữ g.
 - tapOn:
     text: "kg"
     index: 0
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-used"
+- tapOn:
+    id: "material-sheet-used"
+- inputText: "200"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-done"
 - assertVisible:
     id: "material-sheet-cost"
     text: "24\\.000 đ"
@@ -51,11 +57,16 @@ appId: com.venkheo.app
 - tapOn:
     id: "material-sheet-packSize"
 - inputText: "100"
+- tapOn: "ml"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-used"
 - tapOn:
     id: "material-sheet-used"
 - inputText: "15"
-- hideKeyboard
-- tapOn: "ml"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-done"
 - tapOn:
     id: "material-sheet-done"
 # Hũ thủy tinh 18.000 đ, bấc và nhãn 5.000 đ: mỗi thứ 1 cái.
@@ -70,11 +81,16 @@ appId: com.venkheo.app
 - tapOn:
     id: "material-sheet-packSize"
 - inputText: "1"
+- tapOn: "cái"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-used"
 - tapOn:
     id: "material-sheet-used"
 - inputText: "1"
-- hideKeyboard
-- tapOn: "cái"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-done"
 - tapOn:
     id: "material-sheet-done"
 - tapOn:
@@ -88,11 +104,16 @@ appId: com.venkheo.app
 - tapOn:
     id: "material-sheet-packSize"
 - inputText: "1"
+- tapOn: "cái"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-used"
 - tapOn:
     id: "material-sheet-used"
 - inputText: "1"
-- hideKeyboard
-- tapOn: "cái"
+- scrollUntilVisible:
+    element:
+      id: "material-sheet-done"
 - tapOn:
     id: "material-sheet-done"
 - assertVisible:
@@ -105,6 +126,10 @@ appId: com.venkheo.app
 - tapOn:
     id: "gia-handmade-laborMinutes"
 - inputText: "20"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "gia-handmade-laborRate"
 - tapOn:
     id: "gia-handmade-laborRate"
 - inputText: "60000"
