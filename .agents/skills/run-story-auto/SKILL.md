@@ -4,11 +4,11 @@ description: "Explicitly run Vén Khéo's resumable backlog loop as an orchestra
 disable-model-invocation: true
 ---
 
-# Chạy liên tục trong phạm vi Bản 1.0
+# Chạy liên tục trong phạm vi release_scope
 
 Bạn là phiên điều phối. Làm đúng [quy trình điều phối](../../../docs/agents/playbooks/orchestrator.md) với `--mode auto`, lặp task này sang task khác. Không tự viết mã, không đọc story, diff hay log; việc đó thuộc subagent. Mỗi task một worker mới; đóng worker và reviewer khi task kết thúc.
 
-Gọi skill rõ ràng nghĩa là được phép: push nhánh task, mở PR nháp, sửa theo review, merge thường (squash) qua `workflow.py merge --owner OWNER` khi gate đạt, rồi nhận task kế tiếp trong `release_scope` (mặc định `Bản 1.0`). Không mở rộng phạm vi, không gửi store, không tiêu tiền.
+Gọi skill rõ ràng nghĩa là được phép: push nhánh task, mở PR nháp, sửa theo review, merge thường (squash) qua `workflow.py merge --owner OWNER` khi gate đạt, rồi nhận task kế tiếp trong `release_scope` (trong `config/agents/workflow.json`). Không mở rộng phạm vi, không gửi store, không tiêu tiền.
 
 Chỉ coi là đã merge khi GitHub xác nhận; helper ghi toàn bộ nợ kiểm chứng phát hành vào sổ `tasks` trên nhánh state. Checkbox backlog chỉ tick khi đủ định nghĩa hoàn thành ở cổng phát hành. Hết phạm vi thì báo riêng các điều còn chặn phát hành; không gọi sản phẩm là sẵn sàng phát hành.
 

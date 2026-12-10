@@ -4,7 +4,7 @@ Thứ tự trong tệp này là thứ tự làm. Đánh dấu `[x]` khi task đ�
 
 Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiêu đề khi thêm ghi chú. Tiến độ merge và danh sách kiểm chứng phát hành nằm trong sổ `tasks` của `.automation/state.json` trên nhánh `automation/venkheo-state`.
 
-## Bản 1.0 (49 điểm), phạm vi hiện tại
+## Bản 1.0 (49 điểm), đã merge, chờ kiểm chứng phát hành
 
 ### Sprint 0 · Nền dự án
 - [ ] Dựng dự án Expo + TypeScript theo stack đã chốt, chạy được trên máy ảo Android, có typecheck, lint, test và CI
@@ -45,7 +45,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-12](stories/US-12.md) Cài đặt và dữ liệu (3)
   - Ghi chú: màn Cài đặt theo mockup 12 (`src/screens/settings`): thẻ gói đọc lớp quyền (Miễn phí kèm Nâng cấp, hoặc tên gói; có Trọn bộ thì hết nút), Nghề của tôi mở `/trades` dùng lại dòng chọn nghề của US-01, điền sẵn lựa chọn, lưu chỉ đổi lựa chọn nghề nên Trang chủ vẽ lại ngay và bản ghi giữ nguyên (AC 1). Sao lưu (`src/core/backup.ts`) gồm mọi bản ghi (kể cả mức phí tự sửa trong `inputs`) và cài đặt (kho vật tư, giá công, nghề), không gồm gói đã mua và công tắc số liệu; tệp JSON có `format` và `schemaVersion` = 1, bước nâng cấp `BACKUP_UPGRADES` cho tệp cũ, kèm tệp mẫu v1 trong test (AC 2, 3). Tệp hỏng, sai định dạng hay có một bản ghi sai thì từ chối cả tệp và báo một câu; tệp từ bản app mới hơn báo riêng (AC 4). Khôi phục luôn miễn phí: Gộp (bản ghi trùng mã giữ bản sửa sau cùng, cài đặt đang có giữ nguyên, kho vật tư thêm mục còn thiếu) hoặc Thay thế, hỏi lần hai bằng hộp thoại hệ điều hành (AC 5). Sao lưu và CSV bản miễn phí mở `/purchase` nguồn `settings`, mua xong thì tự xuất tiếp (AC 6). CSV có BOM UTF-8, phân cách dấu phẩy, CRLF, kết quả là số nguyên đồng, chặn chữ bắt đầu bằng dấu công thức (AC 7); Excel với vùng dùng `;` làm dấu phân cách có thể cần Dữ liệu > Từ văn bản. Xóa toàn bộ dữ liệu phải gõ XOA, giữ gói đã mua và công tắc số liệu; lựa chọn nghề cũng mất nên app về màn Chọn nghề (AC 8). Công tắc số liệu bọc lớp đo lường (`withConsent`), tắt là chặn ngay sự kiện kế tiếp (AC 9). Giới thiệu hiện phiên bản app và phiên bản, ngày bảng phí (AC 10); chính sách quyền riêng tư, gửi góp ý, đánh giá app chưa có vì chưa có URL và mã store. Thêm `expo-document-picker`, `expo-file-system` (tệp qua `src/core/data-files.ts`). Kiểm bằng test unit và component; android-maestro không chạy (chủ dự án tự kiểm giao diện). Kiểm iOS và thiết bị thật còn hoãn.
 
-## Bản 1.1 (13 điểm), chưa kích hoạt
+## Bản 1.1 (13 điểm), phạm vi hiện tại
 - [ ] [US-13](stories/US-13.md) Giá vốn món (8)
 - [ ] [US-14](stories/US-14.md) Nhập hàng (5)
 
