@@ -2,13 +2,13 @@
 import { formatMoney, formatMoneyInput, formatQuantity, formatRateInput, parseDecimalInput, parseMoney, parseRateInput, QUANTITY_INPUT } from '@/core/money';
 import { t } from '@/core/i18n';
 import type { PreferenceValue } from '@/core/preferences';
+import { lineCostOf, parseLines } from '@/core/materials';
 import type { RecordDraft, RecordHeadline, RecordValue } from '@/core/records';
 
-import { calcGiaHandmade, calcMaterialLine, isUnit, type GiaHandmadeResult } from './calc';
+import { calcGiaHandmade, type GiaHandmadeResult } from './calc';
 import { DEFAULT_TEXTS, FIELDS, MODULE_ID, REMEMBERED, type Field, type GiaHandmadeState, type MaterialLine, type Texts } from './schema';
 
-/** Chi phí một dòng; dòng không tính được (không xảy ra với dòng tạo từ tấm nhập) tính là 0. */
-export const lineCostOf = (line: MaterialLine) => calcMaterialLine(line).lineCost ?? 0;
+export { lineCostOf, parseLine, parseLines } from '@/core/materials';
 
 function readField(texts: Texts, field: Field): number | null {
   const text = texts[field];
@@ -60,25 +60,6 @@ export function toRecordInputs({ lines, texts }: GiaHandmadeState): Record<strin
 }
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-
-/** Đọc một dòng vật tư đã lưu; dòng hỏng bị bỏ qua. */
-export function parseLine(value: unknown): MaterialLine | null {
-  if (typeof value !== 'object' || value === null) return null;
-  const v = value as Record<string, unknown>;
-  if (typeof v.materialId !== 'string' || typeof v.name !== 'string') return null;
-  if (!isNumber(v.packPrice) || !isNumber(v.packSize) || !isNumber(v.used) || !isUnit(v.packUnit) || !isUnit(v.usedUnit)) return null;
-  return { materialId: v.materialId, name: v.name, packPrice: v.packPrice, packSize: v.packSize, packUnit: v.packUnit, used: v.used, usedUnit: v.usedUnit };
-}
-
-export function parseLines(raw: RecordValue | undefined): MaterialLine[] {
-  if (typeof raw !== 'string') return [];
-  try {
-    const value: unknown = JSON.parse(raw);
-    return Array.isArray(value) ? value.map(parseLine).filter((line): line is MaterialLine => line !== null) : [];
-  } catch {
-    return [];
-  }
-}
 
 export function fromRecordInputs(inputs: Readonly<Record<string, RecordValue>>): GiaHandmadeState {
   const texts: Texts = { ...DEFAULT_TEXTS };

@@ -348,14 +348,6 @@
         "empty": "Thêm vật tư bạn dùng cho một sản phẩm.",
         "caption": "{used} · gói {pack} giá {price}"
       },
-      "units": {
-        "g": "g",
-        "kg": "kg",
-        "ml": "ml",
-        "l": "l",
-        "cai": "cái",
-        "m": "m"
-      },
       "fields": {
         "laborMinutes": "Số phút làm",
         "laborRate": "Giá công mỗi giờ",
@@ -404,7 +396,8 @@
         "updateTitle": "Cập nhật sản phẩm đã lưu?",
         "updateHint": "Giá {name} trong kho đã đổi. {count} sản phẩm đã lưu đang dùng giá cũ.",
         "update": "Cập nhật {count} sản phẩm",
-        "keep": "Giữ giá cũ ở các sản phẩm đó"
+        "keep": "Giữ giá cũ ở các sản phẩm đó",
+        "placeholder": "0"
       },
       "share": {
         "retail": "Giá lẻ · ×{factor}",
@@ -421,11 +414,87 @@
     },
     "gia-von-mon": {
       "title": "Giá vốn món",
-      "summary": "Giá vốn từng món từ công thức, đủ lãi cả khi bán qua app giao đồ ăn"
+      "summary": "Giá vốn từng món từ công thức, đủ lãi cả khi bán qua app giao đồ ăn",
+      "ingredients": {
+        "label": "Nguyên liệu",
+        "add": "Thêm nguyên liệu từ kho",
+        "empty": "Thêm nguyên liệu cho một phần món.",
+        "caption": "{used} · gói {pack} giá {price}",
+        "subCaption": "{used} · món, mẻ {pack} giá vốn {price}"
+      },
+      "fields": {
+        "waste": "Hao hụt",
+        "wasteCaption": "Của nguyên liệu · {amount}",
+        "packaging": "Bao bì",
+        "packagingCaption": "Ly, nắp, ống hút",
+        "price": "Giá bán",
+        "channel": "Bán qua app giao đồ ăn",
+        "commission": "Chiết khấu của app",
+        "target": "Tỷ lệ giá vốn mục tiêu",
+        "yieldSize": "Một mẻ ra",
+        "yieldCaption": "Dùng khi món này làm thành phần món khác",
+        "yieldUnit": "Đơn vị của mẻ",
+        "placeholder": "0"
+      },
+      "result": {
+        "unitCost": "Giá vốn một phần",
+        "costRatio": "Tỷ lệ giá vốn",
+        "inStore": "Bán tại quán",
+        "channel": "App giao đồ ăn · −{rate}",
+        "grossProfit": "Lãi gộp mỗi phần",
+        "suggested": "Muốn tỷ lệ giá vốn {rate}: bán {price}",
+        "needInputs": "Thêm nguyên liệu để ra giá vốn.",
+        "needPrice": "Nhập giá bán để xem tỷ lệ giá vốn và lãi gộp."
+      },
+      "detail": "Giá vốn {cost}",
+      "sheet": {
+        "addTitle": "Thêm nguyên liệu",
+        "editTitle": "Sửa nguyên liệu",
+        "name": "Tên nguyên liệu",
+        "namePlaceholder": "Ví dụ: Trà đen",
+        "library": "Có trong kho",
+        "libraryItem": "Gói {pack} giá {price}",
+        "subDish": "Món đã lưu · mẻ {pack} giá vốn {price}",
+        "packPrice": "Giá mua cả gói",
+        "packSize": "Lượng trong gói",
+        "used": "Dùng cho một phần",
+        "packUnit": "Đơn vị của gói",
+        "usedUnit": "Đơn vị lượng dùng",
+        "cost": "Chi phí cho một phần",
+        "needInputs": "Nhập tên, giá gói, lượng trong gói và lượng dùng.",
+        "done": "Xong",
+        "delete": "Xóa nguyên liệu",
+        "placeholder": "0",
+        "updatedTitle": "Đã tính lại các món",
+        "updatedHint": "Giá {name} trong kho đã đổi. Đã tính lại giá vốn của {count} món đã lưu:",
+        "updatedDone": "Xong"
+      },
+      "share": {
+        "unitCost": "Giá vốn một phần",
+        "costRatio": "Tỷ lệ giá vốn",
+        "price": "Giá bán",
+        "grossProfit": "Lãi gộp tại quán",
+        "grossLoss": "Lỗ tại quán",
+        "channelProfit": "Lãi gộp qua app · −{rate}",
+        "channelLoss": "Lỗ qua app · −{rate}",
+        "ingredients": "Nguyên liệu",
+        "waste": "Hao hụt",
+        "packaging": "Bao bì"
+      }
     },
     "nhap-hang": {
       "title": "Nhập hàng",
       "summary": "Cộng mọi chi phí một lô hàng ra giá vốn từng sản phẩm"
+    }
+  },
+  "materials": {
+    "units": {
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "l": "l",
+      "cai": "cái",
+      "m": "m"
     }
   },
   "fees": {

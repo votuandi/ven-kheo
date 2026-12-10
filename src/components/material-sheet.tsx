@@ -1,5 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -8,26 +8,29 @@ import { GroupLabel } from '@/components/group-label';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t } from '@/core/i18n';
+import { calcMaterialLine, compatibleUnits, describeAmount, searchLibrary, UNITS, type LibraryItem, type MaterialLine, type Unit } from '@/core/materials';
 import { formatMoney, formatMoneyInput, formatQuantity, parseDecimalInput, parseMoney, QUANTITY_INPUT } from '@/core/money';
 import { useTheme } from '@/theme';
 
-import { calcMaterialLine, compatibleUnits, UNITS, type Unit } from './calc';
-import { describeAmount } from './labels';
-import { searchLibrary } from './library';
-import type { LibraryItem, MaterialLine } from './schema';
+/** Nhóm chuỗi của tấm nhập trong tệp ngôn ngữ; mỗi module có cùng các khóa con. */
+export type MaterialSheetCopy = 'modules.gia-handmade.sheet' | 'modules.gia-von-mon.sheet';
 
-/** Câu hỏi sau khi sửa giá một vật tư trong kho mà sản phẩm đã lưu khác đang dùng (AC 7). */
-export type UpdateQuestion = { name: string; count: number };
+/** Nội dung thay cho ô nhập sau khi sửa giá một mục trong kho: câu hỏi (US-07) hay danh sách món đã tính lại (US-13). */
+export type MaterialSheetFollowUp = { title: string; content: ReactNode };
 
 type Props = {
   visible: boolean;
+  copy: MaterialSheetCopy;
   /** Dòng đang sửa; `null` khi thêm dòng mới. */
   line: MaterialLine | null;
   library: readonly LibraryItem[];
-  question: UpdateQuestion | null;
+  /** Mục trong kho có giá tính từ chỗ khác (món làm thành phần): không sửa giá và gói trong tấm này. */
+  fixedPackIds?: ReadonlySet<string>;
+  /** Chú thích của một mục gợi ý từ kho; mặc định "Gói 500 g giá 150.000 đ". */
+  describeItem?: (item: LibraryItem) => string;
+  followUp: MaterialSheetFollowUp | null;
   onDone: (line: MaterialLine) => void;
   onDelete: () => void;
-  onAnswer: (update: boolean) => void;
   onClose: () => void;
 };
 
@@ -53,19 +56,26 @@ function useAndroidKeyboardHeight(): number {
   return height;
 }
 
-/** Tấm thêm hoặc sửa một dòng vật tư: tên (chọn từ kho), giá và lượng cả gói, lượng dùng cho một sản phẩm. */
-export function MaterialSheet({ visible, line, library, question, onDone, onDelete, onAnswer, onClose }: Props) {
-  const title = question ? t('modules.gia-handmade.sheet.updateTitle') : t(line ? 'modules.gia-handmade.sheet.editTitle' : 'modules.gia-handmade.sheet.addTitle');
+/**
+ * Tấm thêm hoặc sửa một dòng của kho dùng chung (vật tư US-07, nguyên liệu US-13): tên (chọn từ kho), giá và
+ * lượng cả gói, lượng dùng cho một sản phẩm.
+ */
+export function MaterialSheet({ visible, copy, line, library, fixedPackIds, describeItem, followUp, onDone, onDelete, onClose }: Props) {
+  const title = followUp ? followUp.title : t(line ? `${copy}.editTitle` : `${copy}.addTitle`);
   return (
     <Sheet testID="material-sheet" visible={visible} onClose={onClose} title={title}>
-      {visible && question ? <Question question={question} onAnswer={onAnswer} /> : null}
+      {visible && followUp ? followUp.content : null}
       {/* Chỉ dựng khi mở để ô nhập lấy lại số của dòng mỗi lần. */}
-      {visible && !question ? <MaterialForm line={line} library={library} onDone={onDone} onDelete={onDelete} /> : null}
+      {visible && !followUp ? (
+        <MaterialForm copy={copy} line={line} library={library} fixedPackIds={fixedPackIds} describeItem={describeItem} onDone={onDone} onDelete={onDelete} />
+      ) : null}
     </Sheet>
   );
 }
 
 type Draft = { materialId: string; name: string; packPrice: string; packSize: string; packUnit: Unit; used: string; usedUnit: Unit };
+
+const EMPTY_ITEM: LibraryItem = { id: '', name: '', packPrice: 0, packSize: 0, packUnit: 'g' };
 
 const EMPTY_DRAFT: Draft = { materialId: '', name: '', packPrice: '', packSize: '', packUnit: 'g', used: '', usedUnit: 'g' };
 
@@ -93,7 +103,9 @@ function lineOf(draft: Draft): MaterialLine | null {
   return calcMaterialLine(line).error === null ? line : null;
 }
 
-function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 'library' | 'onDone' | 'onDelete'>) {
+type FormProps = Pick<Props, 'copy' | 'line' | 'library' | 'fixedPackIds' | 'describeItem' | 'onDone' | 'onDelete'>;
+
+function MaterialForm({ copy, line, library, fixedPackIds, describeItem, onDone, onDelete }: FormProps) {
   const theme = useTheme();
   const { height } = useWindowDimensions();
   const keyboard = useAndroidKeyboardHeight();
@@ -103,6 +115,9 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
   // Chưa chọn vật tư nào trong kho thì gợi ý theo tên đang gõ (AC 6).
   const suggestions = draft.materialId === '' ? searchLibrary(library, draft.name).slice(0, MAX_SUGGESTIONS) : [];
   const usedUnits = compatibleUnits(draft.packUnit);
+  const fixed = fixedPackIds?.has(draft.materialId) ?? false;
+  const caption = (item: LibraryItem) =>
+    describeItem ? describeItem(item) : t(`${copy}.libraryItem`, { pack: describeAmount(item.packSize, item.packUnit), price: formatMoney(item.packPrice) });
 
   const set = (patch: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...patch }));
   const choose = (item: LibraryItem) =>
@@ -128,14 +143,14 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
       >
       <GlassCard>
         <View style={{ minHeight: theme.size.rowMinHeight, justifyContent: 'center', gap: theme.space.xxs, paddingVertical: theme.space.sm }}>
-          <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.gia-handmade.sheet.name')}</Text>
+          <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t(`${copy}.name`)}</Text>
           <TextInput
             testID="material-sheet-name"
-            accessibilityLabel={t('modules.gia-handmade.sheet.name')}
+            accessibilityLabel={t(`${copy}.name`)}
             value={draft.name}
             // Sửa tên thì không còn là vật tư đã chọn trong kho.
             onChangeText={(name) => set({ name, materialId: '' })}
-            placeholder={t('modules.gia-handmade.sheet.namePlaceholder')}
+            placeholder={t(`${copy}.namePlaceholder`)}
             placeholderTextColor={theme.colors.textTertiary}
             selectionColor={theme.colors.primary}
             maxLength={60}
@@ -145,7 +160,7 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
       </GlassCard>
       {suggestions.length > 0 ? (
         <View style={{ gap: theme.space.xs }}>
-          <GroupLabel>{t('modules.gia-handmade.sheet.library')}</GroupLabel>
+          <GroupLabel>{t(`${copy}.library`)}</GroupLabel>
           <GlassCard separated testID="material-sheet-library">
             {suggestions.map((item) => (
               <Pressable
@@ -157,7 +172,7 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
               >
                 <Text style={[theme.type.body, styles.grow, { color: theme.colors.text }]}>{item.name}</Text>
                 <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                  {t('modules.gia-handmade.sheet.libraryItem', { pack: describeAmount(item.packSize, item.packUnit), price: formatMoney(item.packPrice) })}
+                  {caption(item)}
                 </Text>
               </Pressable>
             ))}
@@ -165,25 +180,37 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
         </View>
       ) : null}
       <GlassCard separated>
+        {fixed ? (
+          <View testID="material-sheet-fixed-pack" style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.md }]}>
+            <Text style={[theme.type.body, styles.grow, { color: theme.colors.textSecondary }]}>{caption({
+                ...EMPTY_ITEM,
+                name: draft.name,
+                packPrice: parseMoney(draft.packPrice) ?? 0,
+                packSize: parseDecimalInput(draft.packSize, QUANTITY_INPUT) ?? 0,
+                packUnit: draft.packUnit,
+              })}</Text>
+          </View>
+        ) : (
+          <>
         <MoneyInputRow
           testID="material-sheet-packPrice"
-          label={t('modules.gia-handmade.sheet.packPrice')}
+          label={t(`${copy}.packPrice`)}
           value={draft.packPrice}
           onChangeText={(packPrice) => set({ packPrice })}
-          placeholder={t('modules.gia-handmade.fields.placeholder')}
+          placeholder={t(`${copy}.placeholder`)}
         />
         <MoneyInputRow
           testID="material-sheet-packSize"
           kind="quantity"
-          label={t('modules.gia-handmade.sheet.packSize')}
+          label={t(`${copy}.packSize`)}
           value={draft.packSize}
           onChangeText={(packSize) => set({ packSize })}
           unit={unitLabel(draft.packUnit)}
-          placeholder={t('modules.gia-handmade.fields.placeholder')}
+          placeholder={t(`${copy}.placeholder`)}
         />
         <SegmentedControl
           testID="material-sheet-pack-unit"
-          accessibilityLabel={t('modules.gia-handmade.sheet.packUnit')}
+          accessibilityLabel={t(`${copy}.packUnit`)}
           values={UNITS.map(unitLabel)}
           selectedIndex={UNITS.indexOf(draft.packUnit)}
           onChange={(event) => {
@@ -193,19 +220,21 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
           appearance="light"
           style={{ minHeight: theme.size.touchMin, marginVertical: theme.space.sm }}
         />
+          </>
+        )}
         <MoneyInputRow
           testID="material-sheet-used"
           kind="quantity"
-          label={t('modules.gia-handmade.sheet.used')}
+          label={t(`${copy}.used`)}
           value={draft.used}
           onChangeText={(used) => set({ used })}
           unit={unitLabel(draft.usedUnit)}
-          placeholder={t('modules.gia-handmade.fields.placeholder')}
+          placeholder={t(`${copy}.placeholder`)}
         />
         {usedUnits.length > 1 ? (
           <SegmentedControl
             testID="material-sheet-used-unit"
-            accessibilityLabel={t('modules.gia-handmade.sheet.usedUnit')}
+            accessibilityLabel={t(`${copy}.usedUnit`)}
             values={usedUnits.map(unitLabel)}
             selectedIndex={usedUnits.indexOf(draft.usedUnit)}
             onChange={(event) => {
@@ -219,7 +248,7 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
       </GlassCard>
       <View style={styles.row}>
         <Text style={[theme.type.body, styles.grow, { color: theme.colors.textSecondary }]}>
-          {cost === null ? t('modules.gia-handmade.sheet.needInputs') : t('modules.gia-handmade.sheet.cost')}
+          {cost === null ? t(`${copy}.needInputs`) : t(`${copy}.cost`)}
         </Text>
         {cost !== null ? (
           <Text testID="material-sheet-cost" style={[theme.type.rowValue, { color: theme.colors.text }]}>
@@ -227,25 +256,12 @@ function MaterialForm({ line, library, onDone, onDelete }: Pick<Props, 'line' | 
           </Text>
         ) : null}
       </View>
-      <Button testID="material-sheet-done" label={t('modules.gia-handmade.sheet.done')} disabled={!complete} onPress={() => complete && onDone(complete)} />
-      {line ? <Button testID="material-sheet-delete" variant="outline" label={t('modules.gia-handmade.sheet.delete')} onPress={onDelete} /> : null}
+      <Button testID="material-sheet-done" label={t(`${copy}.done`)} disabled={!complete} onPress={() => complete && onDone(complete)} />
+      {line ? <Button testID="material-sheet-delete" variant="outline" label={t(`${copy}.delete`)} onPress={onDelete} /> : null}
       </ScrollView>
       {/* Tấm trượt là Modal tràn viền: Android không co cửa sổ khi bàn phím mở, nên chừa chỗ để ô nhập không bị che. */}
       <View style={{ height: keyboard }} />
     </>
-  );
-}
-
-function Question({ question, onAnswer }: { question: UpdateQuestion; onAnswer: (update: boolean) => void }) {
-  const theme = useTheme();
-  return (
-    <View style={{ gap: theme.space.md }}>
-      <Text testID="material-sheet-question" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-        {t('modules.gia-handmade.sheet.updateHint', { name: question.name, count: question.count })}
-      </Text>
-      <Button testID="material-sheet-update" label={t('modules.gia-handmade.sheet.update', { count: question.count })} onPress={() => onAnswer(true)} />
-      <Button testID="material-sheet-keep" variant="outline" label={t('modules.gia-handmade.sheet.keep')} onPress={() => onAnswer(false)} />
-    </View>
   );
 }
 
