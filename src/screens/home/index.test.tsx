@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 
 import type { ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
-import { moduleRegistry } from '@/modules';
+import { modulesWithComingSoon } from '@/test/modules';
 import { Home } from '@/screens/home';
 import { makeFeeConfig, makeServices } from '@/test/services';
 
@@ -28,7 +28,7 @@ const records: SavedRecord[] = [
 ];
 
 async function renderHome(options: Parameters<typeof makeServices>[0] = {}) {
-  const ctx = makeServices({ modules: moduleRegistry.all, ...options });
+  const ctx = makeServices({ modules: modulesWithComingSoon, ...options });
   await render(<Home />, { wrapper: ctx.wrapper });
   return ctx;
 }
