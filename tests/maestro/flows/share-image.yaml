@@ -1,0 +1,77 @@
+# US-09 AC 1, 3, 4, 5, 6: chia sẻ kết quả Lãi sàn thành ảnh.
+appId: com.venkheo.app
+---
+- runFlow: ../common/open-lai-san.yaml
+- tapOn: "TikTok Shop"
+- tapOn:
+    id: "lai-san-price"
+- inputText: "150000"
+- tapOn:
+    id: "lai-san-cost"
+- inputText: "70000"
+- tapOn:
+    id: "lai-san-packaging"
+- inputText: "3000"
+- hideKeyboard
+- assertVisible:
+    id: "lai-san-result-value"
+    text: "\\+59\\.000 đ"
+# AC 1: chạm Chia sẻ thì màn xem trước hiện trong vòng 1 giây.
+- tapOn:
+    id: "lai-san-share"
+- extendedWaitUntil:
+    visible:
+      id: "share-card"
+    timeout: 1000
+# AC 3: số trên ảnh khớp khối kết quả.
+- assertVisible:
+    id: "share-card-value"
+    text: "\\+59\\.000 đ"
+- assertVisible:
+    id: "share-line-cost"
+    text: "−70\\.000 đ"
+- assertVisible:
+    id: "share-card-logo"
+# AC 4: ẩn giá vốn thì mất dòng giá vốn, chi phí gộp vào "Chi phí khác", lãi không đổi.
+- tapOn:
+    id: "share-hide-cost"
+- assertNotVisible:
+    id: "share-line-cost"
+- assertVisible:
+    id: "share-line-other-costs"
+    text: "−73\\.000 đ"
+- assertVisible:
+    id: "share-card-value"
+    text: "\\+59\\.000 đ"
+# AC 5: chưa mua gói thì "Bỏ logo" có khóa và mở màn Mua gói.
+- assertVisible:
+    id: "share-logo-lock"
+- tapOn:
+    id: "share-remove-logo-locked"
+- assertVisible:
+    id: "purchase-screen"
+- back
+- assertVisible:
+    id: "share-card-logo"
+# AC 6: lưu ảnh; máy cần hỏi quyền thì cho phép, rồi báo đã lưu.
+- tapOn:
+    id: "share-save"
+- tapOn:
+    text: "Allow|Cho phép"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: "share-status-saved"
+    timeout: 10000
+# Chia sẻ mở bảng chia sẻ của hệ điều hành; đóng bảng thì màn vẫn dùng được.
+- tapOn:
+    id: "share-send"
+- extendedWaitUntil:
+    notVisible:
+      id: "share-send"
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible:
+      id: "share-screen"
+    timeout: 10000

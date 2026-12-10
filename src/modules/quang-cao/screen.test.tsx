@@ -4,9 +4,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { toAdsParams, type RouteParams } from '@/core/handoff';
 import type { SavedRecord } from '@/core/records';
+import { fromShareParams } from '@/core/share';
 import { makeServices } from '@/test/services';
 
 import { QuangCaoScreen } from './screen';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
@@ -23,6 +27,43 @@ async function setup(options: { params?: RouteParams; records?: SavedRecord[]; r
 
 const type = (testID: string, text: string) => fireEvent.changeText(screen.getByTestId(testID), text);
 const fromShirt = (profitBeforeAds = 49000) => setup({ params: toAdsParams({ name: 'Áo thun cổ tròn', price: 150000, profitBeforeAds }) });
+
+function sharedContent() {
+  const call = mockPush.mock.calls.at(-1)?.[0] as { pathname: string; params: { content: string } };
+  expect(call.pathname).toBe('/share');
+  return fromShareParams(call.params);
+}
+
+describe('Quảng cáo: chia sẻ kết quả thành ảnh (US-09)', () => {
+  it('AC 1, AC 3: chạm Chia sẻ mở màn xem trước với ROAS hòa vốn, chi tối đa và kết quả chiến dịch', async () => {
+    await fromShirt();
+    await type('quang-cao-targetProfit', '20000');
+    await type('quang-cao-runningRoas', '4,0');
+    await type('quang-cao-dailyBudget', '500000');
+    await userEvent.press(screen.getByTestId('quang-cao-share'));
+    const content = sharedContent();
+    expect(content).toMatchObject({
+      moduleId: 'quang-cao',
+      title: 'Áo thun cổ tròn',
+      headline: { label: 'ROAS hòa vốn', value: '3,06', secondary: { label: 'Chi tối đa mỗi đơn', value: '49.000 đ' } },
+    });
+    const values = Object.fromEntries(content?.lines.map((line) => [line.key, line.value]) ?? []);
+    expect(values).toMatchObject({ 'actual-spend': '37.500 đ', 'profit-after': '+11.500 đ', daily: '≈153.000 đ' });
+  });
+
+  it('AC 7: chiến dịch lỗ thì ảnh có dòng "Lỗ mỗi đơn sau quảng cáo" với dấu trừ', async () => {
+    await fromShirt();
+    await type('quang-cao-runningRoas', '2,5');
+    await userEvent.press(screen.getByTestId('quang-cao-share'));
+    const line = sharedContent()?.lines.find((item) => item.key === 'profit-after');
+    expect(line).toMatchObject({ label: 'Lỗ mỗi đơn sau quảng cáo', value: '−11.000 đ' });
+  });
+
+  it('lỗ trước quảng cáo thì chưa có nút Chia sẻ', async () => {
+    await fromShirt(-21000);
+    expect(screen.queryByTestId('quang-cao-share')).toBeNull();
+  });
+});
 
 describe('Quảng cáo: màn tính', () => {
   it('mở từ Lãi sàn: giá bán và lãi trước quảng cáo điền sẵn, ghi nguồn', async () => {

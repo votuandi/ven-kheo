@@ -14,6 +14,7 @@ import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
 import type { RecordDraft } from '@/core/records';
+import { toShareParams } from '@/core/share';
 import { useFeeState, useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
@@ -23,6 +24,7 @@ import { FeeCard } from './fee-card';
 import type { FeeOverrides, FeeRow } from './fees';
 import { promoHandoff } from './promo';
 import { ReverseSheet } from './reverse-sheet';
+import { laiSanShare } from './share';
 import { computeLaiSan, findPlatform, fromRecordInputs, summarizeRecord, toRecordInputs } from './record';
 import { EMPTY_TEXTS, FIELDS, MODULE_ID, type MoneyField, type MoneyTexts } from './schema';
 
@@ -215,6 +217,21 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
                 variant="accent"
                 label={t(upToDate ? 'record.savedLabel' : 'record.save')}
                 onPress={() => setSaving(true)}
+                style={styles.root}
+              />
+            ) : null}
+            {hasResult ? (
+              <Button
+                testID="lai-san-share"
+                variant="outlineOnPrimary"
+                label={t('share.open')}
+                // Ảnh dựng từ đúng kết quả đang hiện (US-09, AC 1, AC 3).
+                onPress={() =>
+                  router.push({
+                    pathname: '/share',
+                    params: toShareParams(laiSanShare({ result, texts, platformName: platform.name, name: current?.name ?? handoff?.name })),
+                  })
+                }
                 style={styles.root}
               />
             ) : null}

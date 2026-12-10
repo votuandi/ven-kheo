@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { FeeConfig } from '@/core/fee-config';
 import type { SavedRecord } from '@/core/records';
+import { fromShareParams, hideCost, type ShareContent } from '@/core/share';
 import { tiktokCommissionChange } from '@/test/fee-tables';
 import { makeFeeConfig, makeServices } from '@/test/services';
 import { themes } from '@/theme';
@@ -485,5 +486,55 @@ describe('Lãi sàn: mở từ Giá handmade (US-07, AC 9)', () => {
   it('tham số sai dạng thì mở trống như từ Trang chủ', async () => {
     await setup({ params: { id: 'lai-san', price: 'abc', cost: '106700' } });
     expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('');
+  });
+});
+
+describe('Lãi sàn: chia sẻ kết quả thành ảnh (US-09)', () => {
+  const shared = (): ShareContent => {
+    const call = mockPush.mock.calls.at(-1)?.[0] as { pathname: string; params: { content: string } };
+    expect(call.pathname).toBe('/share');
+    const content = fromShareParams(call.params);
+    if (!content) throw new Error('Nội dung chia sẻ sai dạng');
+    return content;
+  };
+  const sum = (content: ShareContent, lines = content.lines) =>
+    Number(lines[0]?.value.replace(/\D/g, '')) + lines.reduce((total, line) => total + (line.amount ?? 0), 0);
+
+  it('chưa có kết quả thì chưa có nút Chia sẻ', async () => {
+    await setup();
+    expect(screen.queryByTestId('lai-san-share')).toBeNull();
+  });
+
+  it('AC 1, AC 3: chạm Chia sẻ mở màn xem trước với đúng các con số của khối kết quả', async () => {
+    await setup();
+    await fillJourney();
+    await userEvent.press(screen.getByTestId('lai-san-share'));
+    const content = shared();
+    expect(content.moduleId).toBe('lai-san');
+    expect(content.context).toBe('TikTok Shop');
+    expect(content.headline).toMatchObject({ label: 'Lãi thật mỗi đơn', value: '+37.000 đ', loss: false, secondary: { value: '24,7%' } });
+    expect(content.lines.map((line) => [line.label, line.value])).toEqual([
+      ['Giá bán', '150.000 đ'],
+      ['Giá vốn', '−70.000 đ'],
+      ['Phí sàn', '−18.000 đ'],
+      ['Voucher shop chịu', '−10.000 đ'],
+      ['Quảng cáo mỗi đơn', '−12.000 đ'],
+      ['Đóng gói', '−3.000 đ'],
+    ]);
+    // Cộng trừ các dòng ra đúng lãi; ẩn giá vốn vẫn ra đúng lãi đó (AC 4).
+    expect(sum(content)).toBe(37000);
+    expect(sum(content, hideCost(content.lines, 'Chi phí khác'))).toBe(37000);
+  });
+
+  it('AC 7: kết quả lỗ thì ảnh mang chữ "Lỗ" và dấu trừ như khối kết quả', async () => {
+    await setup();
+    await choosePlatform('TikTok Shop');
+    await type('lai-san-price', '50000');
+    await type('lai-san-cost', '40000');
+    await type('lai-san-voucher', '5000');
+    await type('lai-san-adsPerOrder', '3000');
+    await type('lai-san-packaging', '2000');
+    await userEvent.press(screen.getByTestId('lai-san-share'));
+    expect(shared().headline).toMatchObject({ label: 'Lỗ mỗi đơn', value: '−8.000 đ', loss: true });
   });
 });

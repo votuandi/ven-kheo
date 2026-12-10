@@ -70,6 +70,19 @@ export default function RootLayout() {
             <Stack.Screen name="module/[id]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="fees" options={{ headerShown: true, title: t('fees.title') }} />
             <Stack.Screen
+              name="share"
+              options={{
+                headerShown: true,
+                presentation: 'modal',
+                title: t('share.title'),
+                headerStyle: { backgroundColor: themes[scheme].colors.primaryDeep },
+                headerTintColor: themes[scheme].colors.onPrimary,
+                headerTitleStyle: { ...themes[scheme].type.screenTitle, color: themes[scheme].colors.onPrimary },
+                contentStyle: { backgroundColor: themes[scheme].colors.primaryDeep },
+              }}
+            />
+            <Stack.Screen name="purchase" options={{ headerShown: true, title: t('purchase.title') }} />
+            <Stack.Screen
               name="coming-soon/[id]"
               options={{
                 presentation: 'formSheet',
