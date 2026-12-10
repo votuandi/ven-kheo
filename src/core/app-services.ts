@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { noAdsProvider } from '@/core/ads';
 import { ANALYTICS_CONSENT_KEY, analyticsAllowed, createLocalAnalytics, withConsent } from '@/core/analytics';
 import { nativeDataFiles } from '@/core/data-files';
-import { bundledPurchaseConfig, createEntitlements } from '@/core/entitlements';
+import { bundledPurchaseConfig, createEntitlements, devUnlockAll } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import { nativeImageExport } from '@/core/image-export';
@@ -57,7 +57,11 @@ export const appServices: AppServices = {
   }),
   preferences,
   // Gói đã mua lưu đệm trong cài đặt trên máy (US-11, AC 5); đối chiếu với store khi mở app ở src/app/_layout.tsx.
-  entitlements: createEntitlements({ cache: preferences }),
+  // Bản phát triển mở khóa mọi tính năng trả phí để kiểm thử; bản release luôn theo gói đã mua.
+  entitlements: createEntitlements({
+    cache: preferences,
+    unlockAll: devUnlockAll(__DEV__, process.env.EXPO_PUBLIC_VENKHEO_UNLOCK_ALL),
+  }),
   paywall: createPaywall(),
   purchases: createPurchaseClient(),
   // Nhà cung cấp quảng cáo chưa chốt: không banner, không quảng cáo có thưởng.

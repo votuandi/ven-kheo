@@ -5,6 +5,7 @@ import {
   purchaseOptionsFor,
   createEntitlements,
   createMemoryEntitlements,
+  devUnlockAll,
   parseOwnedPacks,
   parsePurchaseConfig,
   recordLimitFor,
@@ -145,3 +146,27 @@ describe('Lựa chọn mua (US-11, AC 10)', () => {
   });
 });
 
+
+describe('Mở khóa toàn bộ trong bản phát triển', () => {
+  it('chỉ bật ở bản phát triển; EXPO_PUBLIC_VENKHEO_UNLOCK_ALL=0 tắt được', () => {
+    expect(devUnlockAll(true, undefined)).toBe(true);
+    expect(devUnlockAll(true, '1')).toBe(true);
+    expect(devUnlockAll(true, '0')).toBe(false);
+    expect(devUnlockAll(false, undefined)).toBe(false);
+    expect(devUnlockAll(false, '1')).toBe(false);
+  });
+
+  it('mở mọi tính năng, không giới hạn bản ghi, không còn gì để mua, không đổi bộ đệm', () => {
+    const cache = createPreferenceStore(createMemoryKeyValueStore());
+    const entitlements = createEntitlements({ cache, unlockAll: true });
+    expect(entitlements.owned()).toEqual(['seller', 'all']);
+    expect(entitlements.owned()).toBe(entitlements.owned());
+    expect(entitlements.has('noAds')).toBe(true);
+    expect(entitlements.has('removeLogo')).toBe(true);
+    expect(entitlements.has('backupExport')).toBe(true);
+    expect(entitlements.recordLimit('lai-san')).toBeNull();
+    expect(entitlements.canCreateRecord('lai-san', 100)).toBe(true);
+    expect(entitlements.purchaseOptions()).toEqual([]);
+    expect(cache.get(ENTITLEMENTS_KEY)).toBeUndefined();
+  });
+});
