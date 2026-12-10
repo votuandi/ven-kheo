@@ -5,6 +5,7 @@ import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
 import { moduleRegistry } from '@/modules';
+import { modulesWithComingSoon } from '@/test/modules';
 import { ModuleScreen } from '@/screens/module';
 import { makeServices } from '@/test/services';
 
@@ -44,7 +45,7 @@ describe('Màn module', () => {
   });
 
   it('mã module lạ hoặc module sắp có thì báo không tìm thấy', async () => {
-    const { wrapper } = makeServices({ modules: moduleRegistry.all });
+    const { wrapper } = makeServices({ modules: modulesWithComingSoon });
     await render(<ModuleScreen id="nhap-hang" />, { wrapper });
     expect(screen.getByText('Không tìm thấy phép tính này.')).toBeOnTheScreen();
   });

@@ -484,7 +484,80 @@
     },
     "nhap-hang": {
       "title": "Nhập hàng",
-      "summary": "Cộng mọi chi phí một lô hàng ra giá vốn từng sản phẩm"
+      "summary": "Cộng mọi chi phí một lô hàng ra giá vốn từng sản phẩm",
+      "units": {
+        "piece": "cái",
+        "cny": "tệ",
+        "dong": "đ",
+        "kg": "kg",
+        "cm": "cm",
+        "perKg": "đ/kg"
+      },
+      "items": {
+        "label": "Mặt hàng",
+        "itemName": "Tên mặt hàng {index}",
+        "namePlaceholder": "Mặt hàng {index}",
+        "add": "Thêm mặt hàng vào lô",
+        "remove": "Xóa mặt hàng",
+        "allocation": "Chia chi phí chung",
+        "allocationCaption": "Vận chuyển và chi phí khác chia cho từng mặt hàng. Phí mua hộ luôn theo tiền hàng.",
+        "byValue": "Theo giá trị",
+        "byWeight": "Theo cân nặng"
+      },
+      "fields": {
+        "quantity": "Số lượng",
+        "unitPrice": "Giá mỗi cái",
+        "itemWeight": "Cân nặng cả dòng",
+        "exchangeRate": "Tỷ giá",
+        "exchangeRateCaption": "Bạn tự nhập theo nơi đổi tiền",
+        "buyingFee": "Phí mua hộ",
+        "domesticShipping": "Vận chuyển nội địa Trung Quốc",
+        "weight": "Cân nặng cả lô",
+        "shippingPerKg": "Vận chuyển về Việt Nam",
+        "shippingPerKgCaption": "Đơn giá mỗi kg",
+        "other": "Chi phí khác",
+        "otherCaption": "Thuế, bốc xếp, phí khác của lô",
+        "length": "Dài",
+        "width": "Rộng",
+        "height": "Cao",
+        "divisor": "Hệ số quy đổi",
+        "divisorCaption": "Dài × rộng × cao ÷ hệ số. Hỏi bên vận chuyển nếu khác 6.000.",
+        "placeholder": "0"
+      },
+      "groups": {
+        "fees": "Phí và vận chuyển",
+        "volume": "Kích thước kiện hàng",
+        "costs": "Chi phí của lô"
+      },
+      "costs": {
+        "goods": "Tiền hàng",
+        "goodsCaption": "{amount} tệ",
+        "buyingFee": "Phí mua hộ",
+        "buyingFeeCaption": "{rate} tiền hàng",
+        "domestic": "Vận chuyển nội địa Trung Quốc",
+        "domesticCaption": "{amount} tệ",
+        "international": "Vận chuyển về Việt Nam",
+        "internationalCaption": "{weight} kg × {price}",
+        "volumetricCaption": "Cân quy đổi {weight} kg × {price}. Lớn hơn cân thật {actual} kg nên tính theo cân quy đổi.",
+        "volumetricInfo": "Cân quy đổi {weight} kg",
+        "other": "Chi phí khác",
+        "total": "Tổng lô"
+      },
+      "result": {
+        "unitCost": "Giá vốn mỗi cái",
+        "compare": "So với giá tệ × tỷ giá",
+        "explain": "Chỉ nhân tỷ giá thì ra {naive}. Phí mua hộ và vận chuyển cộng thêm {extra} mỗi cái.",
+        "explainOther": "Chỉ nhân tỷ giá thì ra {naive}. Phí, vận chuyển và chi phí khác cộng thêm {extra} mỗi cái.",
+        "total": "Tổng lô",
+        "itemCost": "{cost} mỗi cái",
+        "itemHint": "Chạm một mặt hàng để tính lãi khi bán trên sàn.",
+        "toLaiSan": "Tính lãi khi bán trên sàn",
+        "toLaiSanItem": "Tính lãi khi bán trên sàn: {name}",
+        "needInputs": "Nhập số lượng, giá và tỷ giá để ra giá vốn.",
+        "needWeights": "Nhập cân nặng từng mặt hàng để chia theo cân nặng."
+      },
+      "detail": "Giá vốn {cost} mỗi cái",
+      "detailLot": "{count} mặt hàng · tổng lô {total}"
     }
   },
   "materials": {

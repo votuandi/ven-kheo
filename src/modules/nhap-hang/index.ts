@@ -1,11 +1,17 @@
 import type { ModuleDefinition } from '@/core/module-registry';
 
-// Đăng ký vào sổ module. Module sắp có: chỉ khai báo để hiện ở Khám phá.
+import { summarizeRecord } from './record';
+import { MODULE_ID } from './schema';
+import { NhapHangScreen } from './screen';
+
+// Đăng ký vào sổ module (US-02). Màn tính: US-14.
 export const nhapHang: ModuleDefinition = {
-  id: 'nhap-hang',
+  id: MODULE_ID,
   title: 'modules.nhap-hang.title',
   summary: 'modules.nhap-hang.summary',
   icon: { ios: 'shippingbox', android: 'inventory_2' },
-  trades: ['quan-an'],
-  status: 'coming-soon',
+  trades: ['ban-hang'],
+  status: 'available',
+  Screen: NhapHangScreen,
+  summarizeRecord,
 };

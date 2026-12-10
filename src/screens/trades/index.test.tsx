@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { SavedRecord } from '@/core/records';
 import type { TradeSelection } from '@/core/trades';
-import { moduleRegistry } from '@/modules';
+import { modulesWithComingSoon } from '@/test/modules';
 import { Home } from '@/screens/home';
 import { makeServices } from '@/test/services';
 
@@ -26,7 +26,7 @@ const tileIds = () => screen.queryAllByTestId(/^module-tile-/).map((node) => Str
 
 /** Trang chủ nằm dưới, màn Nghề của tôi mở trên, cùng dịch vụ như trong app. */
 async function setup(trades: TradeSelection) {
-  const ctx = makeServices({ modules: moduleRegistry.all, records, trades });
+  const ctx = makeServices({ modules: modulesWithComingSoon, records, trades });
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={metrics}>
       <ctx.wrapper>{children}</ctx.wrapper>

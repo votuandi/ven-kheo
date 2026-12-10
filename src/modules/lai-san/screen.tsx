@@ -55,7 +55,10 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
   const [texts, setTexts] = useState<MoneyTexts>(
     () =>
       opened?.state.texts ??
-      (handoff ? { ...EMPTY_TEXTS, price: formatMoneyInput(String(handoff.price)), cost: formatMoneyInput(String(handoff.cost)) } : { ...EMPTY_TEXTS }),
+      (handoff
+        ? // Giá bán 0 là module gửi chưa có giá bán (Nhập hàng, US-14): để trống cho người dùng nhập.
+          { ...EMPTY_TEXTS, price: handoff.price > 0 ? formatMoneyInput(String(handoff.price)) : '', cost: formatMoneyInput(String(handoff.cost)) }
+        : { ...EMPTY_TEXTS }),
   );
   // Mức phí sửa tay giữ riêng cho từng sàn, để đổi qua lại không mất (AC 5, AC 6).
   const [overrides, setOverrides] = useState<Readonly<Record<string, FeeOverrides>>>(() =>
