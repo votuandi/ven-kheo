@@ -72,6 +72,10 @@ function buildType() {
     // Dòng phí trong thẻ phí sàn (mockup 03): cỡ 14, số cùng độ rộng.
     feeLine: { fontFamily: fontFamilies[400], fontSize: 14 } as TextStyle,
     feeAmount: { fontFamily: fontFamilies[400], fontSize: 14, fontVariant: ['tabular-nums'] } as TextStyle,
+    // Màn Chọn nghề (mockup 01): đoạn dẫn dưới tiêu đề, mô tả dưới tên nghề, nhãn "Sắp có".
+    lead: { fontFamily: fontFamilies[400], fontSize: 15, lineHeight: 22 } as TextStyle,
+    optionSummary: { fontFamily: fontFamilies[400], fontSize: 13 } as TextStyle,
+    badge: { fontFamily: fontFamilies[600], fontSize: 12 } as TextStyle,
   };
 }
 
@@ -112,6 +116,9 @@ function buildTheme(scheme: ColorScheme) {
       // Thẻ module trên Trang chủ và dòng hai tầng chữ (Gần đây), theo mockup 02.
       tileMinHeight: 112,
       twoLineRowMinHeight: 60,
+      // Dòng chọn nghề và viền khi được chọn, theo mockup 01.
+      optionMinHeight: 68,
+      optionBorderWidth: 2,
     },
     glass: {
       fill: tokens.glass.fill,

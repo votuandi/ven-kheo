@@ -9,12 +9,12 @@ import type { ImageExport } from '@/core/image-export';
 import type { ModuleRegistry } from '@/core/module-registry';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { RecordStore, SavedRecord } from '@/core/records';
-import type { TradeSelection } from '@/core/trades';
+import { skippedTrades, type TradeSelection, type TradeStore } from '@/core/trades';
 
 export type AppServices = {
   modules: ModuleRegistry;
-  /** US-01 thay bằng lựa chọn lưu trên máy. */
-  trades: TradeSelection;
+  /** Lựa chọn nghề lưu trên máy (US-01). */
+  trades: TradeStore;
   records: RecordStore;
   analytics: Analytics;
   /** Bảng phí đang dùng, thay đổi gần đây và dải báo phí (US-10). */
@@ -55,6 +55,17 @@ export function useRecords(): readonly SavedRecord[] {
 export function useRecentRecords(limit: number): readonly SavedRecord[] {
   const { records } = useServices();
   return useSyncExternalStore(records.subscribe, () => records.listRecent(limit));
+}
+
+/** Lựa chọn nghề; `null` khi chưa qua màn Chọn nghề. */
+export function useTradeChoice(): TradeSelection | null {
+  const { trades } = useServices();
+  return useSyncExternalStore(trades.subscribe, trades.get);
+}
+
+/** Lựa chọn nghề cho Trang chủ: chưa chọn thì như bỏ qua, hiện mọi module đang có. */
+export function useTradeSelection(): TradeSelection {
+  return useTradeChoice() ?? skippedTrades;
 }
 
 /** Một cài đặt đã lưu; vẽ lại khi nó đổi hoặc khi nạp xong lúc mở app. */

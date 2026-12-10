@@ -3,6 +3,8 @@
 export type AnalyticsEvents = {
   /** Chạm một module sắp có (US-02, AC 4). */
   module_interest: { module: string };
+  /** Chọn một nghề "Sắp có" ở màn Chọn nghề: đăng ký quan tâm (US-01, AC 5). */
+  onboarding_interest: { trade: string };
   /** Lần đầu trong phiên người dùng có kết quả hợp lệ ở một module. `platform` là mã sàn (US-03, AC 10). */
   calc_completed: { module: string; platform?: string };
   /** Tệp bảng phí tải về bị bỏ qua: sai lược đồ hoặc phiên bản thấp hơn bản đang dùng (US-10, AC 3). */

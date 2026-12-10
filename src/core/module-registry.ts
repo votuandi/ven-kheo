@@ -82,6 +82,11 @@ export function homeSections(registry: ModuleRegistry, selection: TradeSelection
   return { yours, explore: [...others, ...comingSoon] };
 }
 
+/** Nghề có ít nhất một module đang có; nghề còn lại hiện "Sắp có" ở màn Chọn nghề (US-01). */
+export function tradeHasModules(registry: ModuleRegistry, trade: TradeId): boolean {
+  return registry.all.some((m) => m.status === 'available' && m.trades.includes(trade));
+}
+
 /** Bảng phí đã đổi từ lúc lưu bản ghi. Chỉ bản ghi của module dùng bảng phí mang `feeVersion`. */
 export function feeChangedSince(record: SavedRecord, fees: FeeTable): boolean {
   return record.feeVersion !== undefined && record.feeVersion !== fees.version;

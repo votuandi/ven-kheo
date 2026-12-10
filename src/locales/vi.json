@@ -7,6 +7,37 @@
     "saved": "Đã lưu",
     "settings": "Cài đặt"
   },
+  "onboarding": {
+    "title": "Bạn đang làm công việc gì?",
+    "lead": "Vén Khéo chỉ hiện những phép tính bạn cần. Bạn đổi lại được trong Cài đặt.",
+    "start": "Bắt đầu",
+    "startWith": "Bắt đầu với {count} nghề",
+    "skip": "Bỏ qua, xem tất cả",
+    "comingSoon": "Sắp có",
+    "willNotify": "Sẽ báo bạn khi có"
+  },
+  "trades": {
+    "ban-hang": {
+      "title": "Bán hàng online",
+      "summary": "Shopee, TikTok Shop, Lazada, Facebook"
+    },
+    "handmade": {
+      "title": "Làm đồ handmade",
+      "summary": "Nến, xà phòng, móc len, đồ thủ công"
+    },
+    "quan-an": {
+      "title": "Quán ăn, đồ uống",
+      "summary": "Quán nước, bếp bánh tại nhà"
+    },
+    "tho": {
+      "title": "Thợ, dịch vụ tự do",
+      "summary": "Điện lạnh, sơn sửa, chủ trọ"
+    },
+    "lam-ca": {
+      "title": "Đi làm theo ca",
+      "summary": "Công nhân, điều dưỡng, tài xế"
+    }
+  },
   "home": {
     "title": "Hôm nay tính gì?",
     "yours": "Của bạn",
