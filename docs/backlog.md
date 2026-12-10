@@ -35,6 +35,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 ### Sprint 3 · Chia sẻ, chọn nghề, kiếm tiền
 - [ ] [US-09](stories/US-09.md) Chia sẻ kết quả thành ảnh (3)
+  - Ghi chú: màn Chia sẻ kết quả (`/share`) với khung ảnh dùng chung (`src/components/share-card.tsx`, chụp PNG 1080 × 1350 bằng `react-native-view-shot`), công tắc Ẩn giá vốn (gộp giá vốn và đóng gói thành "Chi phí khác", tổng không đổi), Bỏ logo khóa và mở `/purchase` (chỗ giữ cho US-11), Chia sẻ qua `expo-sharing`, Lưu ảnh qua `expo-media-library` chỉ xin quyền ghi (Android 10 trở lên không cần hỏi), bị từ chối thì hướng dẫn và nút Mở Cài đặt, sự kiện `result_shared` (AC 1–8). Nút Chia sẻ ở Lãi sàn, Khuyến mãi, Quảng cáo theo mockup; Giá handmade chưa có (mockup 07 không có nút Chia sẻ, giá vốn là số chính của màn), cần chủ dự án quyết. Ảnh Lãi sàn gộp các khoản phí sàn thành một dòng "Phí sàn" như mockup 09. Lớp quyền `src/core/entitlements.ts` chạy như bản miễn phí đến US-11. Kiểm iOS và thiết bị thật còn hoãn.
 - [ ] [US-01](stories/US-01.md) Chọn nghề lần đầu (3)
 - [ ] [US-11](stories/US-11.md) phần 1: lớp quyền và giới hạn bản miễn phí
 - [ ] [US-11](stories/US-11.md) phần 2: mua, khôi phục qua store và quảng cáo (8)
