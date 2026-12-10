@@ -40,6 +40,10 @@ const type = (testID: string, text: string) => fireEvent.changeText(screen.getBy
 const chooseType = (name: string) => userEvent.press(screen.getByRole('tab', { name }));
 const fromLaiSan = () => setup({ params: toCostsParams(SHIRT) });
 
+const filled = (moduleId: string): SavedRecord[] =>
+  [1, 2, 3].map((n) => ({ id: `f${n}`, moduleId, name: `Bản ${n}`, createdAt: n, savedAt: n, inputs: {}, headline: { value: 0, kind: 'amount' } }));
+
+
 function sharedContent() {
   const call = mockPush.mock.calls.at(-1)?.[0] as { pathname: string; params: { content: string } };
   expect(call.pathname).toBe('/share');
@@ -181,9 +185,21 @@ describe('Khuyến mãi: màn tính', () => {
     expect(saved).toMatchObject({ moduleId: 'khuyen-mai', name: 'Áo thun cổ tròn', detail: 'Giảm 20%', headline: { value: 20000, kind: 'profit' } });
     expect(screen.getByTestId('khuyen-mai-save')).toHaveTextContent('Đã lưu');
 
-    screen.unmount();
+    await screen.unmount();
     await setup({ records: services.records.list() as SavedRecord[], recordId: saved!.id });
     expect(screen.getByTestId('khuyen-mai-discount-percent')).toHaveDisplayValue('20');
     expect(screen.getByTestId('khuyen-mai-profit-after')).toHaveTextContent('+20.000 đ');
+  });
+});
+
+describe('Khuyến mãi: giới hạn bản miễn phí (US-11)', () => {
+  it('AC 1: đã có 3 phương án thì lưu thêm mở màn Mua gói, chưa lưu, số còn nguyên', async () => {
+    const { services } = await setup({ params: toCostsParams(SHIRT), records: filled('khuyen-mai') });
+    await type('khuyen-mai-discount-percent', '20');
+    await userEvent.press(screen.getByTestId('khuyen-mai-save'));
+    await userEvent.press(screen.getByRole('button', { name: 'Lưu' }));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'khuyen-mai' } });
+    expect(services.records.list()).toHaveLength(3);
+    expect(screen.getByTestId('khuyen-mai-discount-percent')).toHaveDisplayValue('20');
   });
 });

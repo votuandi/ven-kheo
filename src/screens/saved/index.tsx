@@ -9,13 +9,32 @@ import { GroupLabel } from '@/components/group-label';
 import { ModuleIcon } from '@/components/module-icon';
 import { NameSheet } from '@/components/name-sheet';
 import { RecordRow } from '@/components/record-row';
+import { useSaveGate } from '@/components/save-gate';
 import { Sheet } from '@/components/sheet';
 import { formatEdited } from '@/core/edited';
 import { t } from '@/core/i18n';
 import { currentHeadline, feeChangedSince, homeSections, type ModuleDefinition } from '@/core/module-registry';
 import { matchesRecordName, type SavedRecord } from '@/core/records';
-import { useFeeState, useRecords, useServices, useTradeSelection } from '@/core/services';
+import { paywallHref } from '@/core/paywall';
+import { countModuleRecords, useFeeState, useOwnedPacks, useRecords, useServices, useTradeSelection } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
+
+/** "2/3 bản miễn phí" cạnh tên nhóm; đầy thì tô vàng. Không giới hạn thì không hiện. */
+function QuotaLabel({ moduleId, quota }: { moduleId: string; quota: { used: number; limit: number; full: boolean } | null }) {
+  const theme = useTheme();
+  if (!quota) return null;
+  return (
+    <Text
+      testID={`saved-quota-${moduleId}`}
+      style={[
+        theme.type.caption,
+        quota.full ? { fontFamily: fontFamilies[600], color: theme.colors.goldText } : { color: theme.colors.textSecondary },
+      ]}
+    >
+      {t('saved.quota', { used: quota.used, limit: quota.limit })}
+    </Text>
+  );
+}
 
 /** Thời gian nút "Hoàn tác" còn hiện sau khi xóa (AC 5). */
 export const UNDO_MS = 5000;
@@ -28,10 +47,13 @@ type Group = { module: ModuleDefinition; records: SavedRecord[] };
 export function Saved() {
   const theme = useTheme();
   const router = useRouter();
-  const { modules, records: store, now } = useServices();
+  const { modules, records: store, entitlements, now } = useServices();
+  // Vẽ lại chỗ lưu miễn phí khi mua hoặc khôi phục gói (US-11).
+  useOwnedPacks();
   const trades = useTradeSelection();
   const { table } = useFeeState();
   const records = useRecords();
+  const gateSave = useSaveGate();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<SavedRecord | null>(null);
@@ -55,7 +77,9 @@ export function Saved() {
 
   const open = (record: SavedRecord) =>
     router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } });
-  const duplicate = (record: SavedRecord) => store.duplicate(record.id, t('saved.copyName', { name: record.name }));
+  // Nhân bản tạo bản ghi mới: đã đầy chỗ lưu miễn phí thì mở màn Mua gói trước (US-11, AC 1).
+  const duplicate = (record: SavedRecord) =>
+    gateSave(record.moduleId, () => store.duplicate(record.id, t('saved.copyName', { name: record.name })));
   const remove = (record: SavedRecord) => {
     const removed = store.remove(record.id);
     if (removed) setUndo(removed);
@@ -65,6 +89,14 @@ export function Saved() {
     setSelected(null);
     if (record) action(record);
   };
+
+  // Chỗ lưu miễn phí của từng module theo lớp quyền; module đầu tiên đã đầy được nhắc ở cuối danh sách (US-11).
+  const quotaOf = (moduleId: string) => {
+    const limit = entitlements.recordLimit(moduleId);
+    const used = countModuleRecords(records, moduleId);
+    return limit === null ? null : { used, limit, full: used >= limit };
+  };
+  const fullModule = withRecords.find((module) => quotaOf(module.id)?.full);
 
   const empty = records.length === 0;
   const firstModule = homeSections(modules, trades).yours[0];
@@ -138,7 +170,10 @@ export function Saved() {
             ) : (
               groups.map(({ module, records: items }) => (
                 <View key={module.id} testID={`saved-group-${module.id}`} style={{ marginTop: theme.space.lg, gap: theme.space.sm }}>
-                  <GroupLabel>{t(module.title)}</GroupLabel>
+                  <View style={[styles.row, { alignItems: 'baseline' }]}>
+                    <GroupLabel style={styles.root}>{t(module.title)}</GroupLabel>
+                    <QuotaLabel moduleId={module.id} quota={quotaOf(module.id)} />
+                  </View>
                   <GlassCard separated style={{ paddingHorizontal: 0, overflow: 'hidden' }}>
                     {items.map((record) => (
                       <RecordRow
@@ -156,6 +191,27 @@ export function Saved() {
                 </View>
               ))
             )}
+            {fullModule ? (
+              <Pressable
+                testID="saved-quota-full"
+                accessibilityRole="button"
+                onPress={() => router.push(paywallHref('record-limit', fullModule.id))}
+                android_ripple={{ color: theme.colors.goldDeep }}
+                style={{
+                  marginTop: theme.space.lg,
+                  backgroundColor: theme.colors.goldTint,
+                  borderRadius: theme.radius.button,
+                  paddingHorizontal: theme.space.cardX,
+                  paddingVertical: theme.space.md,
+                  gap: theme.space.xxs,
+                }}
+              >
+                <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>
+                  {t('purchase.full', { module: t(fullModule.title), limit: entitlements.recordLimit(fullModule.id) ?? 0 })}
+                </Text>
+                <Text style={[theme.type.notice, { color: theme.colors.goldText }]}>{t('saved.unlockHint')}</Text>
+              </Pressable>
+            ) : null}
           </>
         )}
       </ScrollView>
@@ -298,6 +354,7 @@ function UndoBar({ record, onUndo }: { record: SavedRecord; onUndo: () => void }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  row: { flexDirection: 'row' },
   search: { flexDirection: 'row', alignItems: 'center' },
   searchInput: { flex: 1, paddingVertical: 0 },
   chip: { justifyContent: 'center' },

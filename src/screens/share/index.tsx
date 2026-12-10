@@ -7,7 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { ShareCard } from '@/components/share-card';
 import { t } from '@/core/i18n';
-import { useServices } from '@/core/services';
+import { paywallHref } from '@/core/paywall';
+import { useEntitlement, useServices } from '@/core/services';
 import { formatShareDate, hasCostLine, hideCost, type ShareContent } from '@/core/share';
 import { useTheme } from '@/theme';
 
@@ -25,7 +26,8 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const { analytics, entitlements, imageExport, now } = useServices();
+  const { analytics, entitlements, imageExport, now, paywall } = useServices();
+  const canRemoveLogo = useEntitlement('removeLogo');
   const card = useRef<ComponentRef<typeof View>>(null);
   const [date] = useState(() => formatShareDate(now()));
   const [hidingCost, setHidingCost] = useState(false);
@@ -41,9 +43,14 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
     );
   }
 
-  const canRemoveLogo = entitlements.has('removeLogo');
   const lines = hidingCost ? hideCost(content.lines, t('share.otherCosts')) : content.lines;
   const previewWidth = Math.min(PREVIEW_MAX_WIDTH, windowWidth - 2 * (theme.space.xxl + theme.space.lg));
+
+  // Mở màn Mua gói; mua xong thì bật luôn Bỏ logo (US-11, AC 2).
+  const unlockLogo = () => {
+    paywall.hold({ canResume: () => entitlements.has('removeLogo'), resume: () => setRemovingLogo(true) });
+    router.push(paywallHref('remove-logo'));
+  };
 
   // Chụp đúng khung đang xem trước, rồi chia sẻ hoặc lưu. Sự kiện chỉ mang mã module và kiểu (AC 8).
   const run = async (kind: 'share' | 'save') => {
@@ -118,7 +125,7 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
               testID="share-remove-logo-locked"
               accessibilityRole="button"
               accessibilityLabel={`${t('share.removeLogo')}, ${t('share.locked')}. ${t('share.removeLogoLocked')}`}
-              onPress={() => router.push('/purchase')}
+              onPress={unlockLogo}
               android_ripple={{ color: theme.glass.onPrimaryFill }}
               style={[styles.row, optionRow]}
             >

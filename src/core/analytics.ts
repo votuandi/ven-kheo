@@ -1,3 +1,5 @@
+import type { PaywallSource } from '@/core/paywall';
+
 // Lớp đo lường duy nhất. Sự kiện chỉ mang mã module hoặc mã nghề và loại thao tác (quy tắc 6),
 // không mang tên sản phẩm hay số tiền. Nhà cung cấp chưa chốt: bản hiện tại chỉ ghi cục bộ.
 export type AnalyticsEvents = {
@@ -13,6 +15,8 @@ export type AnalyticsEvents = {
   record_saved: { module: string };
   /** Người dùng gửi ảnh kết quả qua bảng chia sẻ hoặc lưu vào thư viện (US-09, AC 8). Không mang nội dung ảnh. */
   result_shared: { module: string; kind: 'share' | 'save' };
+  /** Màn Mua gói hiện ra; `source` là nơi mở, `module` là mã module đã đầy khi bị chặn lưu (US-11, AC 11). */
+  paywall_shown: { source: PaywallSource; module?: string };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

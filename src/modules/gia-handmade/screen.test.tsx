@@ -47,6 +47,9 @@ async function addLine({ name, packPrice, packSize, packUnit, used, usedUnit }: 
 }
 
 /** Hành trình của story: nến thơm 200 g, 4 vật tư 77.000 đ, 20 phút ở 60.000 đ mỗi giờ. */
+const filled = (moduleId: string): SavedRecord[] =>
+  [1, 2, 3].map((n) => ({ id: `f${n}`, moduleId, name: `Bản ${n}`, createdAt: n, savedAt: n, inputs: {}, headline: { value: 0, kind: 'amount' } }));
+
 async function candle() {
   await addLine({ name: 'Sáp đậu nành', packPrice: '120000', packSize: '1', packUnit: 'kg', used: '200', usedUnit: 'g' });
   await addLine({ name: 'Tinh dầu', packPrice: '200000', packSize: '100', packUnit: 'ml', used: '15' });
@@ -294,5 +297,18 @@ describe('Giá handmade: sửa giá vật tư trong kho (AC 7)', () => {
     await userEvent.press(text('material-sheet-done'));
     expect(screen.queryByTestId('material-sheet-question')).toBeNull();
     expect(text('gia-handmade-line-0-cost')).toHaveTextContent('30.000 đ');
+  });
+});
+
+describe('Giá handmade: giới hạn bản miễn phí (US-11)', () => {
+  it('AC 1: đã có 3 sản phẩm thì lưu thêm mở màn Mua gói, chưa lưu, số còn nguyên', async () => {
+    const services = await setup({ records: filled('gia-handmade') });
+    await candle();
+    await userEvent.press(text('gia-handmade-save'));
+    await type('save-sheet-name', 'Nến thơm 200 g');
+    await userEvent.press(text('save-sheet-confirm'));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'gia-handmade' } });
+    expect(services.services.records.list()).toHaveLength(3);
+    expect(text('gia-handmade-retail-price')).toHaveTextContent('213.000 đ');
   });
 });

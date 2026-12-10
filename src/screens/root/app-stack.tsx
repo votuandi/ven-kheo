@@ -46,7 +46,11 @@ export function AppStack() {
             contentStyle: { backgroundColor: theme.colors.primaryDeep },
           }}
         />
-        <Stack.Screen name="purchase" options={{ headerShown: true, title: t('purchase.title') }} />
+        {/* Màn Mua gói tự vẽ nút Đóng theo mockup 11 (US-11). */}
+        <Stack.Screen
+          name="purchase"
+          options={{ presentation: 'modal', title: t('purchase.title'), contentStyle: { backgroundColor: theme.colors.primarySurface } }}
+        />
         <Stack.Screen
           name="coming-soon/[id]"
           options={{
