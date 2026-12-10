@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 363,
-  "active": null,
+  "generation": 364,
+  "active": {
+    "run_id": "3e6ff8f2-c3ba-48a5-ae05-60559e158e20",
+    "task": {
+      "id": "us-13-bf4fe758a5",
+      "title": "[US-13](stories/US-13.md) Giá vốn món (8)",
+      "section": "Bản 1.1 (13 điểm), phạm vi hiện tại",
+      "release": "Bản 1.1",
+      "line": 49,
+      "done": false
+    },
+    "base_sha": "7f515cf76b8d25df5e6f7f305fdcdae42e3f00bc",
+    "branch": "agent/us-13-bf4fe758a5",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "becf7237-d8d7-4d1a-9265-00c6a564b677",
+      "expires_at": 1796899043.650999
+    },
+    "updated_at": 1796897243.650999
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
@@ -16687,6 +16713,10 @@
       "us-11-12d6610b17",
       "us-11-47c582481a",
       "us-12-68868539a0"
+    ],
+    "Bản 1.1": [
+      "us-13-bf4fe758a5",
+      "us-14-42dcadf1f5"
     ]
   }
 }
