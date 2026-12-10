@@ -1,7 +1,7 @@
 // Cửa hàng mua gói (US-11). Mua một lần, không tiêu hao. Nhà cung cấp là RevenueCat (src/core/revenuecat.ts);
 // màn hình chỉ thấy giao diện này. Chưa có khóa RevenueCat thì dùng `unavailablePurchaseClient`: mọi lần mua
 // hay khôi phục trả `unavailable`, app chạy như bản miễn phí.
-import type { PackId, PurchaseOption } from '@/core/entitlements';
+import { packIds, type Entitlements, type PackId, type PurchaseOption } from '@/core/entitlements';
 
 export type PurchaseOutcome =
   /** Mua xong; `owned` là mọi gói tài khoản store đang có. */
@@ -36,14 +36,20 @@ export const unavailablePurchaseClient: PurchaseClient = {
 };
 
 /**
- * Đối chiếu bộ đệm quyền với store (AC 5): store trả lời thì ghi đè, không trả lời (mất mạng, chưa nối store)
- * thì giữ nguyên bộ đệm để quyền vẫn dùng được.
+ * Đối chiếu bộ đệm quyền với store (AC 5). Gói mua một lần, không tiêu hao, nên đối chiếu chỉ thêm gói, không bao
+ * giờ bớt: store trả về rỗng (entitlement chưa nối đúng trên RevenueCat, dữ liệu khách hàng chưa đồng bộ) không được
+ * làm người đã trả tiền mất gói. Hệ quả: hoàn tiền hay thu hồi giao dịch không tự gỡ gói ở bản này.
+ * Store không trả lời (mất mạng, chưa nối store) thì giữ nguyên bộ đệm.
  */
-export async function syncOwnedPacks(client: PurchaseClient, grant: (packs: readonly PackId[]) => void): Promise<void> {
+export async function syncOwnedPacks(client: PurchaseClient, entitlements: Pick<Entitlements, 'owned' | 'grant'>): Promise<void> {
+  let fromStore: readonly PackId[] | null;
   try {
-    const owned = await client.owned();
-    if (owned) grant(owned);
+    fromStore = await client.owned();
   } catch {
-    // Giữ bộ đệm.
+    return;
   }
+  if (!fromStore) return;
+  const cached = entitlements.owned();
+  if (fromStore.every((pack) => cached.includes(pack))) return;
+  entitlements.grant(packIds.filter((pack) => cached.includes(pack) || fromStore.includes(pack)));
 }

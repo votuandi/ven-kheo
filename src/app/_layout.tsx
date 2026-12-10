@@ -44,7 +44,7 @@ export default function RootLayout() {
     // Bản ghi đã lưu trên máy (US-08, AC 9).
     void appServices.records.load();
     // Gói đã mua: dùng bộ đệm ngay, rồi đối chiếu với store khi có mạng (US-11, AC 5).
-    const syncPacks = () => syncOwnedPacks(appServices.purchases, appServices.entitlements.grant);
+    const syncPacks = () => syncOwnedPacks(appServices.purchases, appServices.entitlements);
     void appServices.preferences.load().then(() => {
       setPreferencesReady(true);
       void syncPacks();

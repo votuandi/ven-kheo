@@ -18,7 +18,12 @@ jest.mock('react-native-purchases', () => ({
 
 const mocked = jest.mocked(Purchases);
 const ids = { seller: bundledPurchaseConfig.packs.seller.productId, all: bundledPurchaseConfig.packs.all.productId };
-const info = (...active: string[]) => ({ entitlements: { active: Object.fromEntries(active.map((id) => [id, {}])), all: {} } });
+const info = (...active: string[]) => ({
+  entitlements: { active: Object.fromEntries(active.map((id) => [id, {}])), all: {} },
+  allPurchasedProductIdentifiers: [] as string[],
+});
+const bought = (...productIds: string[]) => ({ entitlements: { active: {}, all: {} }, allPurchasedProductIdentifiers: productIds });
+const upgradeId = bundledPurchaseConfig.upgrade?.productId ?? '';
 const product = (identifier: string, priceString: string) => ({ identifier, priceString });
 
 beforeEach(() => {
@@ -30,8 +35,14 @@ const client = () => createRevenueCatClient({ apiKey: 'test_key', config: bundle
 
 describe('RevenueCat (US-11)', () => {
   it('đọc gói đang có từ entitlement trùng mã gói', () => {
-    expect(ownedFromCustomerInfo(info('all', 'seller', 'khac') as never)).toEqual(['seller', 'all']);
-    expect(ownedFromCustomerInfo(info() as never)).toEqual([]);
+    expect(ownedFromCustomerInfo(info('all', 'seller', 'khac') as never, bundledPurchaseConfig)).toEqual(['seller', 'all']);
+    expect(ownedFromCustomerInfo(info() as never, bundledPurchaseConfig)).toEqual([]);
+  });
+
+  it('entitlement chưa nối: vẫn nhận gói từ sản phẩm đã mua; sản phẩm nâng cấp cho Trọn bộ', () => {
+    expect(ownedFromCustomerInfo(bought(ids.seller) as never, bundledPurchaseConfig)).toEqual(['seller']);
+    expect(ownedFromCustomerInfo(bought(ids.all, 'khac') as never, bundledPurchaseConfig)).toEqual(['all']);
+    expect(ownedFromCustomerInfo(bought(ids.seller, upgradeId) as never, bundledPurchaseConfig)).toEqual(['seller', 'all']);
   });
 
   it('AC 7: giá là chuỗi store trả về, kể cả giá khuyến mãi; cấu hình SDK một lần', async () => {
@@ -58,7 +69,7 @@ describe('RevenueCat (US-11)', () => {
   });
 
   it('mua nâng cấp thì mở Trọn bộ dù entitlement chưa về', async () => {
-    mocked.getProducts.mockResolvedValue([product(bundledPurchaseConfig.upgrade?.productId ?? '', '50.000 ₫')] as never);
+    mocked.getProducts.mockResolvedValue([product(upgradeId, '50.000 ₫')] as never);
     mocked.purchaseStoreProduct.mockResolvedValue({ customerInfo: info('seller') } as never);
     expect(await client().purchase('upgrade')).toEqual({ kind: 'purchased', owned: ['seller', 'all'] });
   });
@@ -84,6 +95,11 @@ describe('RevenueCat (US-11)', () => {
     expect(await client().restore()).toEqual({ kind: 'restored', owned: ['all'] });
     mocked.restorePurchases.mockRejectedValue(new Error('offline'));
     expect(await client().restore()).toEqual({ kind: 'failed' });
+  });
+
+  it('AC 4: khôi phục nhận gói từ sản phẩm đã mua khi entitlement trống', async () => {
+    mocked.restorePurchases.mockResolvedValue(bought(ids.seller) as never);
+    expect(await client().restore()).toEqual({ kind: 'restored', owned: ['seller'] });
   });
 
   it('AC 5: hỏi store không được thì trả null để giữ bộ đệm', async () => {

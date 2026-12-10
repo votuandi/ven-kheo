@@ -104,6 +104,13 @@ export function PurchaseScreen({ source, module }: Props) {
     }
   };
 
+  const selectedPrice = selected ? prices[selected] : undefined;
+  const buyLabel = selected
+    ? selectedPrice
+      ? t('purchase.buyWithPrice', { action: t(`purchase.buy.${selected}`), price: selectedPrice })
+      : t(`purchase.buy.${selected}`)
+    : '';
+
   const onPrimary = { color: theme.colors.onPrimary };
   const muted = { color: theme.colors.onPrimaryMuted };
 
@@ -218,21 +225,22 @@ export function PurchaseScreen({ source, module }: Props) {
           </Text>
         ) : null}
         {selected ? (
-        <Pressable
-          testID="purchase-buy"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: busy, busy }}
-          disabled={busy}
-          onPress={buy}
-          android_ripple={{ color: theme.colors.goldDeep }}
-          style={[
-            styles.center,
-            { minHeight: theme.size.primaryButtonHeight, borderRadius: theme.radius.button, backgroundColor: theme.colors.gold, opacity: busy ? 0.6 : 1 },
-          ]}
-        >
-          <Text style={[theme.type.buttonLarge, { fontFamily: fontFamilies[700], color: theme.colors.text }]}>{prices[selected] ? t('purchase.buyWithPrice', { action: t(`purchase.buy.${selected}`), price: prices[selected] }) : t(`purchase.buy.${selected}`)}
-          </Text>
-        </Pressable>
+          <Pressable
+            testID="purchase-buy"
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy, busy }}
+            disabled={busy}
+            onPress={buy}
+            android_ripple={{ color: theme.colors.goldDeep }}
+            style={[
+              styles.center,
+              { minHeight: theme.size.primaryButtonHeight, borderRadius: theme.radius.button, backgroundColor: theme.colors.gold, opacity: busy ? 0.6 : 1 },
+            ]}
+          >
+            <Text style={[theme.type.buttonLarge, { fontFamily: fontFamilies[700], color: theme.colors.text }]}>
+              {buyLabel}
+            </Text>
+          </Pressable>
         ) : null}
         <TextButton testID="purchase-restore" label={t('purchase.restore')} onPress={restore} disabled={busy} color={theme.colors.onPrimary} />
         <TextButton testID="purchase-later" label={t('purchase.later')} onPress={() => router.back()} color={theme.colors.onPrimaryMuted} />

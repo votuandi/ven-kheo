@@ -15,10 +15,26 @@ export function productIdsFor(config: PurchaseConfig): Partial<Record<PurchaseOp
   };
 }
 
-/** Gói đang có theo RevenueCat. Entitlement đặt trùng mã gói (src/core/purchase-config.ts). */
-export function ownedFromCustomerInfo(info: Pick<CustomerInfo, 'entitlements'>): readonly PackId[] {
+/**
+ * Gói đang có theo RevenueCat: entitlement đang hiệu lực (đặt trùng mã gói, src/core/purchase-config.ts), hoặc
+ * sản phẩm của gói nằm trong các giao dịch đã mua, phòng khi entitlement chưa nối đúng trên RevenueCat.
+ * Sản phẩm nâng cấp cho gói Trọn bộ.
+ */
+export function ownedFromCustomerInfo(
+  info: Pick<CustomerInfo, 'entitlements' | 'allPurchasedProductIdentifiers'>,
+  config: PurchaseConfig,
+): readonly PackId[] {
   const active = info.entitlements.active;
-  return packIds.filter((pack) => active[pack] !== undefined);
+  const bought = new Set(info.allPurchasedProductIdentifiers ?? []);
+  const ids = productIdsFor(config);
+  const purchased = (pack: PackId) => {
+    const options: readonly PurchaseOption[] = pack === 'all' ? ['all', 'upgrade'] : [pack];
+    return options.some((option) => {
+      const id = ids[option];
+      return id !== undefined && bought.has(id);
+    });
+  };
+  return packIds.filter((pack) => active[pack] !== undefined || purchased(pack));
 }
 
 function errorCode(error: unknown): string | undefined {
@@ -70,7 +86,7 @@ export function createRevenueCatClient({ apiKey, config }: { apiKey: string; con
         const product = await productFor(option);
         if (!product) return { kind: 'failed' };
         const { customerInfo } = await Purchases.purchaseStoreProduct(product);
-        const owned = ownedFromCustomerInfo(customerInfo);
+        const owned = ownedFromCustomerInfo(customerInfo, config);
         // Store xác nhận giao dịch nhưng entitlement chưa nối đúng: vẫn mở gói vừa mua.
         const pack = packForOption(option);
         return { kind: 'purchased', owned: owned.includes(pack) ? owned : [...owned, pack] };
@@ -84,7 +100,7 @@ export function createRevenueCatClient({ apiKey, config }: { apiKey: string; con
     async restore() {
       try {
         ensure();
-        return { kind: 'restored', owned: ownedFromCustomerInfo(await Purchases.restorePurchases()) };
+        return { kind: 'restored', owned: ownedFromCustomerInfo(await Purchases.restorePurchases(), config) };
       } catch {
         return { kind: 'failed' };
       }
@@ -92,7 +108,7 @@ export function createRevenueCatClient({ apiKey, config }: { apiKey: string; con
     async owned() {
       try {
         ensure();
-        return ownedFromCustomerInfo(await Purchases.getCustomerInfo());
+        return ownedFromCustomerInfo(await Purchases.getCustomerInfo(), config);
       } catch {
         return null;
       }
