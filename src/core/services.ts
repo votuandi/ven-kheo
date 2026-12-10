@@ -3,11 +3,13 @@
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { Analytics } from '@/core/analytics';
-import type { Entitlements } from '@/core/entitlements';
+import type { Entitlements, PackId, PaidFeature } from '@/core/entitlements';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ImageExport } from '@/core/image-export';
 import type { ModuleRegistry } from '@/core/module-registry';
+import type { Paywall } from '@/core/paywall';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
+import type { PurchaseClient } from '@/core/purchases';
 import type { RecordStore, SavedRecord } from '@/core/records';
 import { skippedTrades, type TradeSelection, type TradeStore } from '@/core/trades';
 
@@ -21,8 +23,12 @@ export type AppServices = {
   feeConfig: FeeConfig;
   /** Cài đặt module nhớ cho lần sau, ví dụ giá công và kho vật tư (US-07). */
   preferences: PreferenceStore;
-  /** Lớp quyền duy nhất cho tính năng trả phí (US-11 nối gói đã mua). */
+  /** Lớp quyền duy nhất cho tính năng trả phí và giới hạn bản miễn phí (US-11). */
   entitlements: Entitlements;
+  /** Thao tác bị chặn chờ màn Mua gói đóng (US-11, AC 2). */
+  paywall: Paywall;
+  /** Mua và khôi phục gói qua store (US-11). */
+  purchases: PurchaseClient;
   /** Chụp, chia sẻ và lưu ảnh kết quả (US-09). */
   imageExport: ImageExport;
   now: () => number;
@@ -72,4 +78,38 @@ export function useTradeSelection(): TradeSelection {
 export function usePreference(key: string): PreferenceValue | undefined {
   const { preferences } = useServices();
   return useSyncExternalStore(preferences.subscribe, () => preferences.get(key));
+}
+
+/** Các gói đã mua; vẽ lại khi mua hoặc khôi phục xong (US-11). */
+export function useOwnedPacks(): readonly PackId[] {
+  const { entitlements } = useServices();
+  return useSyncExternalStore(entitlements.subscribe, entitlements.owned);
+}
+
+/** Một tính năng trả phí đã mở chưa, theo lớp quyền. */
+export function useEntitlement(feature: PaidFeature): boolean {
+  const { entitlements } = useServices();
+  useOwnedPacks();
+  return entitlements.has(feature);
+}
+
+export type RecordQuota = {
+  /** Số bản ghi đang có của module. */
+  used: number;
+  /** Số bản ghi tối đa; `null` là không giới hạn. */
+  limit: number | null;
+  full: boolean;
+};
+
+export function countModuleRecords(records: readonly SavedRecord[], moduleId: string): number {
+  return records.reduce((count, record) => (record.moduleId === moduleId ? count + 1 : count), 0);
+}
+
+/** Chỗ lưu của một module theo lớp quyền (US-11): bản miễn phí 3 bản mỗi module. */
+export function useRecordQuota(moduleId: string): RecordQuota {
+  const { entitlements } = useServices();
+  useOwnedPacks();
+  const used = countModuleRecords(useRecords(), moduleId);
+  const limit = entitlements.recordLimit(moduleId);
+  return { used, limit, full: limit !== null && used >= limit };
 }

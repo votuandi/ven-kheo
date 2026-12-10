@@ -1,10 +1,12 @@
 // Nối dịch vụ thật cho vỏ app.
 import { createLocalAnalytics } from '@/core/analytics';
-import { freeEntitlements } from '@/core/entitlements';
+import { createEntitlements } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import { nativeImageExport } from '@/core/image-export';
 import { createPreferenceStore } from '@/core/preferences';
+import { unavailablePurchaseClient } from '@/core/purchases';
+import { createPaywall } from '@/core/paywall';
 import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
 import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core/storage';
@@ -32,8 +34,11 @@ export const appServices: AppServices = {
     analytics,
   }),
   preferences,
-  // Chưa có mua gói (US-11): chạy như bản miễn phí.
-  entitlements: freeEntitlements,
+  // Gói đã mua lưu đệm trong cài đặt trên máy (US-11, AC 5). Mua và khôi phục qua store là US-11 phần 2.
+  entitlements: createEntitlements({ cache: preferences }),
+  paywall: createPaywall(),
+  // Chưa nối store (US-11 phần 2): mua và khôi phục báo chưa kết nối được cửa hàng.
+  purchases: unavailablePurchaseClient,
   imageExport: nativeImageExport,
   now,
 };

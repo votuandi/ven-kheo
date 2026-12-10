@@ -8,6 +8,7 @@ import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { fromCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
@@ -52,6 +53,7 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { analytics, records } = useServices();
+  const gateSave = useSaveGate();
   // Mở lại bản ghi Khuyến mãi, hoặc nhận giá và chi phí từ Lãi sàn (AC 6). Mở từ Trang chủ thì để trống.
   const [opened] = useState(() => {
     const record = recordId ? records.get(recordId) : undefined;
@@ -115,7 +117,28 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
     return t('modules.khuyen-mai.detail.buyXgetY', { x: d.x || '1', y: d.y || '0' });
   };
 
+  // Lưu bản mới khi module đã đầy chỗ lưu miễn phí thì mở màn Mua gói; số đã nhập giữ nguyên và
+
+  // mua xong thì lưu luôn (US-11, AC 1, AC 2). Lưu đè bản đang mở không tạo bản mới.
+
   const save = (name: string, mode: 'new' | 'overwrite') => {
+
+    if (mode === 'overwrite' && current) {
+
+      commit(name, mode);
+
+      return;
+
+    }
+
+    setSaving(false);
+
+    gateSave(MODULE_ID, () => commit(name, 'new'));
+
+  };
+
+
+  const commit = (name: string, mode: 'new' | 'overwrite') => {
     const draft: RecordDraft = { moduleId: MODULE_ID, name, detail: detail(), inputs, headline: { value: result.profitAfter, kind: 'profit' } };
     const saved = (mode === 'overwrite' && current ? records.update(current.id, draft) : undefined) ?? records.create(draft);
     analytics.track('record_saved', { module: MODULE_ID });

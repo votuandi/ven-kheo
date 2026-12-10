@@ -26,6 +26,9 @@ async function setup(options: { params?: RouteParams; records?: SavedRecord[]; r
 }
 
 const type = (testID: string, text: string) => fireEvent.changeText(screen.getByTestId(testID), text);
+const filled = (moduleId: string): SavedRecord[] =>
+  [1, 2, 3].map((n) => ({ id: `f${n}`, moduleId, name: `Bản ${n}`, createdAt: n, savedAt: n, inputs: {}, headline: { value: 0, kind: 'amount' } }));
+
 const fromShirt = (profitBeforeAds = 49000) => setup({ params: toAdsParams({ name: 'Áo thun cổ tròn', price: 150000, profitBeforeAds }) });
 
 function sharedContent() {
@@ -148,9 +151,21 @@ describe('Quảng cáo: màn tính', () => {
     expect(saved).toMatchObject({ moduleId: 'quang-cao', name: 'Áo thun cổ tròn', detail: 'ROAS hòa vốn 3,06', headline: { value: 49000, kind: 'amount' } });
     expect(screen.getByTestId('quang-cao-save')).toHaveTextContent('Đã lưu');
 
-    screen.unmount();
+    await screen.unmount();
     await setup({ records: services.records.list() as SavedRecord[], recordId: saved!.id });
     expect(screen.getByTestId('quang-cao-runningRoas')).toHaveDisplayValue('4');
     expect(screen.getByTestId('quang-cao-profit-after')).toHaveTextContent('+11.500 đ');
+  });
+});
+
+describe('Quảng cáo: giới hạn bản miễn phí (US-11)', () => {
+  it('AC 1: đã có 3 bản thì lưu thêm mở màn Mua gói, chưa lưu, số còn nguyên', async () => {
+    const { services } = await setup({ params: toAdsParams({ name: 'Áo thun cổ tròn', price: 150000, profitBeforeAds: 49000 }), records: filled('quang-cao') });
+    await type('quang-cao-runningRoas', '4,0');
+    await userEvent.press(screen.getByTestId('quang-cao-save'));
+    await userEvent.press(screen.getAllByRole('button', { name: 'Lưu' }).at(-1)!);
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'quang-cao' } });
+    expect(services.records.list()).toHaveLength(3);
+    expect(screen.getByTestId('quang-cao-runningRoas')).toHaveDisplayValue('4,0');
   });
 });

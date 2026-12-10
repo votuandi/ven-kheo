@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, userEvent, within } from '@testing-libr
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { createMemoryEntitlements, type PackId } from '@/core/entitlements';
 import type { FeeConfig } from '@/core/fee-config';
 import type { SavedRecord } from '@/core/records';
 import { fromShareParams, hideCost, type ShareContent } from '@/core/share';
@@ -18,8 +19,14 @@ beforeEach(() => mockPush.mockClear());
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 
-async function setup(options: { records?: SavedRecord[]; recordId?: string; feeConfig?: FeeConfig; params?: Record<string, string> } = {}) {
-  const services = makeServices({ records: options.records, ...(options.feeConfig ? { feeConfig: options.feeConfig } : {}) });
+async function setup(
+  options: { records?: SavedRecord[]; recordId?: string; feeConfig?: FeeConfig; params?: Record<string, string>; owned?: PackId[] } = {},
+) {
+  const services = makeServices({
+    records: options.records,
+    ...(options.feeConfig ? { feeConfig: options.feeConfig } : {}),
+    ...(options.owned ? { entitlements: createMemoryEntitlements(options.owned) } : {}),
+  });
   const Wrapper = ({ children }: { children: ReactNode }) => (
     <SafeAreaProvider initialMetrics={metrics}>
       <services.wrapper>{children}</services.wrapper>
@@ -330,6 +337,75 @@ describe('Lãi sàn: lưu và mở lại bản ghi (US-08)', () => {
     expect(services.records.list().map((r) => r.name)).toEqual(['Áo thun giá mới', 'Áo thun cổ tròn']);
     expect(services.records.get('r1')?.inputs).toMatchObject({ cost: 70000 });
     expect(analytics.entries().filter((entry) => entry.event === 'record_saved')).toHaveLength(2);
+  });
+});
+
+describe('Lãi sàn: giới hạn bản miễn phí (US-11)', () => {
+  const three = () => [savedShirt(), savedShirt({ id: 'r2', name: 'Quần short' }), savedShirt({ id: 'r3', name: 'Túi tote' })];
+
+  async function saveAs(name: string) {
+    await userEvent.press(screen.getByTestId('lai-san-save'));
+    await type('save-sheet-name', name);
+    await userEvent.press(screen.getByTestId('save-sheet-confirm'));
+  }
+
+  it('AC 1: đã có 3 bản, lưu bản thứ 4 thì mở màn Mua gói kèm lý do, chưa lưu, số đã nhập còn nguyên', async () => {
+    const { services } = await setup({ records: three() });
+    await fillJourney();
+    await saveAs('Áo khoác');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'lai-san' } });
+    expect(services.records.list()).toHaveLength(3);
+    expect(screen.queryByText('Lưu phép tính')).toBeNull();
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('150.000');
+    expect(screen.getByTestId('lai-san-packaging')).toHaveDisplayValue('3.000');
+    expect(resultValue()).toHaveTextContent('+37.000 đ');
+  });
+
+  it('AC 2: mua gói xong, màn Mua gói đóng thì bản thứ 4 được lưu luôn', async () => {
+    const { services, analytics } = await setup({ records: three() });
+    await fillJourney();
+    await saveAs('Áo khoác');
+    await act(async () => {
+      services.entitlements.grant(['seller']);
+      services.paywall.settle();
+    });
+    expect(services.records.list()).toHaveLength(4);
+    expect(services.records.list()[0]).toMatchObject({ name: 'Áo khoác', inputs: { price: 150000 } });
+    expect(screen.getByTestId('lai-san-save')).toHaveTextContent('Đã lưu');
+    expect(analytics.entries().filter((entry) => entry.event === 'record_saved')).toHaveLength(1);
+  });
+
+  it('AC 3: đóng màn Mua gói không mua thì không lưu, số vẫn còn, lưu lại được sau khi mua', async () => {
+    const { services } = await setup({ records: three() });
+    await fillJourney();
+    await saveAs('Áo khoác');
+    await act(async () => services.paywall.settle());
+    expect(services.records.list()).toHaveLength(3);
+    expect(screen.getByTestId('lai-san-save')).toHaveTextContent('Lưu');
+    expect(screen.getByTestId('lai-san-price')).toHaveDisplayValue('150.000');
+    // Mua ở chỗ khác sau đó không tự lưu thao tác đã bỏ.
+    await act(async () => {
+      services.entitlements.grant(['seller']);
+      services.paywall.settle();
+    });
+    expect(services.records.list()).toHaveLength(3);
+  });
+
+  it('lưu đè bản đang mở khi đã đủ 3 bản thì không bị chặn', async () => {
+    const { services } = await setup({ records: three(), recordId: 'r1' });
+    await type('lai-san-price', '160000');
+    await userEvent.press(screen.getByTestId('lai-san-save'));
+    await userEvent.press(screen.getByRole('button', { name: 'Lưu đè' }));
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(services.records.get('r1')?.inputs).toMatchObject({ price: 160000 });
+  });
+
+  it('đã mua gói Người bán thì lưu bản thứ 4 không bị chặn', async () => {
+    const { services } = await setup({ records: three(), owned: ['seller'] });
+    await fillJourney();
+    await saveAs('Áo khoác');
+    expect(mockPush).not.toHaveBeenCalled();
+    expect(services.records.list()).toHaveLength(4);
   });
 });
 

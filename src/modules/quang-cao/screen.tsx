@@ -8,6 +8,7 @@ import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { fromAdsParams } from '@/core/handoff';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
@@ -28,6 +29,7 @@ export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { analytics, records } = useServices();
+  const gateSave = useSaveGate();
   // Mở lại bản ghi Quảng cáo, hoặc nhận giá bán và lãi trước quảng cáo từ Lãi sàn. Mở từ Trang chủ thì để trống.
   const [opened] = useState(() => {
     const record = recordId ? records.get(recordId) : undefined;
@@ -67,7 +69,28 @@ export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
     />
   );
 
+  // Lưu bản mới khi module đã đầy chỗ lưu miễn phí thì mở màn Mua gói; số đã nhập giữ nguyên và
+
+  // mua xong thì lưu luôn (US-11, AC 1, AC 2). Lưu đè bản đang mở không tạo bản mới.
+
   const save = (name: string, mode: 'new' | 'overwrite') => {
+
+    if (mode === 'overwrite' && current) {
+
+      commit(name, mode);
+
+      return;
+
+    }
+
+    setSaving(false);
+
+    gateSave(MODULE_ID, () => commit(name, 'new'));
+
+  };
+
+
+  const commit = (name: string, mode: 'new' | 'overwrite') => {
     const detail = result.breakEvenRoas === null ? t('modules.quang-cao.detailLoss') : t('modules.quang-cao.detail', { roas: formatRatio(result.breakEvenRoas) });
     const draft: RecordDraft = { moduleId: MODULE_ID, name, detail, inputs, headline: headlineOf(result) };
     const saved = (mode === 'overwrite' && current ? records.update(current.id, draft) : undefined) ?? records.create(draft);

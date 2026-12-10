@@ -7,6 +7,7 @@ import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { toPriceParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
@@ -32,6 +33,7 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { analytics, records, preferences, now } = useServices();
+  const gateSave = useSaveGate();
   const library = readLibrary(usePreference(LIBRARY_KEY));
   // Mở lại bản ghi, hoặc sản phẩm mới với giá công, chi phí chung và hệ số đã nhớ (AC 8).
   const [opened] = useState(() => {
@@ -105,7 +107,28 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
     setEditing(null);
   };
 
+  // Lưu bản mới khi module đã đầy chỗ lưu miễn phí thì mở màn Mua gói; số đã nhập giữ nguyên và
+
+  // mua xong thì lưu luôn (US-11, AC 1, AC 2). Lưu đè bản đang mở không tạo bản mới.
+
   const save = (name: string, mode: 'new' | 'overwrite') => {
+
+    if (mode === 'overwrite' && current) {
+
+      commit(name, mode);
+
+      return;
+
+    }
+
+    setSaving(false);
+
+    gateSave(MODULE_ID, () => commit(name, 'new'));
+
+  };
+
+
+  const commit = (name: string, mode: 'new' | 'overwrite') => {
     const draft = draftOf(name, state);
     const saved = (mode === 'overwrite' && current ? records.update(current.id, draft) : undefined) ?? records.create(draft);
     analytics.track('record_saved', { module: MODULE_ID });

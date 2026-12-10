@@ -149,3 +149,46 @@ describe('Đã lưu', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'lai-san' } });
   });
 });
+
+describe('Đã lưu: giới hạn bản miễn phí (US-11)', () => {
+  const full: SavedRecord[] = [
+    ...records,
+    { id: 'r4', moduleId: 'lai-san', name: 'Túi tote canvas', detail: 'Shopee', createdAt: NOW - 2 * DAY, savedAt: NOW - 2 * DAY, feeVersion: 1, inputs: {}, headline: { value: -4000, kind: 'profit' } },
+  ];
+
+  it('mỗi nhóm hiện số chỗ đã dùng; module đầy thì nhắc ở cuối và chạm mở màn Mua gói', async () => {
+    await setup({ records: full });
+    expect(screen.getByTestId('saved-quota-lai-san')).toHaveTextContent('3/3 bản miễn phí');
+    expect(screen.getByTestId('saved-quota-gia-handmade')).toHaveTextContent('1/3 bản miễn phí');
+    expect(screen.getByTestId('saved-quota-full')).toHaveTextContent(/^Lãi sàn đã đầy 3 bản miễn phí/);
+    await userEvent.press(screen.getByTestId('saved-quota-full'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'lai-san' } });
+  });
+
+  it('chưa đầy thì không nhắc', async () => {
+    await setup();
+    expect(screen.getByTestId('saved-quota-lai-san')).toHaveTextContent('2/3 bản miễn phí');
+    expect(screen.queryByTestId('saved-quota-full')).toBeNull();
+  });
+
+  it('AC 1: nhân bản khi module đã đầy thì mở màn Mua gói, mua xong thì nhân bản luôn', async () => {
+    const { services } = await setup({ records: full });
+    await fireEvent(screen.getByTestId('saved-row-r1'), 'longPress');
+    await userEvent.press(screen.getByRole('button', { name: 'Nhân bản' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/purchase', params: { source: 'record-limit', module: 'lai-san' } });
+    expect(services.records.list()).toHaveLength(4);
+    await act(async () => {
+      services.entitlements.grant(['seller']);
+      services.paywall.settle();
+    });
+    expect(services.records.list()).toHaveLength(5);
+    expect(rowNames()).toContain('Áo thun cổ tròn (bản sao)');
+  });
+
+  it('đã mua gói thì không hiện chỗ lưu miễn phí', async () => {
+    const { services } = await setup({ records: full });
+    await act(async () => services.entitlements.grant(['all']));
+    expect(screen.queryByTestId('saved-quota-lai-san')).toBeNull();
+    expect(screen.queryByTestId('saved-quota-full')).toBeNull();
+  });
+});

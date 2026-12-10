@@ -85,7 +85,9 @@
     },
     "copyName": "{name} (bản sao)",
     "deleted": "Đã xóa “{name}”",
-    "undo": "Hoàn tác"
+    "undo": "Hoàn tác",
+    "quota": "{used}/{limit} bản miễn phí",
+    "unlockHint": "Mở gói Người bán để lưu không giới hạn"
   },
   "settings": {
     "pending": "Cài đặt sẽ có ở bản tới."
@@ -428,6 +430,37 @@
   },
   "purchase": {
     "title": "Mua gói",
-    "pending": "Màn mua gói đang được làm. Bản hiện tại dùng miễn phí."
+    "close": "Đóng",
+    "full": "{module} đã đầy {limit} bản miễn phí",
+    "headline": "Lưu hết sản phẩm của bạn",
+    "subtitle": "Mua một lần, dùng mãi. Không thuê bao.",
+    "benefits": {
+      "records": "Lưu không giới hạn sản phẩm",
+      "logo": "Ảnh chia sẻ không có logo",
+      "ads": "Tắt toàn bộ quảng cáo",
+      "backup": "Sao lưu và xuất dữ liệu ra tệp"
+    },
+    "choose": "Chọn gói",
+    "packs": {
+      "seller": {
+        "name": "Gói Người bán",
+        "summary": "Lãi sàn, Khuyến mãi, Quảng cáo, Giá handmade và các module bán hàng sắp ra"
+      },
+      "all": {
+        "name": "Trọn bộ",
+        "summary": "Mọi module hiện có và sau này: quán ăn, thợ, đi làm theo ca"
+      }
+    },
+    "buy": {
+      "seller": "Mua gói Người bán",
+      "all": "Mua gói Trọn bộ"
+    },
+    "restore": "Khôi phục giao dịch đã mua",
+    "later": "Để sau, tiếp tục dùng miễn phí",
+    "unavailable": "Chưa kết nối được cửa hàng. Thử lại sau.",
+    "cancelled": "Bạn đã hủy, chưa mua gói nào.",
+    "failed": "Chưa thanh toán được. Kiểm tra mạng rồi thử lại.",
+    "restoreFailed": "Chưa khôi phục được. Kiểm tra mạng rồi thử lại.",
+    "nothingToRestore": "Tài khoản cửa hàng này chưa mua gói nào."
   }
 }

@@ -8,6 +8,7 @@ import { GlassCard } from '@/components/glass-card';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
+import { useSaveGate } from '@/hooks/use-save-gate';
 import { formatFeeDate } from '@/core/fee-table';
 import { fromPriceParams, toAdsParams, toCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
@@ -36,6 +37,7 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
   const theme = useTheme();
   const router = useRouter();
   const { analytics, records } = useServices();
+  const gateSave = useSaveGate();
   // Bản mới tải về ở nền thì màn vẽ lại với mức mới; mức người dùng đã sửa giữ nguyên (US-10, AC 2, AC 7).
   const { table } = useFeeState();
   // Mở lại bản ghi: số đã nhập, sàn và mức phí đã sửa như lúc lưu; kết quả tính lại bằng bảng phí hiện hành (US-08, AC 2).
@@ -88,7 +90,28 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
           fees: rows.map((row) => row.fee),
         };
 
+  // Lưu bản mới khi module đã đầy chỗ lưu miễn phí thì mở màn Mua gói; số đã nhập giữ nguyên và
+
+  // mua xong thì lưu luôn (US-11, AC 1, AC 2). Lưu đè bản đang mở không tạo bản mới.
+
   const save = (name: string, mode: 'new' | 'overwrite') => {
+
+    if (mode === 'overwrite' && current) {
+
+      commit(name, mode);
+
+      return;
+
+    }
+
+    setSaving(false);
+
+    gateSave(MODULE_ID, () => commit(name, 'new'));
+
+  };
+
+
+  const commit = (name: string, mode: 'new' | 'overwrite') => {
     const draft: RecordDraft = {
       moduleId: MODULE_ID,
       name,

@@ -2,12 +2,14 @@
 import type { ReactNode } from 'react';
 
 import { createLocalAnalytics } from '@/core/analytics';
-import { freeEntitlements } from '@/core/entitlements';
+import { createMemoryEntitlements } from '@/core/entitlements';
 import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
+import { createPaywall } from '@/core/paywall';
 import { createPreferenceStore } from '@/core/preferences';
+import { unavailablePurchaseClient } from '@/core/purchases';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
 import { ServicesProvider, type AppServices } from '@/core/services';
 import { createTradeStore, skippedTrades, type TradeSelection } from '@/core/trades';
@@ -64,7 +66,9 @@ export function makeServices(
     analytics,
     feeConfig: makeFeeConfig(fees).config,
     preferences,
-    entitlements: freeEntitlements,
+    entitlements: createMemoryEntitlements(),
+    paywall: createPaywall(),
+    purchases: unavailablePurchaseClient,
     imageExport: makeImageExport(),
     now: () => 0,
     ...rest,

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, userEvent, within } from '@testing-libr
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import type { Entitlements } from '@/core/entitlements';
+import { createMemoryEntitlements, type Entitlements } from '@/core/entitlements';
 import { formatSignedMoney } from '@/core/money';
 import type { ShareContent, ShareLine } from '@/core/share';
 import { makeImageExport, makeServices } from '@/test/services';
@@ -100,12 +100,31 @@ describe('Bỏ logo (US-09, AC 5)', () => {
     expect(screen.getByTestId('share-logo-lock')).toBeOnTheScreen();
     expect(screen.queryByTestId('share-remove-logo')).toBeNull();
     await userEvent.press(screen.getByTestId('share-remove-logo-locked'));
-    expect(mockPush).toHaveBeenCalledWith('/purchase');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/purchase', params: { source: 'remove-logo' } });
+    expect(card().getByTestId('share-card-logo')).toBeOnTheScreen();
+  });
+
+  it('US-11 AC 2: mua gói xong, màn Mua gói đóng thì Bỏ logo được bật luôn', async () => {
+    const { services } = await setup();
+    await userEvent.press(screen.getByTestId('share-remove-logo-locked'));
+    await act(async () => {
+      services.entitlements.grant(['seller']);
+      services.paywall.settle();
+    });
+    expect(screen.getByTestId('share-remove-logo')).toHaveProp('value', true);
+    expect(card().queryByTestId('share-card-logo')).toBeNull();
+  });
+
+  it('US-11 AC 3: đóng màn Mua gói không mua thì vẫn có logo', async () => {
+    const { services } = await setup();
+    await userEvent.press(screen.getByTestId('share-remove-logo-locked'));
+    await act(async () => services.paywall.settle());
+    expect(screen.getByTestId('share-logo-lock')).toBeOnTheScreen();
     expect(card().getByTestId('share-card-logo')).toBeOnTheScreen();
   });
 
   it('đã mua gói: tắt được logo', async () => {
-    await setup({ entitlements: { has: (feature) => feature === 'removeLogo' } });
+    await setup({ entitlements: createMemoryEntitlements(['seller']) });
     expect(screen.queryByTestId('share-logo-lock')).toBeNull();
     await fireEvent(screen.getByTestId('share-remove-logo'), 'valueChange', true);
     expect(card().queryByTestId('share-card-logo')).toBeNull();
