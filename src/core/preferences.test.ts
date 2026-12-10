@@ -38,3 +38,20 @@ describe('createPreferenceStore', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('thay toàn bộ cài đặt (US-12)', () => {
+  it('thay trong bộ nhớ và trên máy, không trộn lại cài đặt cũ', async () => {
+    const storage = createMemoryKeyValueStore();
+    const first = createPreferenceStore(storage);
+    first.set('old', 1);
+    await first.flush();
+    const store = createPreferenceStore(storage);
+    await store.load();
+    store.replaceAll({ fresh: true });
+    expect(store.all()).toEqual({ fresh: true });
+    await store.flush();
+    const reloaded = createPreferenceStore(storage);
+    await reloaded.load();
+    expect(reloaded.all()).toEqual({ fresh: true });
+  });
+});

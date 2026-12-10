@@ -56,6 +56,8 @@ export interface RecordStore {
   /** Xóa và trả bản ghi để hoàn tác bằng `restore`. */
   remove(id: string): SavedRecord | undefined;
   restore(record: SavedRecord): void;
+  /** Thay toàn bộ danh sách: khôi phục từ tệp, xóa toàn bộ dữ liệu (US-12). */
+  replaceAll(records: readonly SavedRecord[]): void;
   /** Chờ mọi lần ghi xuống máy xong. */
   flush(): Promise<void>;
 }
@@ -81,6 +83,8 @@ export function createRecordStore({ persistence, now, newId = defaultId }: Optio
   const recent = new Map<number, readonly SavedRecord[]>();
   let writes: Promise<void> = Promise.resolve();
   let loading: Promise<void> | null = null;
+  // Danh sách đã bị thay toàn bộ: bản ghi nạp muộn từ máy không được trộn lại.
+  let replaced = false;
 
   const changed = () => {
     sorted = null;
@@ -112,6 +116,7 @@ export function createRecordStore({ persistence, now, newId = defaultId }: Optio
       loading ??= (async () => {
         try {
           const stored = await persistence.loadAll();
+          if (replaced) return;
           // Bản ghi tạo trong phiên trước khi nạp xong được giữ.
           for (const record of stored) if (!records.has(record.id)) records.set(record.id, record);
           changed();
@@ -166,7 +171,50 @@ export function createRecordStore({ persistence, now, newId = defaultId }: Optio
     restore(record) {
       put(record);
     },
+    replaceAll(next) {
+      replaced = true;
+      const keep = new Set(next.map((record) => record.id));
+      // Xóa cả bản ghi trên máy chưa kịp nạp: đọc lại danh sách đã lưu rồi xóa phần không còn.
+      write(async () => {
+        const stored = await persistence.loadAll();
+        for (const record of stored) if (!keep.has(record.id)) await persistence.delete(record.id);
+      });
+      records.clear();
+      for (const record of next) records.set(record.id, record);
+      changed();
+      for (const record of next) write(() => persistence.put(record));
+    },
     flush: () => writes,
+  };
+}
+
+const isRecordValue = (value: unknown): value is RecordValue =>
+  typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
+
+/** Đọc một bản ghi từ dữ liệu ngoài (tệp sao lưu); sai cấu trúc thì trả `null`. */
+export function parseSavedRecord(value: unknown): SavedRecord | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const { id, moduleId, name, detail, createdAt, savedAt, feeVersion, inputs, headline } = raw;
+  if (typeof id !== 'string' || id === '' || typeof moduleId !== 'string' || moduleId === '' || typeof name !== 'string') return null;
+  if (!Number.isInteger(createdAt) || !Number.isInteger(savedAt)) return null;
+  if (detail !== undefined && typeof detail !== 'string') return null;
+  if (feeVersion !== undefined && !Number.isInteger(feeVersion)) return null;
+  if (typeof inputs !== 'object' || inputs === null || Array.isArray(inputs)) return null;
+  if (!Object.values(inputs).every(isRecordValue)) return null;
+  if (typeof headline !== 'object' || headline === null) return null;
+  const { value: amount, kind } = headline as { value?: unknown; kind?: unknown };
+  if (!Number.isInteger(amount) || (kind !== 'profit' && kind !== 'amount')) return null;
+  return {
+    id,
+    moduleId,
+    name,
+    ...(typeof detail === 'string' ? { detail } : {}),
+    ...(typeof feeVersion === 'number' ? { feeVersion } : {}),
+    inputs: { ...(inputs as Record<string, RecordValue>) },
+    headline: { value: amount as number, kind },
+    createdAt: createdAt as number,
+    savedAt: savedAt as number,
   };
 }
 
