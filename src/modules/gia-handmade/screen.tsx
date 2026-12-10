@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { MaterialSheet } from '@/components/material-sheet';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -19,7 +20,6 @@ import { fontFamilies, useTheme } from '@/theme';
 import type { GiaHandmadeResult } from './calc';
 import { describeAmount } from './labels';
 import { applyItem, productsUsing, readLibrary, repricedDraft, upsertLibrary } from './library';
-import { MaterialSheet, type UpdateQuestion } from './material-sheet';
 import { computeGiaHandmade, draftOf, fromRecordInputs, lineCostOf, readSettings, rememberField, textsFromSettings, toRecordInputs } from './record';
 import { FIELDS, LIBRARY_KEY, MODULE_ID, SETTINGS_KEY, type Field, type LibraryItem, type MaterialLine, type Texts } from './schema';
 import { giaHandmadeShare } from './share';
@@ -241,13 +241,20 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
         visible={editing !== null}
         line={typeof editing === 'number' ? (lines[editing] ?? null) : null}
         library={library}
-        question={question ? ({ name: question.item.name, count: question.ids.length } satisfies UpdateQuestion) : null}
+        copy="modules.gia-handmade.sheet"
+        followUp={
+          question
+            ? {
+                title: t('modules.gia-handmade.sheet.updateTitle'),
+                content: <UpdateQuestion name={question.item.name} count={question.ids.length} onAnswer={answer} />,
+              }
+            : null
+        }
         onDone={finishLine}
         onDelete={() => {
           setLines((prev) => prev.filter((_, i) => i !== editing));
           setEditing(null);
         }}
-        onAnswer={answer}
         onClose={() => (question ? answer(false) : setEditing(null))}
       />
       <NameSheet
@@ -267,6 +274,20 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
         }
       />
     </KeyboardAvoidingView>
+  );
+}
+
+/** Câu hỏi sau khi sửa giá một vật tư trong kho mà sản phẩm đã lưu khác đang dùng (AC 7). */
+function UpdateQuestion({ name, count, onAnswer }: { name: string; count: number; onAnswer: (update: boolean) => void }) {
+  const theme = useTheme();
+  return (
+    <View style={{ gap: theme.space.md }}>
+      <Text testID="material-sheet-question" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+        {t('modules.gia-handmade.sheet.updateHint', { name, count })}
+      </Text>
+      <Button testID="material-sheet-update" label={t('modules.gia-handmade.sheet.update', { count })} onPress={() => onAnswer(true)} />
+      <Button testID="material-sheet-keep" variant="outline" label={t('modules.gia-handmade.sheet.keep')} onPress={() => onAnswer(false)} />
+    </View>
   );
 }
 

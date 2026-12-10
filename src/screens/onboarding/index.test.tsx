@@ -21,7 +21,8 @@ describe('Chọn nghề', () => {
     for (const name of ['Bán hàng online', 'Làm đồ handmade', 'Quán ăn, đồ uống', 'Thợ, dịch vụ tự do', 'Đi làm theo ca']) {
       expect(trade(name)).toBeOnTheScreen();
     }
-    expect(screen.getAllByText('Sắp có')).toHaveLength(3);
+    // Quán ăn đã có Giá vốn món (US-13); còn thợ và làm ca.
+    expect(screen.getAllByText('Sắp có')).toHaveLength(2);
   });
 
   it('AC3: chưa chọn nghề nào thì nút chính bị vô hiệu, "Bỏ qua, xem tất cả" vẫn dùng được', async () => {

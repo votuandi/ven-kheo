@@ -45,7 +45,7 @@ describe('Màn module', () => {
 
   it('mã module lạ hoặc module sắp có thì báo không tìm thấy', async () => {
     const { wrapper } = makeServices({ modules: moduleRegistry.all });
-    await render(<ModuleScreen id="gia-von-mon" />, { wrapper });
+    await render(<ModuleScreen id="nhap-hang" />, { wrapper });
     expect(screen.getByText('Không tìm thấy phép tính này.')).toBeOnTheScreen();
   });
 });

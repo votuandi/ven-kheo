@@ -1,7 +1,7 @@
 // Trường nhập, bản ghi và cài đặt nhớ cho lần sau của Giá handmade (US-07).
 import type { TranslationKey } from '@/core/i18n';
 
-import type { Unit } from './calc';
+import type { LibraryItem, MaterialLine } from '@/core/materials';
 
 export const MODULE_ID = 'gia-handmade';
 
@@ -10,19 +10,7 @@ export const SETTINGS_KEY = 'gia-handmade.settings';
 /** Khóa cài đặt: kho vật tư dùng chung cho các sản phẩm. */
 export const LIBRARY_KEY = 'gia-handmade.materials';
 
-/** Một vật tư trong kho: giá và lượng của cả gói. */
-export type LibraryItem = { id: string; name: string; packPrice: number; packSize: number; packUnit: Unit };
-
-/** Một dòng vật tư của sản phẩm. `materialId` trỏ tới vật tư trong kho. */
-export type MaterialLine = {
-  materialId: string;
-  name: string;
-  packPrice: number;
-  packSize: number;
-  packUnit: Unit;
-  used: number;
-  usedUnit: Unit;
-};
+export type { LibraryItem, MaterialLine };
 
 export type Field = 'laborMinutes' | 'laborRate' | 'overhead' | 'wholesaleFactor' | 'retailFactor';
 
