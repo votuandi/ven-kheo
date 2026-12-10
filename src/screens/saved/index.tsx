@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AdSlot } from '@/components/ad-slot';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
@@ -214,6 +215,8 @@ export function Saved() {
             ) : null}
           </>
         )}
+        {/* Banner quảng cáo của bản miễn phí, cuối Đã lưu (US-11). */}
+        <AdSlot placement="saved" style={{ marginTop: theme.space.xl }} />
       </ScrollView>
 
       {undo ? (

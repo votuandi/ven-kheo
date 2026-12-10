@@ -1,6 +1,6 @@
 // Lớp quyền duy nhất quyết định tính năng trả phí (quy tắc 9). Màn hình hỏi lớp này, không tự kiểm gói.
 // Gói đã mua lưu đệm trong cài đặt trên máy (SQLite) để dùng khi mất mạng (US-11, AC 5). Mua, khôi phục và
-// đối chiếu với store là US-11 phần 2: phần đó gọi `grant` với các gói store trả về.
+// đối chiếu với store (src/core/purchases.ts, màn Mua gói) gọi `grant` với các gói store trả về.
 import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { createPreferenceStore, type PreferenceStore } from '@/core/preferences';
 import { purchaseConfigData } from '@/core/purchase-config';
@@ -31,6 +31,8 @@ export type PurchaseConfig = {
   /** Số bản ghi tối đa mỗi module ở bản miễn phí. */
   freeRecordLimit: number;
   packs: Readonly<Record<PackId, PackConfig>>;
+  /** Sản phẩm nâng gói Người bán lên Trọn bộ (AC 10); không có thì không bán nâng cấp. */
+  upgrade?: { productId: string };
 };
 
 function parsePack(value: unknown): PackConfig | null {
@@ -53,7 +55,11 @@ export function parsePurchaseConfig(value: unknown): PurchaseConfig | null {
   const seller = parsePack(packs?.seller);
   const all = parsePack(packs?.all);
   if (!seller || !all) return null;
-  return { version, placeholder, freeRecordLimit, packs: { seller, all } };
+  const upgrade = raw.upgrade as { productId?: unknown } | undefined;
+  if (upgrade !== undefined && (typeof upgrade?.productId !== 'string' || upgrade.productId === '')) return null;
+  const parsed: PurchaseConfig = { version, placeholder, freeRecordLimit, packs: { seller, all } };
+  if (typeof upgrade?.productId === 'string') parsed.upgrade = { productId: upgrade.productId };
+  return parsed;
 }
 
 const parsedBundled = parsePurchaseConfig(purchaseConfigData);
@@ -67,6 +73,21 @@ export function recordLimitFor(config: PurchaseConfig, owned: readonly PackId[],
     return modules === 'all' || modules.includes(moduleId);
   });
   return unlocked ? null : config.freeRecordLimit;
+}
+
+/** Lựa chọn mua: một trong hai gói, hoặc nâng gói Người bán lên Trọn bộ (AC 10). */
+export type PurchaseOption = PackId | 'upgrade';
+
+/** Lựa chọn mua bày trên màn Mua gói theo gói đã có: chưa mua thì hai gói, có Người bán thì nâng cấp, có Trọn bộ thì không còn gì. */
+export function purchaseOptionsFor(config: PurchaseConfig, owned: readonly PackId[]): readonly PurchaseOption[] {
+  if (owned.includes('all')) return [];
+  if (owned.includes('seller')) return config.upgrade ? ['upgrade'] : ['all'];
+  return packIds;
+}
+
+/** Gói nhận được khi mua một lựa chọn. */
+export function packForOption(option: PurchaseOption): PackId {
+  return option === 'upgrade' ? 'all' : option;
 }
 
 /** Tính năng trả phí chung: mở với bất kỳ gói nào (US-11, AC 6; mockup 11). */
@@ -84,7 +105,9 @@ export interface Entitlements {
   recordLimit(moduleId: string): number | null;
   /** Còn được tạo thêm bản ghi mới khi module đang có `saved` bản ghi. */
   canCreateRecord(moduleId: string, saved: number): boolean;
-  /** Ghi các gói đã mua vào bộ đệm trên máy, thay danh sách cũ. US-11 phần 2 gọi sau khi mua, khôi phục, đối chiếu. */
+  /** Lựa chọn mua còn lại với các gói đang có (AC 10). */
+  purchaseOptions(): readonly PurchaseOption[];
+  /** Ghi các gói đã mua vào bộ đệm trên máy, thay danh sách cũ. Gọi sau khi mua, khôi phục, đối chiếu với store. */
   grant(packs: readonly PackId[]): void;
 }
 
@@ -125,6 +148,7 @@ export function createEntitlements({
       const limit = recordLimitFor(config, owned(), moduleId);
       return limit === null || saved < limit;
     },
+    purchaseOptions: () => purchaseOptionsFor(config, owned()),
     grant(packs) {
       cache.set(ENTITLEMENTS_KEY, { owned: packIds.filter((id) => packs.includes(id)) });
     },

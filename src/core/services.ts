@@ -2,12 +2,14 @@
 // App thật nối ở src/core/app-services.ts; test truyền bản giả qua ServicesProvider.
 import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
+import type { AdsProvider } from '@/core/ads';
 import type { Analytics } from '@/core/analytics';
 import type { Entitlements, PackId, PaidFeature } from '@/core/entitlements';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ImageExport } from '@/core/image-export';
 import type { ModuleRegistry } from '@/core/module-registry';
 import type { Paywall } from '@/core/paywall';
+import type { Notice, Notices } from '@/core/notices';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { PurchaseClient } from '@/core/purchases';
 import type { RecordStore, SavedRecord } from '@/core/records';
@@ -29,6 +31,10 @@ export type AppServices = {
   paywall: Paywall;
   /** Mua và khôi phục gói qua store (US-11). */
   purchases: PurchaseClient;
+  /** Quảng cáo; nhà cung cấp chưa chốt (US-11). */
+  ads: AdsProvider;
+  /** Thông báo một câu trên màn đang mở (US-11, AC 3). */
+  notices: Notices;
   /** Chụp, chia sẻ và lưu ảnh kết quả (US-09). */
   imageExport: ImageExport;
   now: () => number;
@@ -84,6 +90,12 @@ export function usePreference(key: string): PreferenceValue | undefined {
 export function useOwnedPacks(): readonly PackId[] {
   const { entitlements } = useServices();
   return useSyncExternalStore(entitlements.subscribe, entitlements.owned);
+}
+
+/** Thông báo đang hiện; `null` khi không có. */
+export function useNotice(): Notice | null {
+  const { notices } = useServices();
+  return useSyncExternalStore(notices.subscribe, notices.current);
 }
 
 /** Một tính năng trả phí đã mở chưa, theo lớp quyền. */

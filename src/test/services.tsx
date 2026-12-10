@@ -1,12 +1,14 @@
 // Dịch vụ giả cho test màn hình: sổ module, bản ghi và đo lường tách khỏi app thật.
 import type { ReactNode } from 'react';
 
+import { noAdsProvider } from '@/core/ads';
 import { createLocalAnalytics } from '@/core/analytics';
 import { createMemoryEntitlements } from '@/core/entitlements';
 import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
+import { createNotices } from '@/core/notices';
 import { createPaywall } from '@/core/paywall';
 import { createPreferenceStore } from '@/core/preferences';
 import { unavailablePurchaseClient } from '@/core/purchases';
@@ -69,6 +71,8 @@ export function makeServices(
     entitlements: createMemoryEntitlements(),
     paywall: createPaywall(),
     purchases: unavailablePurchaseClient,
+    ads: noAdsProvider,
+    notices: createNotices(),
     imageExport: makeImageExport(),
     now: () => 0,
     ...rest,

@@ -1,3 +1,4 @@
+import type { PurchaseOption } from '@/core/entitlements';
 import type { PaywallSource } from '@/core/paywall';
 
 // Lớp đo lường duy nhất. Sự kiện chỉ mang mã module hoặc mã nghề và loại thao tác (quy tắc 6),
@@ -17,6 +18,12 @@ export type AnalyticsEvents = {
   result_shared: { module: string; kind: 'share' | 'save' };
   /** Màn Mua gói hiện ra; `source` là nơi mở, `module` là mã module đã đầy khi bị chặn lưu (US-11, AC 11). */
   paywall_shown: { source: PaywallSource; module?: string };
+  /** Người dùng chạm mua; `pack` là mã lựa chọn mua, không giá (US-11, AC 11). */
+  purchase_started: { pack: PurchaseOption };
+  /** Store xác nhận giao dịch (US-11, AC 11). */
+  purchase_completed: { pack: PurchaseOption };
+  /** Mua không xong: hủy, chờ store, lỗi hoặc chưa nối store (US-11, AC 11). */
+  purchase_failed: { pack: PurchaseOption; reason: 'cancelled' | 'pending' | 'failed' | 'unavailable' };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

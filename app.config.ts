@@ -2,6 +2,12 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import tokens from './design/tokens.json';
 
+// In-App Purchase (US-11). Apple ID miễn phí không dùng được In-App Purchase: để tắt khi build bằng tài khoản
+// miễn phí, bật `VENKHEO_IOS_IAP=1` khi build bằng tài khoản Apple Developer trả phí có App ID tường minh.
+// Apple không có khóa entitlement riêng cho In-App Purchase; biến này quyết định app có nối StoreKit qua RevenueCat
+// không (src/core/app-services.ts). Android dùng Google Play Billing, không cần cờ.
+const iosInAppPurchase = process.env.VENKHEO_IOS_IAP === '1';
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Vén Khéo',
@@ -54,6 +60,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
   ],
+  extra: {
+    ...config.extra,
+    iosInAppPurchase,
+  },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,

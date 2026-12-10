@@ -76,6 +76,8 @@ function buildType() {
     lead: { fontFamily: fontFamilies[400], fontSize: 15, lineHeight: 22 } as TextStyle,
     optionSummary: { fontFamily: fontFamilies[400], fontSize: 13 } as TextStyle,
     badge: { fontFamily: fontFamilies[600], fontSize: 12 } as TextStyle,
+    // Giá gói ở màn Mua gói (mockup 11): cỡ 18 đậm, số cùng độ rộng.
+    priceTag: { fontFamily: fontFamilies[700], fontSize: 18, fontVariant: ['tabular-nums'] } as TextStyle,
   };
 }
 

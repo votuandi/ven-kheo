@@ -17,18 +17,36 @@ export interface Paywall {
   hold(intent: PaywallIntent): void;
   /** Màn Mua gói đóng: hoàn tất thao tác nếu đã được phép, rồi bỏ nó. */
   settle(): void;
+  /** Màn Mua gói gắn vào cây: hủy lần giải quyết đã hẹn bởi `release`. */
+  retain(): void;
+  /**
+   * Màn Mua gói gỡ khỏi cây: giải quyết sau lượt hiện tại. Strict Mode gỡ rồi gắn lại hiệu ứng ngay trong cùng
+   * lượt, nên `retain` kịp hủy và thao tác đang dở không bị bỏ sớm.
+   */
+  release(): void;
 }
 
 export function createPaywall(): Paywall {
   let pending: PaywallIntent | null = null;
+  let mounted = 0;
+  const settle = () => {
+    const intent = pending;
+    pending = null;
+    if (intent?.canResume()) intent.resume();
+  };
   return {
     hold(intent) {
       pending = intent;
     },
-    settle() {
-      const intent = pending;
-      pending = null;
-      if (intent?.canResume()) intent.resume();
+    settle,
+    retain() {
+      mounted += 1;
+    },
+    release() {
+      mounted -= 1;
+      queueMicrotask(() => {
+        if (mounted <= 0) settle();
+      });
     },
   };
 }
