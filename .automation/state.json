@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 285,
+  "generation": 286,
   "active": {
     "run_id": "ea32a59e-1efb-4a43-876d-9a6e58538848",
     "task": {
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "a16f8396-c7de-404a-b957-1da6ce6f3d19",
-      "expires_at": 1796893993.026217
+      "expires_at": 1796894016.19153
     },
-    "updated_at": 1796892193.0262163,
+    "updated_at": 1796892216.1915293,
     "unresolved_failures": [],
     "next_action": "Owner merges tooling PR 20 (android-maestro -> release gate). Then: story-worker reruns workflow.py plan + checkpoint at 9f7cb62 so android-maestro is seeded deferred, run gate, merge PR 19 (review round 2 passed, CI green).",
     "plan": {
