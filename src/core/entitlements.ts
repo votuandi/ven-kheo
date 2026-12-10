@@ -122,16 +122,32 @@ export function parseOwnedPacks(value: unknown): readonly PackId[] {
   return packIds.filter((id) => owned.includes(id));
 }
 
+/** Mọi gói, dùng khi mở khóa toàn bộ lúc phát triển. */
+const allPacks: readonly PackId[] = packIds;
+
+/**
+ * Mở khóa mọi tính năng trả phí trong bản phát triển để kiểm thử trước khi làm mua gói (quyết định của chủ dự án,
+ * 2026-12-10). Chỉ bật khi `__DEV__`; bản release luôn tắt. Đặt `EXPO_PUBLIC_VENKHEO_UNLOCK_ALL=0` để kiểm màn
+ * Mua gói và giới hạn bản miễn phí trong bản phát triển.
+ */
+export function devUnlockAll(isDev: boolean, flag: string | undefined): boolean {
+  return isDev && flag !== '0';
+}
+
 export function createEntitlements({
   config = bundledPurchaseConfig,
   cache,
+  unlockAll = false,
 }: {
   config?: PurchaseConfig;
   cache: Pick<PreferenceStore, 'get' | 'set' | 'subscribe'>;
+  /** Coi như đã có mọi gói, không đọc bộ đệm. Chỉ dùng cho bản phát triển (`devUnlockAll`). */
+  unlockAll?: boolean;
 }): Entitlements {
   let raw: unknown;
   let parsed: readonly PackId[] = [];
   const owned = () => {
+    if (unlockAll) return allPacks;
     const current = cache.get(ENTITLEMENTS_KEY);
     if (current !== raw) {
       raw = current;
