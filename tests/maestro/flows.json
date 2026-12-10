@@ -138,10 +138,7 @@
     "src/components/glass-card.tsx",
     "src/core/money.ts",
     "src/locales/vi.json",
-    "src/theme.ts",
-    "src/screens/share/",
-    "src/components/share-card.tsx",
-    "src/core/share.ts"
+    "src/theme.ts"
   ],
   "flows/share-image.yaml": [
     "src/screens/share/",
@@ -156,7 +153,6 @@
     "src/locales/vi.json",
     "src/theme.ts",
     "app.config.ts",
-    "package.json",
-    "src/modules/gia-handmade/share.ts"
+    "package.json"
   ]
 }
