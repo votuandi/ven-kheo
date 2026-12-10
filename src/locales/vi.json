@@ -90,7 +90,60 @@
     "unlockHint": "Mở gói Người bán để lưu không giới hạn"
   },
   "settings": {
-    "pending": "Cài đặt sẽ có ở bản tới."
+    "plan": {
+      "label": "Gói đang dùng",
+      "free": "Miễn phí",
+      "upgrade": "Nâng cấp"
+    },
+    "groups": {
+      "personal": "Cá nhân hóa",
+      "data": "Dữ liệu",
+      "about": "Giới thiệu"
+    },
+    "trades": "Nghề của tôi",
+    "tradesAll": "Mọi nghề",
+    "language": "Ngôn ngữ",
+    "languageValue": "Tiếng Việt",
+    "backup": "Sao lưu ra tệp",
+    "restore": "Khôi phục từ tệp",
+    "csv": "Xuất danh sách ra CSV",
+    "locked": "Cần gói trả phí",
+    "analytics": "Gửi số liệu sử dụng ẩn danh",
+    "analyticsHint": "Không gửi tên sản phẩm hay số tiền",
+    "appVersion": "Phiên bản app",
+    "fees": "Bảng phí",
+    "feesValue": "Phiên bản {version} · {date}",
+    "erase": "Xóa toàn bộ dữ liệu",
+    "backupFailed": "Chưa tạo được tệp, bạn thử lại nhé.",
+    "csvColumns": {
+      "name": "Tên",
+      "module": "Công cụ",
+      "detail": "Chi tiết",
+      "result": "Kết quả (đồng)",
+      "savedAt": "Ngày lưu"
+    },
+    "restoreFlow": {
+      "chooseTitle": "Khôi phục {count} sản phẩm từ tệp",
+      "chooseMessage": "Gộp với dữ liệu đang có trên máy, hoặc thay toàn bộ bằng dữ liệu trong tệp.",
+      "merge": "Gộp",
+      "replace": "Thay thế",
+      "cancel": "Hủy",
+      "confirmTitle": "Thay toàn bộ dữ liệu?",
+      "confirmMessage": "Sản phẩm, kho vật tư và cài đặt đang có trên máy sẽ bị thay bằng dữ liệu trong tệp. Không hoàn tác được.",
+      "confirm": "Thay toàn bộ",
+      "done": "Đã khôi phục dữ liệu từ tệp.",
+      "invalid": "Tệp này hỏng hoặc không phải tệp sao lưu của Vén Khéo, dữ liệu của bạn vẫn giữ nguyên.",
+      "newer": "Tệp này từ bản app mới hơn, bạn cập nhật app rồi thử lại nhé.",
+      "failed": "Không mở được tệp, dữ liệu của bạn vẫn giữ nguyên."
+    },
+    "eraseFlow": {
+      "title": "Xóa toàn bộ dữ liệu",
+      "hint": "Mọi sản phẩm đã lưu, kho vật tư và cài đặt sẽ mất, không hoàn tác được. Gói đã mua vẫn giữ nguyên.",
+      "label": "Gõ XOA để xác nhận",
+      "word": "XOA",
+      "confirm": "Xóa toàn bộ",
+      "done": "Đã xóa toàn bộ dữ liệu."
+    }
   },
   "modules": {
     "lai-san": {
@@ -474,5 +527,11 @@
     "pending": "Cửa hàng đang chờ bạn thanh toán xong. Gói sẽ mở khi giao dịch hoàn tất.",
     "restoreFailed": "Chưa khôi phục được. Kiểm tra mạng rồi thử lại.",
     "nothingToRestore": "Tài khoản cửa hàng này chưa mua gói nào."
+  },
+  "tradePicker": {
+    "title": "Nghề của tôi",
+    "lead": "Công cụ của nghề bạn chọn được ghim lên Trang chủ. Sản phẩm đã lưu giữ nguyên.",
+    "save": "Lưu",
+    "showAll": "Hiện mọi công cụ"
   }
 }

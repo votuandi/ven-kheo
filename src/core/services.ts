@@ -4,6 +4,7 @@ import { createContext, createElement, useContext, useSyncExternalStore, type Re
 
 import type { AdsProvider } from '@/core/ads';
 import type { Analytics } from '@/core/analytics';
+import type { DataFiles } from '@/core/data-files';
 import type { Entitlements, PackId, PaidFeature } from '@/core/entitlements';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ImageExport } from '@/core/image-export';
@@ -37,6 +38,10 @@ export type AppServices = {
   notices: Notices;
   /** Chụp, chia sẻ và lưu ảnh kết quả (US-09). */
   imageExport: ImageExport;
+  /** Ghi tệp sao lưu hay CSV ra bảng chia sẻ, chọn tệp để khôi phục (US-12). */
+  dataFiles: DataFiles;
+  /** Phiên bản app hiện ở mục Giới thiệu (US-12, AC 10). */
+  appVersion: string;
   now: () => number;
 };
 

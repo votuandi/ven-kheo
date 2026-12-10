@@ -3,7 +3,8 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 import { noAdsProvider } from '@/core/ads';
-import { createLocalAnalytics } from '@/core/analytics';
+import { ANALYTICS_CONSENT_KEY, analyticsAllowed, createLocalAnalytics, withConsent } from '@/core/analytics';
+import { nativeDataFiles } from '@/core/data-files';
 import { bundledPurchaseConfig, createEntitlements } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
@@ -19,10 +20,11 @@ import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core
 import { createTradeStore } from '@/core/trades';
 import { moduleRegistry } from '@/modules';
 
-const analytics = createLocalAnalytics();
 const now = () => Date.now();
 // Cài đặt nhớ cho lần sau (US-07) và lựa chọn nghề (US-01); nạp khi mở app ở src/app/_layout.tsx.
 const preferences = createPreferenceStore(createSqliteKeyValueStore());
+// Công tắc "Gửi số liệu sử dụng ẩn danh" trong Cài đặt chặn mọi sự kiện ngay khi tắt (US-12, AC 9).
+const analytics = withConsent(createLocalAnalytics(), () => analyticsAllowed(preferences.get(ANALYTICS_CONSENT_KEY)));
 
 /**
  * Cửa hàng mua gói (US-11). Khóa SDK công khai của RevenueCat đặt lúc build qua biến môi trường, không nằm trong
@@ -62,5 +64,7 @@ export const appServices: AppServices = {
   ads: noAdsProvider,
   notices: createNotices(),
   imageExport: nativeImageExport,
+  dataFiles: nativeDataFiles,
+  appVersion: Constants.expoConfig?.version ?? '',
   now,
 };

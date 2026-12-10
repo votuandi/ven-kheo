@@ -31,6 +31,7 @@ export function AppStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="module/[id]" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="fees" options={{ headerShown: true, title: t('fees.title') }} />
+        <Stack.Screen name="trades" options={{ headerShown: true, title: t('tradePicker.title') }} />
         <Stack.Screen
           name="share"
           options={{

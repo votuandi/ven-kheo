@@ -55,3 +55,26 @@ export function createLocalAnalytics(): Analytics & { entries(): readonly Analyt
     entries: () => log,
   };
 }
+
+/** Khóa cài đặt của công tắc "Gửi số liệu sử dụng ẩn danh" (US-12); chưa có giá trị là đang bật. */
+export const ANALYTICS_CONSENT_KEY = 'analytics.enabled';
+
+/** Công tắc mặc định bật; chỉ `false` mới là tắt. */
+export function analyticsAllowed(value: unknown): boolean {
+  return value !== false;
+}
+
+/**
+ * Lớp đo lường có công tắc của người dùng (US-12, AC 9): hỏi `enabled` ở mỗi sự kiện, nên tắt là ngừng gửi
+ * ngay từ sự kiện kế tiếp. Sự kiện bị chặn không được nhớ là "đã gửi trong phiên".
+ */
+export function withConsent(inner: Analytics, enabled: () => boolean): Analytics {
+  return {
+    track(event, props) {
+      if (enabled()) inner.track(event, props);
+    },
+    trackOnce(key, event, props) {
+      if (enabled()) inner.trackOnce(key, event, props);
+    },
+  };
+}

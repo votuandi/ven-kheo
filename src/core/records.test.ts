@@ -141,3 +141,15 @@ describe('tìm theo tên', () => {
     expect(foldSearchText('Ẩm Ướt Ỹ Đ')).toBe('am uot y d');
   });
 });
+
+describe('thay toàn bộ danh sách (US-12)', () => {
+  it('thay bản ghi trong bộ nhớ và trên máy, kể cả bản ghi chưa kịp nạp', async () => {
+    const persistence = createMemoryRecordPersistence([record('a', 1), record('b', 2)]);
+    const store = createRecordStore({ persistence, now: () => 0 });
+    store.replaceAll([record('c', 3)]);
+    await store.load();
+    await store.flush();
+    expect(store.list().map((r) => r.id)).toEqual(['c']);
+    expect((await persistence.loadAll()).map((r) => r.id)).toEqual(['c']);
+  });
+});

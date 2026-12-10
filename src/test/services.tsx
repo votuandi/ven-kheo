@@ -6,6 +6,7 @@ import { createLocalAnalytics } from '@/core/analytics';
 import { createMemoryEntitlements } from '@/core/entitlements';
 import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
+import type { DataFiles } from '@/core/data-files';
 import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
 import { createNotices } from '@/core/notices';
@@ -47,6 +48,14 @@ export function makeImageExport(): jest.Mocked<ImageExport> {
   };
 }
 
+/** Tệp dữ liệu giả: chia sẻ ghi nhận nội dung, chọn tệp trả `picked` (mặc định hủy). */
+export function makeDataFiles(picked: string | null = null): jest.Mocked<DataFiles> {
+  return {
+    share: jest.fn<Promise<void>, Parameters<DataFiles['share']>>(async () => {}),
+    pick: jest.fn<Promise<string | null>, []>(async () => picked),
+  };
+}
+
 export function makeServices(
   overrides: Partial<Omit<AppServices, 'modules' | 'records' | 'trades'>> & {
     modules?: readonly ModuleDefinition[];
@@ -74,6 +83,8 @@ export function makeServices(
     ads: noAdsProvider,
     notices: createNotices(),
     imageExport: makeImageExport(),
+    dataFiles: makeDataFiles(),
+    appVersion: '1.0.0',
     now: () => 0,
     ...rest,
   } satisfies AppServices;

@@ -10,6 +10,10 @@ export interface PreferenceStore {
   /** Giá trị đã lưu dưới `key`, `undefined` khi chưa có. Giữ cùng đối tượng khi không đổi. */
   get(key: string): PreferenceValue | undefined;
   set(key: string, value: PreferenceValue): void;
+  /** Mọi cài đặt đang có, theo khóa. */
+  all(): Readonly<Record<string, PreferenceValue>>;
+  /** Thay toàn bộ cài đặt: khôi phục từ tệp, xóa toàn bộ dữ liệu (US-12). */
+  replaceAll(values: Readonly<Record<string, PreferenceValue>>): void;
   subscribe(listener: () => void): () => void;
   /** Chờ mọi lần ghi xuống máy xong. */
   flush(): Promise<void>;
@@ -36,6 +40,13 @@ export function createPreferenceStore(storage: KeyValueStore): PreferenceStore {
   let loading: Promise<void> | null = null;
   let writing: Promise<void> = Promise.resolve();
   const notify = () => listeners.forEach((listener) => listener());
+  // Ghi sau khi nạp xong để không đè mất cài đặt cũ chưa kịp đọc.
+  const persist = () => {
+    writing = writing
+      .then(() => store.load())
+      .then(() => storage.set(PREFERENCES_KEY, JSON.stringify(data)))
+      .catch(() => {});
+  };
 
   const store: PreferenceStore = {
     load() {
@@ -53,11 +64,24 @@ export function createPreferenceStore(storage: KeyValueStore): PreferenceStore {
     set(key, value) {
       data = { ...data, [key]: value };
       notify();
-      // Ghi sau khi nạp xong để không đè mất cài đặt cũ chưa kịp đọc.
+      persist();
+    },
+    all: () => data,
+    replaceAll(values) {
+      // Chờ nạp xong rồi mới thay, để bản trên máy nạp muộn không trộn lại vào dữ liệu mới.
       writing = writing
         .then(() => store.load())
-        .then(() => storage.set(PREFERENCES_KEY, JSON.stringify(data)))
+        .then(() => {
+          data = { ...values };
+          notify();
+          return storage.set(PREFERENCES_KEY, JSON.stringify(data));
+        })
         .catch(() => {});
+      if (loading) {
+        // Đã nạp hoặc đang nạp: thay ngay trong bộ nhớ để màn hình vẽ lại tức thì.
+        data = { ...values };
+        notify();
+      }
     },
     subscribe(listener) {
       listeners.add(listener);
