@@ -43,6 +43,6 @@ appId: com.venkheo.app
 - tapOn:
     id: "module-tile-gia-handmade"
 - assertVisible: "Giá handmade"
-- assertVisible: "Màn tính này đang được làm."
+- assertVisible: "Thêm vật tư"
 - back
 - assertVisible: "Hôm nay tính gì?"

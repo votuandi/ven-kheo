@@ -40,6 +40,7 @@ export default function RootLayout() {
   useEffect(() => {
     // Bản ghi đã lưu trên máy (US-08, AC 9).
     void appServices.records.load();
+    void appServices.preferences.load();
     void appServices.feeConfig.start();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void appServices.feeConfig.refresh();

@@ -188,19 +188,34 @@ export function formatRatio(value: number): string {
 }
 
 /** Số chữ số phần nguyên và phần thập phân tối đa của ô nhập số thập phân không phải tiền. */
-const DECIMAL_INPUT = { whole: 3, fraction: 2 } as const;
+export type DecimalInputLimits = { readonly whole: number; readonly fraction: number };
+
+const DECIMAL_INPUT: DecimalInputLimits = { whole: 3, fraction: 2 };
+
+/** Ô nhập lượng (gói 1.000 g, dùng 0,125 kg, 20 phút): nhiều chữ số hơn ô tỷ số. */
+export const QUANTITY_INPUT: DecimalInputLimits = { whole: 6, fraction: 3 };
 
 /** Ô nhập số thập phân không phải tiền (ROAS `4,0`) khi đang gõ: chữ số và một dấu phẩy. */
-export function formatDecimalTyping(text: string): string {
+export function formatDecimalTyping(text: string, limits: DecimalInputLimits = DECIMAL_INPUT): string {
   const cleaned = text.replace('.', ',').replace(/[^\d,]/g, '');
   const [whole = '', ...rest] = cleaned.split(',');
-  const head = whole.slice(0, DECIMAL_INPUT.whole);
-  return rest.length > 0 ? `${head},${rest.join('').slice(0, DECIMAL_INPUT.fraction)}` : head;
+  const head = whole.slice(0, limits.whole);
+  return rest.length > 0 ? `${head},${rest.join('').slice(0, limits.fraction)}` : head;
 }
 
 /** Đọc ô nhập số thập phân: `4,0` hoặc `4.0` → `4`. Bỏ trống hoặc sai dạng trả `null`. */
-export function parseDecimalInput(text: string): number | null {
+export function parseDecimalInput(text: string, limits: DecimalInputLimits = DECIMAL_INPUT): number | null {
   const compact = text.replace(/\s/g, '').replace(',', '.');
-  if (!/^\d{1,3}(\.\d{0,2})?$/.test(compact)) return null;
+  const pattern = new RegExp(`^\\d{1,${limits.whole}}(\\.\\d{0,${limits.fraction}})?$`);
+  if (!pattern.test(compact)) return null;
   return Number(compact);
+}
+
+/** Lượng ra chuỗi để hiện hoặc điền lại ô nhập, tối đa ba chữ số thập phân: `0.125` → `0,125`, `1000` → `1000`. */
+export function formatQuantity(value: number): string {
+  if (!Number.isFinite(value)) throw new RangeError(`Số không hợp lệ: ${value}`);
+  const thousandths = Math.round(snapToInteger(Math.abs(value) * 1000));
+  const whole = String(Math.floor(thousandths / 1000));
+  const fraction = String(thousandths % 1000).padStart(3, '0').replace(/0+$/, '');
+  return `${value < 0 && thousandths > 0 ? '-' : ''}${whole}${fraction ? DECIMAL + fraction : ''}`;
 }

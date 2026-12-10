@@ -9,7 +9,7 @@ import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
 import { formatFeeDate } from '@/core/fee-table';
-import { toAdsParams, toCostsParams } from '@/core/handoff';
+import { fromPriceParams, toAdsParams, toCostsParams } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
@@ -30,7 +30,7 @@ import { EMPTY_TEXTS, FIELDS, MODULE_ID, type MoneyField, type MoneyTexts } from
 type FeeChangeNotice = { before: number; after: number };
 
 /** Màn Lãi sàn (US-03): chọn sàn, nhập giá, xem phí sàn và lãi thật mỗi đơn. */
-export function LaiSanScreen({ recordId }: ModuleScreenProps) {
+export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
   const theme = useTheme();
   const router = useRouter();
   const { analytics, records } = useServices();
@@ -46,7 +46,13 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
     return { record, state, notice };
   });
   const [platformId, setPlatformId] = useState(() => findPlatform(table, opened?.state.platformId).id);
-  const [texts, setTexts] = useState<MoneyTexts>(() => opened?.state.texts ?? { ...EMPTY_TEXTS });
+  // Mở từ module khác với giá bán và giá vốn đã có, ví dụ Giá handmade (US-07, AC 9).
+  const [handoff] = useState(() => (opened ? null : fromPriceParams(params)));
+  const [texts, setTexts] = useState<MoneyTexts>(
+    () =>
+      opened?.state.texts ??
+      (handoff ? { ...EMPTY_TEXTS, price: formatMoneyInput(String(handoff.price)), cost: formatMoneyInput(String(handoff.cost)) } : { ...EMPTY_TEXTS }),
+  );
   // Mức phí sửa tay giữ riêng cho từng sàn, để đổi qua lại không mất (AC 5, AC 6).
   const [overrides, setOverrides] = useState<Readonly<Record<string, FeeOverrides>>>(() =>
     opened ? { [platformId]: opened.state.overrides } : {},
@@ -239,7 +245,7 @@ export function LaiSanScreen({ recordId }: ModuleScreenProps) {
         title={t('record.saveTitle')}
         // Đang sửa một bản ghi đã lưu: hỏi lưu đè hay lưu thành bản mới (AC 4).
         hint={current ? t('record.overwriteHint', { name: current.name }) : undefined}
-        initialName={current?.name ?? ''}
+        initialName={current?.name ?? handoff?.name ?? ''}
         actions={
           current
             ? [
