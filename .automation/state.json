@@ -1,438 +1,8 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 447,
-  "active": {
-    "run_id": "7ab3d0fb-1ed1-4598-bfc3-cdb14e95a97d",
-    "task": {
-      "id": "us-20-32a329b29b",
-      "title": "[US-20](stories/US-20.md) Lương ca (8)",
-      "section": "Bản 3.0 (26 điểm), chưa kích hoạt",
-      "release": "Bản 3.0",
-      "line": 71,
-      "done": false
-    },
-    "base_sha": "911cf39b4639e489c196121d2b4a3038a6283912",
-    "branch": "agent/us-20-32a329b29b",
-    "phase": "ci",
-    "pr_number": 38,
-    "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-    "evidence_version": 2,
-    "pending": [],
-    "definition_of_done": false,
-    "flatform": "android",
-    "mode": "auto",
-    "session_ref": "",
-    "lease": {
-      "owner": "8444b81f-6b63-490a-b278-a4d04772c21b",
-      "expires_at": 1796963553.043797
-    },
-    "updated_at": 1796961753.0437965,
-    "unresolved_failures": [],
-    "plan": {
-      "policy_version": 2,
-      "changed_files": [
-        "config/fees/default.json",
-        "docs/backlog.md",
-        "src/core/fee-table.test.ts",
-        "src/core/fee-table.ts",
-        "src/locales/vi.json",
-        "src/modules/index.test.ts",
-        "src/modules/index.ts",
-        "src/modules/luong-ca/calc.test.ts",
-        "src/modules/luong-ca/calc.ts",
-        "src/modules/luong-ca/index.ts",
-        "src/modules/luong-ca/ledger.test.ts",
-        "src/modules/luong-ca/ledger.ts",
-        "src/modules/luong-ca/month.tsx",
-        "src/modules/luong-ca/schema.ts",
-        "src/modules/luong-ca/screen.test.tsx",
-        "src/modules/luong-ca/screen.tsx",
-        "src/modules/luong-ca/slip.tsx",
-        "src/modules/luong-ca/terms.tsx",
-        "src/screens/onboarding/index.test.tsx",
-        "src/test/modules.ts"
-      ],
-      "scopes": [
-        "logic",
-        "shared_ui",
-        "tooling"
-      ],
-      "ac_ids": [
-        "US-20-AC1",
-        "US-20-AC2",
-        "US-20-AC3",
-        "US-20-AC4",
-        "US-20-AC5",
-        "US-20-AC6"
-      ],
-      "checks": [
-        {
-          "id": "agent-tests",
-          "type": "agent-tests",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "android-build",
-          "type": "android-build",
-          "gate": "development",
-          "platform": "android",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "android-device",
-          "type": "android-device",
-          "gate": "release",
-          "platform": "android",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "android-maestro",
-          "type": "android-maestro",
-          "gate": "release",
-          "platform": "android",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "component",
-          "type": "component",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "fixtures",
-          "type": "fixtures",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2"
-          ]
-        },
-        {
-          "id": "invariants",
-          "type": "invariants",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC2",
-            "US-20-AC5"
-          ]
-        },
-        {
-          "id": "ios-device",
-          "type": "ios-device",
-          "gate": "release",
-          "platform": "ios",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "ios-runtime",
-          "type": "ios-runtime",
-          "gate": "release",
-          "platform": "ios",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "lint",
-          "type": "lint",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "typecheck",
-          "type": "typecheck",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        },
-        {
-          "id": "unit",
-          "type": "unit",
-          "gate": "development",
-          "platform": "host",
-          "ac_ids": [
-            "US-20-AC1",
-            "US-20-AC2",
-            "US-20-AC3",
-            "US-20-AC4",
-            "US-20-AC5",
-            "US-20-AC6"
-          ]
-        }
-      ]
-    },
-    "verification": {
-      "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-      "checks": [
-        {
-          "id": "android-device",
-          "status": "deferred",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "android",
-          "command": "not run (deferred)",
-          "summary": "Deferred to release: android-device on a physical device.",
-          "timestamp": 1796961352.471699,
-          "os": "not run (deferred)",
-          "device": "not run (deferred)",
-          "build": "not run (deferred)",
-          "artifacts": [],
-          "reason": "Release-gate check; development runs on the emulator.",
-          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
-          "completion_condition": "android-device passed with artifacts for every mapped AC.",
-          "deadline": "before_release"
-        },
-        {
-          "id": "android-maestro",
-          "status": "deferred",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "android",
-          "command": "not run (deferred)",
-          "summary": "Deferred to release: android-maestro on android native runtime.",
-          "timestamp": 1796961352.4717069,
-          "os": "not run (deferred)",
-          "device": "not run (deferred)",
-          "build": "not run (deferred)",
-          "artifacts": [],
-          "reason": "Release-gate check; development runs on the emulator.",
-          "method": "Run the mapped AC on android native runtime with a development build of the recorded head.",
-          "completion_condition": "android-maestro passed with artifacts for every mapped AC.",
-          "deadline": "before_release"
-        },
-        {
-          "id": "ios-device",
-          "status": "deferred",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "ios",
-          "command": "not run (deferred)",
-          "summary": "Deferred to release: ios-device on a physical device.",
-          "timestamp": 1796961352.4717152,
-          "os": "not run (deferred)",
-          "device": "not run (deferred)",
-          "build": "not run (deferred)",
-          "artifacts": [],
-          "reason": "Platform not selected for this development run.",
-          "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
-          "completion_condition": "ios-device passed with artifacts for every mapped AC.",
-          "deadline": "before_release",
-          "defer_reason": "platform_not_selected"
-        },
-        {
-          "id": "ios-runtime",
-          "status": "deferred",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "ios",
-          "command": "not run (deferred)",
-          "summary": "Deferred to release: ios-runtime on ios native runtime.",
-          "timestamp": 1796961352.4717178,
-          "os": "not run (deferred)",
-          "device": "not run (deferred)",
-          "build": "not run (deferred)",
-          "artifacts": [],
-          "reason": "Platform not selected for this development run.",
-          "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
-          "completion_condition": "ios-runtime passed with artifacts for every mapped AC.",
-          "deadline": "before_release",
-          "defer_reason": "platform_not_selected"
-        },
-        {
-          "id": "typecheck",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm run typecheck",
-          "summary": "exit 0 in 5s; 4 log lines",
-          "timestamp": 1796961382.4843817,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/typecheck-728ff676-1796961377.log"
-          ]
-        },
-        {
-          "id": "lint",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm run lint",
-          "summary": "exit 0 in 2s; 4 log lines",
-          "timestamp": 1796961384.7986693,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/lint-728ff676-1796961382.log"
-          ]
-        },
-        {
-          "id": "unit",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm test -- --silent",
-          "summary": "exit 0 in 24s; 9 log lines",
-          "timestamp": 1796961409.1401808,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/unit-728ff676-1796961384.log"
-          ]
-        },
-        {
-          "id": "component",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm test -- --silent src/modules/luong-ca/screen.test.tsx src/screens src/modules/index.test.ts",
-          "summary": "exit 0 in 8s; 9 log lines",
-          "timestamp": 1796961417.7300313,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/component-728ff676-1796961409.log"
-          ]
-        },
-        {
-          "id": "fixtures",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/core/fee-table.test.ts",
-          "summary": "exit 0 in 2s; 9 log lines",
-          "timestamp": 1796961419.4635997,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/fixtures-728ff676-1796961417.log"
-          ]
-        },
-        {
-          "id": "invariants",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/modules/luong-ca/ledger.test.ts",
-          "summary": "exit 0 in 2s; 9 log lines",
-          "timestamp": 1796961421.2194505,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/invariants-728ff676-1796961419.log"
-          ]
-        },
-        {
-          "id": "agent-tests",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "host",
-          "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
-          "summary": "exit 0 in 59s; 69 log lines",
-          "timestamp": 1796961480.0352821,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "host",
-          "build": "source@728ff6766edb",
-          "artifacts": [
-            ".agents/evidence/logs/agent-tests-728ff676-1796961421.log"
-          ]
-        },
-        {
-          "id": "android-build",
-          "status": "passed",
-          "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "platform": "android",
-          "command": "python3 scripts/agents/android.py build",
-          "summary": "exit 0 in 4s; 1 log lines",
-          "timestamp": 1796961496.3087223,
-          "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
-          "device": "emulator-5554",
-          "build": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-          "artifacts": [
-            ".agents/evidence/logs/android-build-728ff676-1796961492.log",
-            ".agents/evidence/android-build.json"
-          ],
-          "build_kind": "development"
-        }
-      ]
-    },
-    "review": {
-      "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
-      "status": "passed",
-      "kind": "independent",
-      "blocking_findings": []
-    }
-  },
+  "generation": 448,
+  "active": null,
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
@@ -11815,6 +11385,435 @@
         "blocking_findings": []
       },
       "merge_sha": "adcb2a3a81f858af8e3ef2916aad37f1389bbf15"
+    },
+    {
+      "run_id": "7ab3d0fb-1ed1-4598-bfc3-cdb14e95a97d",
+      "task": {
+        "id": "us-20-32a329b29b",
+        "title": "[US-20](stories/US-20.md) Lương ca (8)",
+        "section": "Bản 3.0 (26 điểm), chưa kích hoạt",
+        "release": "Bản 3.0",
+        "line": 71,
+        "done": false
+      },
+      "base_sha": "911cf39b4639e489c196121d2b4a3038a6283912",
+      "branch": "agent/us-20-32a329b29b",
+      "phase": "merged",
+      "pr_number": 38,
+      "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+      "evidence_version": 2,
+      "pending": [],
+      "definition_of_done": false,
+      "flatform": "android",
+      "mode": "auto",
+      "session_ref": "",
+      "lease": null,
+      "updated_at": 1796961753.0437965,
+      "unresolved_failures": [],
+      "plan": {
+        "policy_version": 2,
+        "changed_files": [
+          "config/fees/default.json",
+          "docs/backlog.md",
+          "src/core/fee-table.test.ts",
+          "src/core/fee-table.ts",
+          "src/locales/vi.json",
+          "src/modules/index.test.ts",
+          "src/modules/index.ts",
+          "src/modules/luong-ca/calc.test.ts",
+          "src/modules/luong-ca/calc.ts",
+          "src/modules/luong-ca/index.ts",
+          "src/modules/luong-ca/ledger.test.ts",
+          "src/modules/luong-ca/ledger.ts",
+          "src/modules/luong-ca/month.tsx",
+          "src/modules/luong-ca/schema.ts",
+          "src/modules/luong-ca/screen.test.tsx",
+          "src/modules/luong-ca/screen.tsx",
+          "src/modules/luong-ca/slip.tsx",
+          "src/modules/luong-ca/terms.tsx",
+          "src/screens/onboarding/index.test.tsx",
+          "src/test/modules.ts"
+        ],
+        "scopes": [
+          "logic",
+          "shared_ui",
+          "tooling"
+        ],
+        "ac_ids": [
+          "US-20-AC1",
+          "US-20-AC2",
+          "US-20-AC3",
+          "US-20-AC4",
+          "US-20-AC5",
+          "US-20-AC6"
+        ],
+        "checks": [
+          {
+            "id": "agent-tests",
+            "type": "agent-tests",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "android-build",
+            "type": "android-build",
+            "gate": "development",
+            "platform": "android",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "android-device",
+            "type": "android-device",
+            "gate": "release",
+            "platform": "android",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "android-maestro",
+            "type": "android-maestro",
+            "gate": "release",
+            "platform": "android",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "component",
+            "type": "component",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "fixtures",
+            "type": "fixtures",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2"
+            ]
+          },
+          {
+            "id": "invariants",
+            "type": "invariants",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC2",
+              "US-20-AC5"
+            ]
+          },
+          {
+            "id": "ios-device",
+            "type": "ios-device",
+            "gate": "release",
+            "platform": "ios",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "ios-runtime",
+            "type": "ios-runtime",
+            "gate": "release",
+            "platform": "ios",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "lint",
+            "type": "lint",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "typecheck",
+            "type": "typecheck",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          },
+          {
+            "id": "unit",
+            "type": "unit",
+            "gate": "development",
+            "platform": "host",
+            "ac_ids": [
+              "US-20-AC1",
+              "US-20-AC2",
+              "US-20-AC3",
+              "US-20-AC4",
+              "US-20-AC5",
+              "US-20-AC6"
+            ]
+          }
+        ]
+      },
+      "verification": {
+        "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+        "checks": [
+          {
+            "id": "android-device",
+            "status": "deferred",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "android",
+            "command": "not run (deferred)",
+            "summary": "Deferred to release: android-device on a physical device.",
+            "timestamp": 1796961352.471699,
+            "os": "not run (deferred)",
+            "device": "not run (deferred)",
+            "build": "not run (deferred)",
+            "artifacts": [],
+            "reason": "Release-gate check; development runs on the emulator.",
+            "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+            "completion_condition": "android-device passed with artifacts for every mapped AC.",
+            "deadline": "before_release"
+          },
+          {
+            "id": "android-maestro",
+            "status": "deferred",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "android",
+            "command": "not run (deferred)",
+            "summary": "Deferred to release: android-maestro on android native runtime.",
+            "timestamp": 1796961352.4717069,
+            "os": "not run (deferred)",
+            "device": "not run (deferred)",
+            "build": "not run (deferred)",
+            "artifacts": [],
+            "reason": "Release-gate check; development runs on the emulator.",
+            "method": "Run the mapped AC on android native runtime with a development build of the recorded head.",
+            "completion_condition": "android-maestro passed with artifacts for every mapped AC.",
+            "deadline": "before_release"
+          },
+          {
+            "id": "ios-device",
+            "status": "deferred",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "ios",
+            "command": "not run (deferred)",
+            "summary": "Deferred to release: ios-device on a physical device.",
+            "timestamp": 1796961352.4717152,
+            "os": "not run (deferred)",
+            "device": "not run (deferred)",
+            "build": "not run (deferred)",
+            "artifacts": [],
+            "reason": "Platform not selected for this development run.",
+            "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+            "completion_condition": "ios-device passed with artifacts for every mapped AC.",
+            "deadline": "before_release",
+            "defer_reason": "platform_not_selected"
+          },
+          {
+            "id": "ios-runtime",
+            "status": "deferred",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "ios",
+            "command": "not run (deferred)",
+            "summary": "Deferred to release: ios-runtime on ios native runtime.",
+            "timestamp": 1796961352.4717178,
+            "os": "not run (deferred)",
+            "device": "not run (deferred)",
+            "build": "not run (deferred)",
+            "artifacts": [],
+            "reason": "Platform not selected for this development run.",
+            "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
+            "completion_condition": "ios-runtime passed with artifacts for every mapped AC.",
+            "deadline": "before_release",
+            "defer_reason": "platform_not_selected"
+          },
+          {
+            "id": "typecheck",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm run typecheck",
+            "summary": "exit 0 in 5s; 4 log lines",
+            "timestamp": 1796961382.4843817,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/typecheck-728ff676-1796961377.log"
+            ]
+          },
+          {
+            "id": "lint",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm run lint",
+            "summary": "exit 0 in 2s; 4 log lines",
+            "timestamp": 1796961384.7986693,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/lint-728ff676-1796961382.log"
+            ]
+          },
+          {
+            "id": "unit",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm test -- --silent",
+            "summary": "exit 0 in 24s; 9 log lines",
+            "timestamp": 1796961409.1401808,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/unit-728ff676-1796961384.log"
+            ]
+          },
+          {
+            "id": "component",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm test -- --silent src/modules/luong-ca/screen.test.tsx src/screens src/modules/index.test.ts",
+            "summary": "exit 0 in 8s; 9 log lines",
+            "timestamp": 1796961417.7300313,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/component-728ff676-1796961409.log"
+            ]
+          },
+          {
+            "id": "fixtures",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/core/fee-table.test.ts",
+            "summary": "exit 0 in 2s; 9 log lines",
+            "timestamp": 1796961419.4635997,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/fixtures-728ff676-1796961417.log"
+            ]
+          },
+          {
+            "id": "invariants",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/modules/luong-ca/ledger.test.ts",
+            "summary": "exit 0 in 2s; 9 log lines",
+            "timestamp": 1796961421.2194505,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/invariants-728ff676-1796961419.log"
+            ]
+          },
+          {
+            "id": "agent-tests",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "host",
+            "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+            "summary": "exit 0 in 59s; 69 log lines",
+            "timestamp": 1796961480.0352821,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "host",
+            "build": "source@728ff6766edb",
+            "artifacts": [
+              ".agents/evidence/logs/agent-tests-728ff676-1796961421.log"
+            ]
+          },
+          {
+            "id": "android-build",
+            "status": "passed",
+            "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "platform": "android",
+            "command": "python3 scripts/agents/android.py build",
+            "summary": "exit 0 in 4s; 1 log lines",
+            "timestamp": 1796961496.3087223,
+            "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+            "device": "emulator-5554",
+            "build": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+            "artifacts": [
+              ".agents/evidence/logs/android-build-728ff676-1796961492.log",
+              ".agents/evidence/android-build.json"
+            ],
+            "build_kind": "development"
+          }
+        ]
+      },
+      "review": {
+        "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+        "status": "passed",
+        "kind": "independent",
+        "blocking_findings": []
+      },
+      "merge_sha": "23168480d9051697bff7e080676f7913caeb6e17"
     }
   ],
   "tasks": {
@@ -23324,6 +23323,440 @@
         "merge_sha": "adcb2a3a81f858af8e3ef2916aad37f1389bbf15"
       },
       "merge_sha": "adcb2a3a81f858af8e3ef2916aad37f1389bbf15"
+    },
+    "us-20-32a329b29b": {
+      "implementation": "merged",
+      "release_status": "unverified",
+      "checkpoint": {
+        "run_id": "7ab3d0fb-1ed1-4598-bfc3-cdb14e95a97d",
+        "task": {
+          "id": "us-20-32a329b29b",
+          "title": "[US-20](stories/US-20.md) Lương ca (8)",
+          "section": "Bản 3.0 (26 điểm), chưa kích hoạt",
+          "release": "Bản 3.0",
+          "line": 71,
+          "done": false
+        },
+        "base_sha": "911cf39b4639e489c196121d2b4a3038a6283912",
+        "branch": "agent/us-20-32a329b29b",
+        "phase": "merged",
+        "pr_number": 38,
+        "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+        "evidence_version": 2,
+        "pending": [],
+        "definition_of_done": false,
+        "flatform": "android",
+        "mode": "auto",
+        "session_ref": "",
+        "lease": null,
+        "updated_at": 1796961753.0437965,
+        "unresolved_failures": [],
+        "plan": {
+          "policy_version": 2,
+          "changed_files": [
+            "config/fees/default.json",
+            "docs/backlog.md",
+            "src/core/fee-table.test.ts",
+            "src/core/fee-table.ts",
+            "src/locales/vi.json",
+            "src/modules/index.test.ts",
+            "src/modules/index.ts",
+            "src/modules/luong-ca/calc.test.ts",
+            "src/modules/luong-ca/calc.ts",
+            "src/modules/luong-ca/index.ts",
+            "src/modules/luong-ca/ledger.test.ts",
+            "src/modules/luong-ca/ledger.ts",
+            "src/modules/luong-ca/month.tsx",
+            "src/modules/luong-ca/schema.ts",
+            "src/modules/luong-ca/screen.test.tsx",
+            "src/modules/luong-ca/screen.tsx",
+            "src/modules/luong-ca/slip.tsx",
+            "src/modules/luong-ca/terms.tsx",
+            "src/screens/onboarding/index.test.tsx",
+            "src/test/modules.ts"
+          ],
+          "scopes": [
+            "logic",
+            "shared_ui",
+            "tooling"
+          ],
+          "ac_ids": [
+            "US-20-AC1",
+            "US-20-AC2",
+            "US-20-AC3",
+            "US-20-AC4",
+            "US-20-AC5",
+            "US-20-AC6"
+          ],
+          "checks": [
+            {
+              "id": "agent-tests",
+              "type": "agent-tests",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "android-build",
+              "type": "android-build",
+              "gate": "development",
+              "platform": "android",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "android-device",
+              "type": "android-device",
+              "gate": "release",
+              "platform": "android",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "android-maestro",
+              "type": "android-maestro",
+              "gate": "release",
+              "platform": "android",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "component",
+              "type": "component",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "fixtures",
+              "type": "fixtures",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2"
+              ]
+            },
+            {
+              "id": "invariants",
+              "type": "invariants",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC2",
+                "US-20-AC5"
+              ]
+            },
+            {
+              "id": "ios-device",
+              "type": "ios-device",
+              "gate": "release",
+              "platform": "ios",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "ios-runtime",
+              "type": "ios-runtime",
+              "gate": "release",
+              "platform": "ios",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "lint",
+              "type": "lint",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "typecheck",
+              "type": "typecheck",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            },
+            {
+              "id": "unit",
+              "type": "unit",
+              "gate": "development",
+              "platform": "host",
+              "ac_ids": [
+                "US-20-AC1",
+                "US-20-AC2",
+                "US-20-AC3",
+                "US-20-AC4",
+                "US-20-AC5",
+                "US-20-AC6"
+              ]
+            }
+          ]
+        },
+        "verification": {
+          "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+          "checks": [
+            {
+              "id": "android-device",
+              "status": "deferred",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "android",
+              "command": "not run (deferred)",
+              "summary": "Deferred to release: android-device on a physical device.",
+              "timestamp": 1796961352.471699,
+              "os": "not run (deferred)",
+              "device": "not run (deferred)",
+              "build": "not run (deferred)",
+              "artifacts": [],
+              "reason": "Release-gate check; development runs on the emulator.",
+              "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+              "completion_condition": "android-device passed with artifacts for every mapped AC.",
+              "deadline": "before_release"
+            },
+            {
+              "id": "android-maestro",
+              "status": "deferred",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "android",
+              "command": "not run (deferred)",
+              "summary": "Deferred to release: android-maestro on android native runtime.",
+              "timestamp": 1796961352.4717069,
+              "os": "not run (deferred)",
+              "device": "not run (deferred)",
+              "build": "not run (deferred)",
+              "artifacts": [],
+              "reason": "Release-gate check; development runs on the emulator.",
+              "method": "Run the mapped AC on android native runtime with a development build of the recorded head.",
+              "completion_condition": "android-maestro passed with artifacts for every mapped AC.",
+              "deadline": "before_release"
+            },
+            {
+              "id": "ios-device",
+              "status": "deferred",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "ios",
+              "command": "not run (deferred)",
+              "summary": "Deferred to release: ios-device on a physical device.",
+              "timestamp": 1796961352.4717152,
+              "os": "not run (deferred)",
+              "device": "not run (deferred)",
+              "build": "not run (deferred)",
+              "artifacts": [],
+              "reason": "Platform not selected for this development run.",
+              "method": "Run the mapped AC on a physical device with a development build of the recorded head.",
+              "completion_condition": "ios-device passed with artifacts for every mapped AC.",
+              "deadline": "before_release",
+              "defer_reason": "platform_not_selected"
+            },
+            {
+              "id": "ios-runtime",
+              "status": "deferred",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "ios",
+              "command": "not run (deferred)",
+              "summary": "Deferred to release: ios-runtime on ios native runtime.",
+              "timestamp": 1796961352.4717178,
+              "os": "not run (deferred)",
+              "device": "not run (deferred)",
+              "build": "not run (deferred)",
+              "artifacts": [],
+              "reason": "Platform not selected for this development run.",
+              "method": "Run the mapped AC on ios native runtime with a development build of the recorded head.",
+              "completion_condition": "ios-runtime passed with artifacts for every mapped AC.",
+              "deadline": "before_release",
+              "defer_reason": "platform_not_selected"
+            },
+            {
+              "id": "typecheck",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm run typecheck",
+              "summary": "exit 0 in 5s; 4 log lines",
+              "timestamp": 1796961382.4843817,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/typecheck-728ff676-1796961377.log"
+              ]
+            },
+            {
+              "id": "lint",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm run lint",
+              "summary": "exit 0 in 2s; 4 log lines",
+              "timestamp": 1796961384.7986693,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/lint-728ff676-1796961382.log"
+              ]
+            },
+            {
+              "id": "unit",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm test -- --silent",
+              "summary": "exit 0 in 24s; 9 log lines",
+              "timestamp": 1796961409.1401808,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/unit-728ff676-1796961384.log"
+              ]
+            },
+            {
+              "id": "component",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm test -- --silent src/modules/luong-ca/screen.test.tsx src/screens src/modules/index.test.ts",
+              "summary": "exit 0 in 8s; 9 log lines",
+              "timestamp": 1796961417.7300313,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/component-728ff676-1796961409.log"
+              ]
+            },
+            {
+              "id": "fixtures",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/core/fee-table.test.ts",
+              "summary": "exit 0 in 2s; 9 log lines",
+              "timestamp": 1796961419.4635997,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/fixtures-728ff676-1796961417.log"
+              ]
+            },
+            {
+              "id": "invariants",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "npm test -- --silent src/modules/luong-ca/calc.test.ts src/modules/luong-ca/ledger.test.ts",
+              "summary": "exit 0 in 2s; 9 log lines",
+              "timestamp": 1796961421.2194505,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/invariants-728ff676-1796961419.log"
+              ]
+            },
+            {
+              "id": "agent-tests",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "host",
+              "command": "python3 scripts/agents/verify.py && python3 scripts/agents/test_setup.py && python3 scripts/agents/test_workflow.py && python3 scripts/agents/test_evidence_tools.py && python3 scripts/agents/test_android.py",
+              "summary": "exit 0 in 59s; 69 log lines",
+              "timestamp": 1796961480.0352821,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "host",
+              "build": "source@728ff6766edb",
+              "artifacts": [
+                ".agents/evidence/logs/agent-tests-728ff676-1796961421.log"
+              ]
+            },
+            {
+              "id": "android-build",
+              "status": "passed",
+              "tested_head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "platform": "android",
+              "command": "python3 scripts/agents/android.py build",
+              "summary": "exit 0 in 4s; 1 log lines",
+              "timestamp": 1796961496.3087223,
+              "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+              "device": "emulator-5554",
+              "build": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+              "artifacts": [
+                ".agents/evidence/logs/android-build-728ff676-1796961492.log",
+                ".agents/evidence/android-build.json"
+              ],
+              "build_kind": "development"
+            }
+          ]
+        },
+        "review": {
+          "head_sha": "728ff6766edb1a41e4b9959241ba80618b0c537f",
+          "status": "passed",
+          "kind": "independent",
+          "blocking_findings": []
+        },
+        "merge_sha": "23168480d9051697bff7e080676f7913caeb6e17"
+      },
+      "merge_sha": "23168480d9051697bff7e080676f7913caeb6e17"
     }
   },
   "scope_tasks": {
