@@ -1,11 +1,13 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
+import type { ModuleDefinition } from '@/core/module-registry';
 import { moduleRegistry } from '@/modules';
 import { Onboarding } from '@/screens/onboarding';
+import { modulesWithComingSoonTrade } from '@/test/modules';
 import { makeServices } from '@/test/services';
 
-async function setup() {
-  const ctx = makeServices({ modules: moduleRegistry.all, trades: null });
+async function setup(modules: readonly ModuleDefinition[] = modulesWithComingSoonTrade) {
+  const ctx = makeServices({ modules, trades: null });
   const user = userEvent.setup();
   await render(<Onboarding />, { wrapper: ctx.wrapper });
   return { ...ctx, user };
@@ -21,8 +23,13 @@ describe('Chọn nghề', () => {
     for (const name of ['Bán hàng online', 'Làm đồ handmade', 'Quán ăn, đồ uống', 'Thợ, dịch vụ tự do', 'Đi làm theo ca']) {
       expect(trade(name)).toBeOnTheScreen();
     }
-    // Quán ăn đã có Giá vốn món (US-13), thợ đã có Báo giá (US-16); còn làm ca.
+    // Quán ăn đã có Giá vốn món (US-13), thợ đã có Báo giá (US-16); test bỏ Lương ca nên còn làm ca.
     expect(screen.getAllByText('Sắp có')).toHaveLength(1);
+  });
+
+  it('có Lương ca (US-20) thì nghề làm ca hết "Sắp có"', async () => {
+    await setup(moduleRegistry.all);
+    expect(screen.queryByText('Sắp có')).toBeNull();
   });
 
   it('AC3: chưa chọn nghề nào thì nút chính bị vô hiệu, "Bỏ qua, xem tất cả" vẫn dùng được', async () => {
