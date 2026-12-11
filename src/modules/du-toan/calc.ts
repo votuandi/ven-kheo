@@ -171,3 +171,72 @@ export function calcConcrete(input: ConcreteInput): ConcreteResult {
 function roundUpTenth(value: number): number {
   return ceilCount(value * 10) / 10;
 }
+
+/** Số đã nhập của một việc, theo đơn vị người thợ quen dùng: mét, cm cho cỡ gạch và độ dày, tỷ lệ thập phân. */
+export type TileJob = {
+  kind: 'floor' | 'wall';
+  /** Nền: dài. Tường: tổng chiều dài tường. */
+  length: number;
+  /** Nền: rộng. Tường: chiều cao ốp. */
+  width: number;
+  openingsArea: number;
+  tileLengthCm: number;
+  tileWidthCm: number;
+  wasteRate: number;
+  tilesPerBox: number;
+  boxPrice: number;
+};
+export type PaintJob = {
+  kind: 'paint';
+  /** Chu vi phòng (tổng chiều dài các mặt tường), mét. */
+  perimeter: number;
+  height: number;
+  openingsArea: number;
+  coats: number;
+  coverageM2PerLitre: number;
+  litresPerCan: number;
+  canPrice: number;
+};
+export type ConcreteJob = Omit<ConcreteInput, 'thickness'> & { kind: 'concrete'; thicknessCm: number };
+export type Job = TileJob | PaintJob | ConcreteJob;
+
+/** Một dòng vật tư cần mua, theo đơn vị bán. */
+export type MaterialLine = { material: 'tiles' | 'paint' | 'cement' | 'sand' | 'stone'; quantity: number; unitPrice: number; cost: number };
+
+export type JobResult =
+  | { kind: 'floor' | 'wall'; result: TileResult; lines: MaterialLine[]; cost: number; openingsInvalid: boolean; ready: boolean }
+  | { kind: 'paint'; result: PaintResult; lines: MaterialLine[]; cost: number; openingsInvalid: boolean; ready: boolean }
+  | { kind: 'concrete'; result: ConcreteResult; lines: MaterialLine[]; cost: number; openingsInvalid: false; ready: boolean };
+
+const CM_PER_M = 100;
+
+/** Tính một việc từ số đã nhập; `lines` là các dòng vật tư đã làm tròn theo đơn vị bán, dùng cho Báo giá. */
+export function calcJob(job: Job): JobResult {
+  switch (job.kind) {
+    case 'floor':
+    case 'wall': {
+      const result = calcTiles({ ...job, tileLengthM: job.tileLengthCm / CM_PER_M, tileWidthM: job.tileWidthCm / CM_PER_M });
+      const lines: MaterialLine[] = [{ material: 'tiles', quantity: result.boxes, unitPrice: job.boxPrice, cost: result.cost }];
+      return { kind: job.kind, result, lines, cost: result.cost, openingsInvalid: result.openingsInvalid, ready: result.boxes > 0 };
+    }
+    case 'paint': {
+      const result = calcPaint({ ...job, wallArea: positive(job.perimeter) * positive(job.height) });
+      const lines: MaterialLine[] = [{ material: 'paint', quantity: result.cans, unitPrice: job.canPrice, cost: result.cost }];
+      return { kind: 'paint', result, lines, cost: result.cost, openingsInvalid: result.openingsInvalid, ready: result.cans > 0 };
+    }
+    case 'concrete': {
+      const result = calcConcrete({ ...job, thickness: job.thicknessCm / CM_PER_M });
+      const lines: MaterialLine[] = [
+        { material: 'cement', quantity: result.cementBags, unitPrice: positive(job.bagPrice), cost: roundMoney(result.cementBags * positive(job.bagPrice)) },
+        { material: 'sand', quantity: result.sandM3, unitPrice: positive(job.sandPrice), cost: roundMoney(result.sandM3 * positive(job.sandPrice)) },
+        { material: 'stone', quantity: result.stoneM3, unitPrice: positive(job.stonePrice), cost: roundMoney(result.stoneM3 * positive(job.stonePrice)) },
+      ];
+      return { kind: 'concrete', result, lines, cost: result.cost, openingsInvalid: false, ready: result.cementBags > 0 };
+    }
+  }
+}
+
+/** Tổng tiền vật tư của nhiều việc, nhiều phòng trong một dự toán. */
+export function estimateCost(results: readonly JobResult[]): number {
+  return results.reduce((sum, item) => sum + item.cost, 0);
+}

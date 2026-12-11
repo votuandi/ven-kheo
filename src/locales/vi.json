@@ -875,6 +875,125 @@
       "defaultProjectName": "Dự án {hours} giờ",
       "detail": "{hours} giờ tính tiền mỗi tháng",
       "detailProject": "Dự án {price}"
+    },
+    "du-toan": {
+      "title": "Dự toán sửa nhà",
+      "summary": "Gạch, sơn, bê tông theo kích thước phòng",
+      "jobPicker": "Loại việc",
+      "jobs": {
+        "floor": "Lát nền",
+        "wall": "Ốp tường",
+        "paint": "Sơn",
+        "concrete": "Bê tông"
+      },
+      "groups": {
+        "floorSize": "Kích thước nền",
+        "wallSize": "Kích thước tường",
+        "concreteSize": "Kích thước khối đổ",
+        "tiles": "Gạch",
+        "paint": "Sơn",
+        "mix": "Cấp phối cho 1 m³ bê tông",
+        "prices": "Giá vật tư",
+        "estimate": "Đã có trong dự toán"
+      },
+      "fields": {
+        "length": "Dài",
+        "width": "Rộng",
+        "wallLength": "Tổng chiều dài tường",
+        "height": "Chiều cao",
+        "openingsArea": "Trừ cửa, ô thoáng",
+        "perimeter": "Chu vi phòng",
+        "thicknessCm": "Dày",
+        "tileLengthCm": "Gạch dài",
+        "tileWidthCm": "Gạch rộng",
+        "wasteRate": "Hao hụt",
+        "tilesPerBox": "Số viên mỗi hộp",
+        "boxPrice": "Giá một hộp",
+        "coats": "Số lớp",
+        "coverageM2PerLitre": "Độ phủ mỗi lít",
+        "litresPerCan": "Mỗi thùng",
+        "canPrice": "Giá một thùng",
+        "cementKgPerM3": "Xi măng",
+        "sandM3PerM3": "Cát",
+        "stoneM3PerM3": "Đá",
+        "cementBagKg": "Bao xi măng",
+        "bagPrice": "Giá một bao xi măng",
+        "sandPrice": "Giá cát mỗi m³",
+        "stonePrice": "Giá đá mỗi m³",
+        "placeholder": "0"
+      },
+      "units": {
+        "m": "m",
+        "m2": "m²",
+        "m3": "m³",
+        "cm": "cm",
+        "percent": "%",
+        "tiles": "viên",
+        "coats": "lớp",
+        "m2PerLitre": "m²",
+        "litres": "lít",
+        "kg": "kg"
+      },
+      "norm": {
+        "default": "Định mức mặc định, sửa được",
+        "edited": "Đã sửa, mặc định {value}",
+        "restore": "Khôi phục",
+        "restoreLabel": "Khôi phục {name} về {value}"
+      },
+      "area": "Diện tích",
+      "netArea": "Diện tích sau khi trừ cửa",
+      "volume": "Thể tích kể cả hao hụt",
+      "areaValue": "{area} m²",
+      "volumeValue": "{volume} m³",
+      "openingsTooLarge": "Diện tích cửa lớn hơn diện tích tường. Nhập lại diện tích cửa.",
+      "result": {
+        "need": "Cần mua",
+        "boxes": "{boxes} hộp",
+        "tilesHint": "{tiles} viên, đã làm tròn lên. Dư {spare} viên.",
+        "tilesHintExact": "{tiles} viên, vừa đủ hộp.",
+        "litres": "{litres} lít",
+        "cans": "{cans} thùng {perCan} lít, đã làm tròn lên. {area} m² sau khi trừ cửa, {coats} lớp.",
+        "needCan": "Nhập số lít mỗi thùng để ra số thùng.",
+        "bags": "{bags} bao xi măng",
+        "concreteHint": "Cát {sand} m³, đá {stone} m³ cho {volume} m³ bê tông.",
+        "costTiles": "Tiền gạch",
+        "costPaint": "Tiền sơn",
+        "costConcrete": "Tiền vật tư",
+        "needInputs": "Nhập kích thước và vật tư để xem cần mua bao nhiêu."
+      },
+      "estimate": {
+        "total": "Tiền vật tư cả dự toán",
+        "remove": "Bỏ {name} khỏi dự toán",
+        "empty": "Bấm Thêm vào dự toán để cộng nhiều phòng, nhiều việc."
+      },
+      "item": {
+        "floor": "Lát nền gạch {size} cm",
+        "wall": "Ốp tường gạch {size} cm",
+        "paint": "Sơn tường {coats} lớp",
+        "concrete": "Bê tông {volume} m³",
+        "floorDetail": "{area} m²",
+        "wallDetail": "{area} m² sau khi trừ cửa",
+        "paintDetail": "{area} m² sau khi trừ cửa",
+        "concreteDetail": "Cát {sand} m³, đá {stone} m³"
+      },
+      "size": "{length} × {width}",
+      "quote": {
+        "floor": "Gạch lát nền {size} cm",
+        "wall": "Gạch ốp tường {size} cm",
+        "paint": "Sơn tường (thùng {perCan} lít)",
+        "cement": "Xi măng (bao {kg} kg)",
+        "sand": "Cát",
+        "stone": "Đá"
+      },
+      "quoteUnits": {
+        "box": "hộp",
+        "can": "thùng",
+        "bag": "bao",
+        "m3": "m³"
+      },
+      "add": "Thêm vào dự toán",
+      "toQuote": "Chuyển sang báo giá",
+      "detail": "{count} việc, {total}"
     }
   },
   "materials": {

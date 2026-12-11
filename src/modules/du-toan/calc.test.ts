@@ -1,6 +1,6 @@
 import { runVectors } from '@/test/vectors';
 
-import { calcConcrete, calcPaint, calcTiles, type ConcreteInput, type PaintInput, type TileInput } from './calc';
+import { calcConcrete, calcJob, calcPaint, calcTiles, estimateCost, type ConcreteInput, type PaintInput, type TileInput } from './calc';
 
 type FloorVector = { length: number; width: number; tileSizeM: number; wasteRate: number; tilesPerBox: number };
 
@@ -204,5 +204,36 @@ describe('bất biến: số mua luôn đủ dùng và không thừa cả hộp,
       expect(result.cementBags * input.cementBagKg).toBeGreaterThanOrEqual(kg - 1e-6);
       expect((result.cementBags - 1) * input.cementBagKg).toBeLessThan(kg + 1e-6);
     }
+  });
+});
+
+describe('calcJob: từ số đã nhập (cm, m) đến dòng vật tư theo đơn vị bán', () => {
+  it('lát nền 5 × 4 m gạch 60 × 60 cm: 15 hộp × 320.000 đ', () => {
+    const job = calcJob({ kind: 'floor', length: 5, width: 4, openingsArea: 0, tileLengthCm: 60, tileWidthCm: 60, wasteRate: 0.05, tilesPerBox: 4, boxPrice: 320000 });
+    expect(job.lines).toEqual([{ material: 'tiles', quantity: 15, unitPrice: 320000, cost: 4800000 }]);
+    expect(job.ready).toBe(true);
+  });
+
+  it('sơn chu vi 18 m cao 3 m trừ cửa 4 m², 2 lớp: 10 lít, 2 thùng 5 lít (hành trình của story)', () => {
+    const job = calcJob({ kind: 'paint', perimeter: 18, height: 3, openingsArea: 4, coats: 2, coverageM2PerLitre: 10, litresPerCan: 5, canPrice: 650000 });
+    expect(job.result).toMatchObject({ paintArea: 50, litres: 10, cans: 2 });
+    expect(job.cost).toBe(1300000);
+  });
+
+  it('bê tông dày 10 cm: ba dòng xi măng, cát, đá; tổng tiền bằng tổng ba dòng', () => {
+    const { thickness: _, ...rest } = CONCRETE;
+    const job = calcJob({ ...rest, kind: 'concrete', thicknessCm: 10 });
+    expect(job.lines.map((line) => [line.material, line.quantity, line.cost])).toEqual([
+      ['cement', 14, 1330000],
+      ['sand', 1, 350000],
+      ['stone', 1.8, 810000],
+    ]);
+    expect(job.cost).toBe(job.lines.reduce((sum, line) => sum + line.cost, 0));
+  });
+
+  it('cộng nhiều phòng thành một dự toán', () => {
+    const floor = calcJob({ kind: 'floor', length: 5, width: 4, openingsArea: 0, tileLengthCm: 60, tileWidthCm: 60, wasteRate: 0.05, tilesPerBox: 4, boxPrice: 320000 });
+    const paint = calcJob({ kind: 'paint', perimeter: 18, height: 3, openingsArea: 4, coats: 2, coverageM2PerLitre: 10, litresPerCan: 5, canPrice: 650000 });
+    expect(estimateCost([floor, paint])).toBe(6100000);
   });
 });
