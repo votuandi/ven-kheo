@@ -123,3 +123,27 @@ export function fromPriceParams(params: RouteParams | undefined): PriceHandoff |
   if (price === null || cost === null) return null;
   return { ...(params.name ? { name: params.name } : {}), price, cost };
 }
+
+/** Một hạng mục báo giá, ví dụ từ Giá công freelancer sang Báo giá (US-18, AC 4). */
+export type QuoteLineHandoff = {
+  /** Tên hạng mục, ví dụ tên dự án. */
+  name: string;
+  /** Đơn vị tính, ví dụ "dự án". */
+  unit: string;
+  /** Đơn giá, số nguyên đồng. */
+  unitPrice: number;
+};
+
+export function toQuoteLineParams(handoff: QuoteLineHandoff): Record<string, string> {
+  return { lineName: handoff.name, lineUnit: handoff.unit, linePrice: String(handoff.unitPrice) };
+}
+
+/** Đọc lại tham số; thiếu tên hoặc giá sai dạng thì trả `null` (mở như từ Trang chủ). */
+export function fromQuoteLineParams(params: RouteParams | undefined): QuoteLineHandoff | null {
+  const name = params?.lineName?.trim();
+  const raw = params?.linePrice;
+  if (!name || raw === undefined || raw.trim() === '') return null;
+  const unitPrice = Number(raw);
+  if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) return null;
+  return { name, unit: params?.lineUnit?.trim() ?? '', unitPrice };
+}

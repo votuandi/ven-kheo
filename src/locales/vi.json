@@ -830,6 +830,51 @@
         "note": "Tiền trọ phòng {room} tháng {month}."
       },
       "dong": "đ"
+    },
+    "gia-cong": {
+      "title": "Giá công freelancer",
+      "summary": "Giá mỗi giờ từ thu nhập bạn cần",
+      "month": {
+        "label": "Mỗi tháng",
+        "billableHours": "Giờ tính tiền trong tháng"
+      },
+      "project": {
+        "label": "Ước tính một dự án"
+      },
+      "fields": {
+        "targetIncome": "Thu nhập mong muốn",
+        "fixedCosts": "Chi phí cố định",
+        "fixedCostsHint": "Phần mềm, thiết bị, chỗ làm",
+        "workDays": "Số ngày làm",
+        "billableHoursPerDay": "Giờ tính tiền mỗi ngày",
+        "billableHoursHint": "Không gồm giờ tìm khách, trao đổi",
+        "projectName": "Tên dự án",
+        "projectNamePlaceholder": "Ví dụ: Logo quán cà phê",
+        "projectHours": "Số giờ dự kiến",
+        "contingency": "Dự phòng phát sinh",
+        "placeholder": "0"
+      },
+      "units": {
+        "days": "ngày",
+        "hours": "giờ",
+        "percent": "%"
+      },
+      "hoursValue": "{hours} giờ",
+      "invalidHours": "Giờ tính tiền đang bằng 0. Nhập lại số ngày làm và số giờ tính tiền mỗi ngày.",
+      "result": {
+        "hourly": "Giá mỗi giờ nên báo",
+        "hourlyHint": "{total} chia cho {hours} giờ tính tiền",
+        "projectBase": "Dự án {hours} giờ",
+        "projectPrice": "Có dự phòng {rate}",
+        "exact": "Chưa làm tròn {amount}",
+        "needProject": "Nhập số giờ dự kiến để ước tính một dự án.",
+        "needInputs": "Nhập thu nhập mong muốn, số ngày làm và giờ tính tiền để xem giá mỗi giờ."
+      },
+      "toQuote": "Đưa vào báo giá",
+      "projectUnit": "dự án",
+      "defaultProjectName": "Dự án {hours} giờ",
+      "detail": "{hours} giờ tính tiền mỗi tháng",
+      "detailProject": "Dự án {price}"
     }
   },
   "materials": {

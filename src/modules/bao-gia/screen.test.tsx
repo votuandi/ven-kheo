@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { fromDocumentParams } from '@/core/document';
+import { toQuoteLineParams } from '@/core/handoff';
 import { createMemoryEntitlements } from '@/core/entitlements';
 import type { SavedRecord } from '@/core/records';
 import { makeServices } from '@/test/services';
@@ -13,8 +14,12 @@ import { COUNTER_KEY, CUSTOMERS_KEY, MODULE_ID, PRICE_LIST_KEY, type Customer, t
 import { BaoGiaScreen } from './screen';
 
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
-beforeEach(() => mockPush.mockClear());
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: mockReplace }) }));
+beforeEach(() => {
+  mockPush.mockClear();
+  mockReplace.mockClear();
+});
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 const DAY = 86_400_000;
@@ -31,9 +36,9 @@ function quoteRecord(id: string, quote: Quote, createdAt = 1): SavedRecord {
   return { id, createdAt, savedAt: createdAt, ...draftOf(quote) };
 }
 
-type Setup = { records?: SavedRecord[]; recordId?: string; prices?: PriceItem[]; customers?: Customer[]; counter?: number; paid?: boolean; time?: number };
+type Setup = { records?: SavedRecord[]; recordId?: string; params?: Record<string, string>; prices?: PriceItem[]; customers?: Customer[]; counter?: number; paid?: boolean; time?: number };
 
-async function setup({ records, recordId, prices, customers, counter, paid = false, time = ISSUED }: Setup = {}) {
+async function setup({ records, recordId, params, prices, customers, counter, paid = false, time = ISSUED }: Setup = {}) {
   let clock = time;
   const services = makeServices({ records, entitlements: createMemoryEntitlements(paid ? ['all'] : []), now: () => clock });
   const { preferences } = services.services;
@@ -45,7 +50,7 @@ async function setup({ records, recordId, prices, customers, counter, paid = fal
       <services.wrapper>{children}</services.wrapper>
     </SafeAreaProvider>
   );
-  await render(<BaoGiaScreen recordId={recordId} />, { wrapper: Wrapper });
+  await render(<BaoGiaScreen recordId={recordId} params={params} />, { wrapper: Wrapper });
   return { ...services, setTime: (next: number) => (clock = next) };
 }
 
@@ -229,5 +234,28 @@ describe('Báo giá: danh sách', () => {
     await userEvent.press(byId('bao-gia-create'));
     expect(lastPush()).toEqual({ pathname: '/purchase', params: { source: 'record-limit', module: MODULE_ID } });
     expect(services.records.list()).toHaveLength(3);
+  });
+});
+
+describe('Báo giá: nhận hạng mục từ Giá công freelancer (US-18, AC 4)', () => {
+  const params = { id: MODULE_ID, ...toQuoteLineParams({ name: 'Thiết kế logo quán cà phê', unit: 'dự án', unitPrice: 8280000 }) };
+
+  it('tạo đúng một báo giá mới có đúng một hạng mục mang tên dự án và giá đã tính, rồi mở báo giá đó', async () => {
+    const { services } = await setup({ params, counter: 4 });
+    const quotes = services.records.list().filter((record) => record.moduleId === MODULE_ID);
+    expect(quotes).toHaveLength(1);
+    const quote = quoteOfRecord(quotes[0]!);
+    expect(quote.number).toBe(5);
+    expect(quote.lines).toEqual([{ priceItemId: null, name: 'Thiết kế logo quán cà phê', unit: 'dự án', quantity: 1, unitPrice: 8280000 }]);
+    expect(mockReplace).toHaveBeenCalledTimes(1);
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: MODULE_ID, record: quotes[0]!.id } });
+    await screen.rerender(<BaoGiaScreen params={params} />);
+    expect(services.records.list().filter((record) => record.moduleId === MODULE_ID)).toHaveLength(1);
+  });
+
+  it('mở từ Trang chủ thì không tạo báo giá', async () => {
+    const { services } = await setup();
+    expect(services.records.list()).toHaveLength(0);
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 });
