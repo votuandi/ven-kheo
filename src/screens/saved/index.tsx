@@ -13,6 +13,7 @@ import { NameSheet } from '@/components/name-sheet';
 import { RecordRow } from '@/components/record-row';
 import { useSaveGate } from '@/hooks/use-save-gate';
 import { Sheet } from '@/components/sheet';
+import { UndoBar } from '@/components/undo-bar';
 import { formatEdited } from '@/core/edited';
 import { t } from '@/core/i18n';
 import { currentHeadline, feeChangedSince, homeSections, type ModuleDefinition } from '@/core/module-registry';
@@ -222,7 +223,8 @@ export function Saved() {
 
       {undo ? (
         <UndoBar
-          record={undo}
+          testID="saved-undo"
+          message={t('saved.deleted', { name: undo.name })}
           onUndo={() => {
             store.restore(undo);
             setUndo(null);
@@ -286,50 +288,10 @@ function ActionRow({ label, onPress, destructive = false, testID }: { label: str
 }
 
 /** Thanh báo đã xóa kèm nút Hoàn tác, nằm trên thanh tab (AC 5). */
-function UndoBar({ record, onUndo }: { record: SavedRecord; onUndo: () => void }) {
-  const theme = useTheme();
-  return (
-    <View
-      testID="saved-undo"
-      accessibilityLiveRegion="polite"
-      style={[
-        styles.undo,
-        {
-          left: theme.space.screenX,
-          right: theme.space.screenX,
-          bottom: theme.space.md,
-          gap: theme.space.md,
-          paddingLeft: theme.space.lg,
-          paddingRight: theme.space.xs,
-          minHeight: theme.size.buttonHeight + theme.space.xs,
-          borderRadius: theme.radius.button,
-          backgroundColor: theme.colors.text,
-          boxShadow: theme.elevation.raised,
-        },
-      ]}
-    >
-      <Text numberOfLines={1} style={[theme.type.body, styles.grow, { color: theme.colors.onPrimary }]}>
-        {t('saved.deleted', { name: record.name })}
-      </Text>
-      <Pressable
-        testID="saved-undo-button"
-        accessibilityRole="button"
-        onPress={onUndo}
-        style={[styles.undoButton, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.md }]}
-      >
-        <Text style={[theme.type.bodyStrong, { color: theme.colors.onPrimaryHighlight }]}>{t('saved.undo')}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   row: { flexDirection: 'row' },
   search: { flexDirection: 'row', alignItems: 'center' },
   searchInput: { flex: 1, paddingVertical: 0 },
   action: { justifyContent: 'center' },
-  undo: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
-  grow: { flex: 1 },
-  undoButton: { justifyContent: 'center' },
 });

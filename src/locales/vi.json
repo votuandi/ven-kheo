@@ -1353,6 +1353,89 @@
         }
       }
     },
+    "so-no": {
+      "title": "Sổ nợ",
+      "summary": "Ghi ai đang nợ bao nhiêu, nhắc đòi đúng số",
+      "directionLabel": "Chiều nợ",
+      "direction": {
+        "owedToMe": "Khách nợ tôi",
+        "iOwe": "Tôi nợ"
+      },
+      "total": {
+        "owedToMe": "Tổng khách đang nợ",
+        "iOwe": "Tổng tôi đang nợ"
+      },
+      "people": "{count} người",
+      "sorted": "Xếp theo số tiền",
+      "today": "Hôm nay",
+      "empty": {
+        "owedToMe": "Chưa ai nợ bạn. Chạm Ghi nợ mới khi khách mua chịu.",
+        "iOwe": "Bạn chưa nợ ai. Chạm Ghi nợ mới khi mua chịu của mối hàng."
+      },
+      "freeHint": "Bản miễn phí ghi được {limit} người. Lời nhắc gửi kèm số dư và mã VietQR.",
+      "remindHint": "Lời nhắc gửi kèm số dư và mã VietQR.",
+      "remindButton": "Nhắc",
+      "remindLabel": "Nhắc {name}",
+      "addDebt": "Ghi nợ mới",
+      "addPayment": "Ghi trả nợ",
+      "overpaid": "Trả dư {amount}",
+      "caption": {
+        "today": "Hôm nay thêm {amount}",
+        "paid": "Đã trả bớt {amount} ngày {date}",
+        "last": "Ghi gần nhất {date} · {count} lần ghi"
+      },
+      "todayLine": {
+        "debt": "{name} mua chịu",
+        "payment": "{name} trả nợ",
+        "debtIOwe": "Tôi nợ {name}",
+        "paymentIOwe": "Tôi trả {name}",
+        "cleared": "Đã xóa khỏi danh sách nợ"
+      },
+      "entry": {
+        "debtTitle": "Ghi nợ mới",
+        "paymentTitle": "Ghi trả nợ",
+        "name": "Tên",
+        "namePlaceholder": "Chị Lan",
+        "amount": "Số tiền",
+        "note": "Ghi chú",
+        "notePlaceholder": "Gạo, dầu ăn",
+        "date": "Ngày",
+        "datePlaceholder": "dd/mm/yyyy",
+        "save": "Ghi lại",
+        "unknownPerson": "Chưa có ai tên này trong sổ. Ghi nợ trước rồi mới ghi trả.",
+        "badDate": "Ngày chưa đúng. Nhập dạng 11/12/2026.",
+        "overpayTitle": "Trả nhiều hơn số đang nợ?",
+        "overpayMessage": "{name} đang nợ {balance}, ghi trả {amount}. Ghi luôn thì sổ ghi trả dư {extra}.",
+        "overpayConfirm": "Ghi trả dư",
+        "cancel": "Thôi"
+      },
+      "detail": {
+        "back": "Sổ nợ",
+        "balance": "Số dư",
+        "history": "Lịch sử ghi",
+        "addDebt": "Ghi thêm nợ",
+        "addPayment": "Ghi trả",
+        "remind": "Nhắc nợ",
+        "empty": "Chưa có lần ghi nào.",
+        "debt": "Ghi nợ",
+        "payment": "Trả nợ",
+        "delete": "Xóa dòng ghi {amount} ngày {date}",
+        "deleted": "Đã xóa dòng {amount}"
+      },
+      "remind": {
+        "title": "Nhắc {name}",
+        "message": "Chào {name}, sổ của em ghi {name} còn nợ {amount}. Khi nào tiện {name} gửi giúp em nhé. Em cảm ơn!",
+        "messageLabel": "Lời nhắn",
+        "hint": "Chỉ gửi khi bạn bấm Gửi. Sửa lời nhắn tùy ý.",
+        "send": "Gửi tin nhắn",
+        "sendQr": "Gửi kèm mã chuyển khoản"
+      },
+      "document": {
+        "debt": "Ghi nợ {date} · {note}",
+        "payment": "Đã trả {date} · {note}",
+        "note": "Số dư tính đến ngày lập giấy."
+      }
+    },
     "lai-vay": {
       "title": "Lãi vay thật",
       "summary": "Lãi suất thực mỗi năm của khoản vay, trả góp",
@@ -1545,18 +1628,21 @@
     "kind": {
       "quote": "BÁO GIÁ",
       "receipt": "PHIẾU THU",
-      "rent": "PHIẾU THU TIỀN TRỌ"
+      "rent": "PHIẾU THU TIỀN TRỌ",
+      "debt": "GIẤY NHẮC NỢ"
     },
     "kindName": {
       "quote": "Báo giá",
       "receipt": "Phiếu thu",
-      "rent": "Phiếu thu tiền trọ"
+      "rent": "Phiếu thu tiền trọ",
+      "debt": "Giấy nhắc nợ"
     },
     "meta": "Số {number} · {date}",
     "previewMeta": "{kind} số {number} · khổ A5",
     "previewTitle": "Xem trước PDF",
     "customer": "Khách hàng: {name}",
     "tenant": "Người thuê: {name}",
+    "debtor": "Gửi: {name}",
     "sellerMissing": "Tên cửa hàng của bạn",
     "columnItem": "Hạng mục",
     "columnQuantity": "SL",
