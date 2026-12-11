@@ -14,9 +14,10 @@ import { laiSan } from './lai-san';
 import { laiVay } from './lai-vay';
 import { luongCa } from './luong-ca';
 import { luongGrossNet } from './luong-gross-net';
+import { mungCuoi } from './mung-cuoi';
 import { nhapHang } from './nhap-hang';
 import { quangCao } from './quang-cao';
 import { soNo } from './so-no';
 import { taiXe } from './tai-xe';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro, laiVay, soNo]);
+export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro, laiVay, soNo, mungCuoi]);
