@@ -1,4 +1,4 @@
-import { bundledConstructionNorms, bundledFeeTable, bundledShiftPayFactors, constructionNormsOf, formatFeeDate, parseFeeTable, shiftPayFactorsOf } from '@/core/fee-table';
+import { bundledConstructionNorms, bundledFeeTable, bundledSalaryTaxParams, bundledShiftPayFactors, constructionNormsOf, formatFeeDate, parseFeeTable, salaryTaxParamsOf, shiftPayFactorsOf } from '@/core/fee-table';
 
 describe('bảng phí đóng gói sẵn', () => {
   it('có ba sàn và còn đánh dấu số minh họa', () => {
@@ -121,5 +121,38 @@ describe('hệ số Lương ca (US-20)', () => {
     const table = parseFeeTable({ ...valid, shiftPay });
     expect(table.shiftPay).toBeUndefined();
     expect(shiftPayFactorsOf(table)).toEqual(bundledShiftPayFactors);
+  });
+});
+
+describe('tham số Lương gross/net (US-21)', () => {
+  const valid = {
+    version: 2,
+    sample: true,
+    updatedAt: '2026-12-11',
+    platforms: [{ id: 'shopee', name: 'Shopee', fees: [] }],
+  };
+
+  it('bản đóng gói sẵn có ngày hiệu lực và còn đánh dấu số minh họa', () => {
+    expect(bundledSalaryTaxParams).toMatchObject({ sample: true, effectiveFrom: '2026-01-01', personalDeduction: 15500000, dependantDeduction: 6200000 });
+    expect(bundledSalaryTaxParams.insurance.reduce((sum, part) => sum + part.employeeRate, 0)).toBeCloseTo(0.105, 10);
+    expect(bundledSalaryTaxParams.brackets.at(-1)?.upTo).toBeNull();
+  });
+
+  it('bản tải về có tham số mới thì dùng tham số đó', () => {
+    const table = parseFeeTable({ ...valid, salaryTax: { ...bundledSalaryTaxParams, effectiveFrom: '2027-01-01', sample: false } });
+    expect(salaryTaxParamsOf(table)).toMatchObject({ effectiveFrom: '2027-01-01', sample: false });
+  });
+
+  it.each([
+    ['thiếu mục tham số', undefined],
+    ['thiếu ngày hiệu lực', { ...bundledSalaryTaxParams, effectiveFrom: undefined }],
+    ['mức đóng âm', { ...bundledSalaryTaxParams, insurance: [{ code: 'social', employeeRate: -0.08, employerRate: 0.175, cap: 46800000 }] }],
+    ['bậc thuế không tăng dần', { ...bundledSalaryTaxParams, brackets: [{ upTo: 10000000, rate: 0.05 }, { upTo: 5000000, rate: 0.1 }, { upTo: null, rate: 0.2 }] }],
+    ['bậc cuối có trần', { ...bundledSalaryTaxParams, brackets: [{ upTo: 10000000, rate: 0.05 }] }],
+    ['giảm trừ lẻ đồng', { ...bundledSalaryTaxParams, personalDeduction: 15500000.5 }],
+  ])('%s thì vẫn đọc bảng phí và dùng tham số đóng gói sẵn', (_, salaryTax) => {
+    const table = parseFeeTable({ ...valid, salaryTax });
+    expect(table.salaryTax).toBeUndefined();
+    expect(salaryTaxParamsOf(table)).toEqual(bundledSalaryTaxParams);
   });
 });
