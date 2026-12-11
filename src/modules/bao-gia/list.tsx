@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -7,18 +7,22 @@ import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { RecordRow } from '@/components/record-row';
 import { useSaveGate } from '@/hooks/use-save-gate';
+import type { QuoteLineHandoff } from '@/core/handoff';
 import { t } from '@/core/i18n';
 import { useRecordQuota, useRecords, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
 import { computeQuote, filterQuotes, formatQuoteNumber, newQuote, nextQuoteNumber, renumberDuplicates } from './quote';
 import { draftOf, quoteOfRecord } from './record';
-import { COUNTER_KEY, MODULE_ID, quoteStatuses, type QuoteStatus } from './schema';
+import { COUNTER_KEY, MODULE_ID, quoteStatuses, type QuoteLine, type QuoteStatus } from './schema';
 
 const lastIssuedOf = (value: unknown) => (typeof value === 'number' && Number.isSafeInteger(value) ? value : 0);
 
-/** Danh sách báo giá (AC 5): lọc theo trạng thái, tìm theo tên khách, tạo báo giá mới có số tự tăng (AC 3). */
-export function QuoteList() {
+/**
+ * Danh sách báo giá (AC 5): lọc theo trạng thái, tìm theo tên khách, tạo báo giá mới có số tự tăng (AC 3).
+ * `incoming`: hạng mục từ module khác; tạo ngay một báo giá mới chỉ có hạng mục đó rồi mở (US-18, AC 4).
+ */
+export function QuoteList({ incoming = null }: { incoming?: QuoteLineHandoff | null }) {
   const theme = useTheme();
   const router = useRouter();
   const { records, preferences, analytics, now } = useServices();
@@ -48,15 +52,25 @@ export function QuoteList() {
     }
   }, [quotes, preferences, records]);
 
-  const create = () =>
+  const create = (lines: readonly QuoteLine[] = [], open: 'push' | 'replace' = 'push') =>
     gateSave(MODULE_ID, () => {
       const used = records.list().filter((record) => record.moduleId === MODULE_ID).map((record) => quoteOfRecord(record).number);
       const number = nextQuoteNumber(lastIssuedOf(preferences.get(COUNTER_KEY)), used);
       preferences.set(COUNTER_KEY, number);
-      const record = records.create(draftOf(newQuote(number, now())));
+      const record = records.create(draftOf({ ...newQuote(number, now()), lines }));
       analytics.track('record_saved', { module: MODULE_ID });
-      router.push({ pathname: '/module/[id]', params: { id: MODULE_ID, record: record.id } });
+      // Báo giá tạo từ module khác thay chỗ màn danh sách: quay lại thì về module đã gửi.
+      router[open]({ pathname: '/module/[id]', params: { id: MODULE_ID, record: record.id } });
     });
+
+  // Tạo đúng một lần cho mỗi lần mở, kể cả khi hiệu ứng chạy lại.
+  const received = useRef(false);
+  useEffect(() => {
+    if (!incoming || received.current) return;
+    received.current = true;
+    create([{ priceItemId: null, name: incoming.name, unit: incoming.unit, quantity: 1, unitPrice: incoming.unitPrice }], 'replace');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy theo hạng mục nhận được
+  }, [incoming]);
 
   return (
     <ScrollView
@@ -67,7 +81,7 @@ export function QuoteList() {
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.xxl, gap: theme.space.md }}
     >
-      <Button testID="bao-gia-create" label={t('modules.bao-gia.list.create')} onPress={create} />
+      <Button testID="bao-gia-create" label={t('modules.bao-gia.list.create')} onPress={() => create()} />
       {quota.limit !== null ? (
         <Text testID="bao-gia-quota" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
           {t('modules.bao-gia.list.quota', { used: Math.min(quota.used, quota.limit), limit: quota.limit })}

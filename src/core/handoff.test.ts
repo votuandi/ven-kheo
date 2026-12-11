@@ -1,4 +1,4 @@
-import { fromAdsParams, fromCostsParams, fromPriceParams, toAdsParams, toCostsParams, toPriceParams, type CostsHandoff } from '@/core/handoff';
+import { fromAdsParams, fromCostsParams, fromPriceParams, fromQuoteLineParams, toAdsParams, toCostsParams, toPriceParams, toQuoteLineParams, type CostsHandoff } from '@/core/handoff';
 
 const handoff: CostsHandoff = {
   name: 'Áo thun cổ tròn',
@@ -58,5 +58,20 @@ describe('tham số Giá handmade → Lãi sàn (US-07)', () => {
     expect(fromPriceParams({ id: 'lai-san' })).toBeNull();
     expect(fromPriceParams({ price: '213000', cost: '1,5' })).toBeNull();
     expect(fromPriceParams({ price: '-1', cost: '100' })).toBeNull();
+  });
+});
+
+describe('tham số Giá công freelancer → Báo giá (US-18)', () => {
+  it('đi rồi về giữ nguyên', () => {
+    const line = { name: 'Thiết kế logo quán cà phê', unit: 'dự án', unitPrice: 8280000 };
+    expect(fromQuoteLineParams(toQuoteLineParams(line))).toEqual(line);
+  });
+
+  it('thiếu tên hoặc giá sai dạng thì trả null', () => {
+    expect(fromQuoteLineParams(undefined)).toBeNull();
+    expect(fromQuoteLineParams({ id: 'bao-gia' })).toBeNull();
+    expect(fromQuoteLineParams({ lineName: '  ', linePrice: '100' })).toBeNull();
+    expect(fromQuoteLineParams({ lineName: 'Logo', linePrice: '1,5' })).toBeNull();
+    expect(fromQuoteLineParams({ lineName: 'Logo', linePrice: '-1' })).toBeNull();
   });
 });
