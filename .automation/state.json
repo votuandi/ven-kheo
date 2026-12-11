@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 425,
-  "active": null,
+  "generation": 426,
+  "active": {
+    "run_id": "835c1799-b7a8-4c03-bf1a-1bd3764b98b1",
+    "task": {
+      "id": "us-19-e8c9829ecc",
+      "title": "[US-19](stories/US-19.md) Dự toán sửa nhà (8)",
+      "section": "Bản 2.1 (11 điểm), chưa kích hoạt",
+      "release": "Bản 2.1",
+      "line": 67,
+      "done": false
+    },
+    "base_sha": "38a23fc48d3ae91a4fc42696b971ba46ab7b41ad",
+    "branch": "agent/us-19-e8c9829ecc",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8444b81f-6b63-490a-b278-a4d04772c21b",
+      "expires_at": 1796961191.0600157
+    },
+    "updated_at": 1796959391.0600157
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
