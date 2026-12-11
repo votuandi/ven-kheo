@@ -47,16 +47,16 @@ Khi `HERDR_ENV=1` (phiên điều phối đang ở trong một pane herdr), work
 
 ```bash
 W=.agents/workflow-cache/<task-id>
-H="python3 scripts/agents/herdr_agent.py"
+H() { python3 scripts/agents/herdr_agent.py "$@"; }   # hàm, chạy được cả bash và zsh
 ```
 
 | Bước | Lệnh |
 | --- | --- |
-| 2. Giao worker | Ghi brief vào `$W/worker-brief.txt`, rồi `$H spawn --name vk-worker-<us> --role worker --brief-file $W/worker-brief.txt --result-file $W/worker-result.md` |
-| 3. Đọc kết quả | `$H wait --name vk-worker-<us> --result-file $W/worker-result.md`, chạy nền (worker có thể quá 10 phút); thông báo kết thúc mang kết quả |
+| 2. Giao worker | Ghi brief vào `$W/worker-brief.txt`, rồi `H spawn --name vk-worker-<us> --role worker --brief-file $W/worker-brief.txt --result-file $W/worker-result.md` |
+| 3. Đọc kết quả | `H wait --name vk-worker-<us> --result-file $W/worker-result.md`, chạy nền (worker có thể quá 10 phút); thông báo kết thúc mang kết quả |
 | 4. Review vòng N | `spawn --name vk-review-<us>-rN --role reviewer ... --result-file $W/review-rN.md`, rồi `wait` như trên |
-| 5. Sửa | Ghi brief `fix` vào `$W/fix-rN.txt`, `$H send --name vk-worker-<us> --text-file $W/fix-rN.txt --result-file $W/worker-result-rN.md`, rồi `wait` |
-| 9. Đóng | `$H close --name <tên>` cho reviewer khi có verdict, cho worker khi task kết thúc hoặc dừng |
+| 5. Sửa | Ghi brief `fix` vào `$W/fix-rN.txt`, `H send --name vk-worker-<us> --text-file $W/fix-rN.txt --result-file $W/worker-result-rN.md`, rồi `wait` |
+| 9. Đóng | `H close --name <tên>` cho reviewer khi có verdict, cho worker khi task kết thúc hoặc dừng |
 
 - `<us>` viết thường, ví dụ `us-24`. Helper chỉ đóng pane có tên bắt đầu bằng `vk-`, tức pane do runner tạo.
 - Agent chạy với `--agent story-worker|story-reviewer --permission-mode auto` (Claude Code); Codex nhận lời dặn đọc `.codex/agents/<vai>.toml`. Thêm `--kind codex` khi phiên điều phối là Codex.
