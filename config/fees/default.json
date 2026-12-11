@@ -71,5 +71,13 @@
       { "upTo": 100000000, "rate": 0.3 },
       { "upTo": null, "rate": 0.35 }
     ]
+  },
+  "driver": {
+    "_note": "Thông số mặc định của Tài xế công nghệ (US-22), người dùng sửa được ở màn Xe của tôi: mức chiết khấu app gợi ý khi thêm app, mức tiêu hao xăng, giá xăng, khấu hao và bảo dưỡng mỗi km. Số minh họa lấy từ mockup, không phải giá xăng hay mức chiết khấu thật.",
+    "sample": true,
+    "commissionRate": 0.25,
+    "litersPer100Km": 2.2,
+    "fuelPrice": 20830,
+    "costPerKm": 350
   }
 }
