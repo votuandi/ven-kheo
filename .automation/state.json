@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 483,
-  "active": null,
+  "generation": 484,
+  "active": {
+    "run_id": "939d92b2-75ba-4cf8-9356-337bd1d33816",
+    "task": {
+      "id": "us-25-598c57cc31",
+      "title": "[US-25](stories/US-25.md) Hụi (8)",
+      "section": "Đợt 4 (25 điểm), chưa kích hoạt",
+      "release": "Đợt 4",
+      "line": 83,
+      "done": false
+    },
+    "base_sha": "bfc5592c24d2e4d375455b879d82dae49851cd42",
+    "branch": "agent/us-25-598c57cc31",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "1ff05f6d-5cd1-40a8-8551-67e126f75f3f",
+      "expires_at": 1796979607.4122725
+    },
+    "updated_at": 1796977807.4122725
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
