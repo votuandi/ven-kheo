@@ -30,3 +30,7 @@ ac_without_evidence: <rỗng hoặc danh sách>
 ```
 
 Chỉ ghi phát hiện chặn merge vào `findings`. Gợi ý không chặn, nếu có, tối đa 3 dòng dưới mục `minor:`. Không bịa phát hiện cho đủ số. Không nhận xét về phong cách nếu lint đã qua.
+
+## Khi chạy trong pane herdr
+
+Nếu brief có dòng `result_file: <đường dẫn>`, bạn đang chạy như một phiên riêng trong pane herdr, không phải subagent. Khi xong lượt, ghi đúng khối trả về ở trên vào tệp đó (ghi đè, tạo thư mục nếu thiếu) rồi dừng. Phiên điều phối chỉ đọc tệp này. Lượt sau (chế độ `fix` hoặc vòng review mới) có `result_file` mới thì ghi vào tệp mới.
