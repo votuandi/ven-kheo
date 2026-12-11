@@ -1,10 +1,11 @@
 // Những gì vỏ app cần từ phần còn lại: sổ module, lựa chọn nghề, bản ghi, đo lường, bảng phí.
 // App thật nối ở src/core/app-services.ts; test truyền bản giả qua ServicesProvider.
-import { createContext, createElement, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, createElement, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 
 import type { AdsProvider } from '@/core/ads';
 import type { Analytics } from '@/core/analytics';
 import type { DataFiles } from '@/core/data-files';
+import type { DocumentExport } from '@/core/document-export';
 import type { Entitlements, PackId, PaidFeature } from '@/core/entitlements';
 import type { FeeConfig, FeeState } from '@/core/fee-config';
 import type { ImageExport } from '@/core/image-export';
@@ -14,6 +15,7 @@ import type { Notice, Notices } from '@/core/notices';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { PurchaseClient } from '@/core/purchases';
 import type { RecordStore, SavedRecord } from '@/core/records';
+import { parseSellerProfile, SELLER_PROFILE_KEY, type SellerProfile } from '@/core/seller-profile';
 import { skippedTrades, type TradeSelection, type TradeStore } from '@/core/trades';
 
 export type AppServices = {
@@ -40,6 +42,8 @@ export type AppServices = {
   imageExport: ImageExport;
   /** Ghi tệp sao lưu hay CSV ra bảng chia sẻ, chọn tệp để khôi phục (US-12). */
   dataFiles: DataFiles;
+  /** In chứng từ thành PDF, gửi, lưu tệp, chọn logo (US-15). */
+  documents: DocumentExport;
   /** Phiên bản app hiện ở mục Giới thiệu (US-12, AC 10). */
   appVersion: string;
   now: () => number;
@@ -89,6 +93,12 @@ export function useTradeSelection(): TradeSelection {
 export function usePreference(key: string): PreferenceValue | undefined {
   const { preferences } = useServices();
   return useSyncExternalStore(preferences.subscribe, () => preferences.get(key));
+}
+
+/** Hồ sơ người bán đã lưu; `null` khi chưa nhập (US-15). */
+export function useSellerProfile(): SellerProfile | null {
+  const value = usePreference(SELLER_PROFILE_KEY);
+  return useMemo(() => parseSellerProfile(value), [value]);
 }
 
 /** Các gói đã mua; vẽ lại khi mua hoặc khôi phục xong (US-11). */

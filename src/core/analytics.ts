@@ -1,3 +1,4 @@
+import type { DocumentKind } from '@/core/document';
 import type { PurchaseOption } from '@/core/entitlements';
 import type { PaywallSource } from '@/core/paywall';
 
@@ -16,6 +17,8 @@ export type AnalyticsEvents = {
   record_saved: { module: string };
   /** Người dùng gửi ảnh kết quả qua bảng chia sẻ hoặc lưu vào thư viện (US-09, AC 8). Không mang nội dung ảnh. */
   result_shared: { module: string; kind: 'share' | 'save' };
+  /** Người dùng gửi hoặc lưu chứng từ PDF (US-15). Chỉ mang loại chứng từ, không mang nội dung hay tài khoản. */
+  document_exported: { kind: DocumentKind; action: 'share' | 'save' };
   /** Màn Mua gói hiện ra; `source` là nơi mở, `module` là mã module đã đầy khi bị chặn lưu (US-11, AC 11). */
   paywall_shown: { source: PaywallSource; module?: string };
   /** Người dùng chạm mua; `pack` là mã lựa chọn mua, không giá (US-11, AC 11). */

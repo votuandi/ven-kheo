@@ -3,7 +3,7 @@
 // đóng: nếu thao tác đã được phép (vừa mua gói) thì hoàn tất tự động, không thì bỏ, người dùng làm lại sau.
 
 /** Nơi mở màn Mua gói, gửi kèm sự kiện `paywall_shown`. */
-export const paywallSources = ['record-limit', 'remove-logo', 'backup', 'settings'] as const;
+export const paywallSources = ['record-limit', 'remove-logo', 'backup', 'settings', 'document-branding'] as const;
 export type PaywallSource = (typeof paywallSources)[number];
 
 export type PaywallIntent = {

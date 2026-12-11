@@ -47,6 +47,8 @@ export function AppStack() {
             contentStyle: { backgroundColor: theme.colors.primaryDeep },
           }}
         />
+        <Stack.Screen name="document" options={{ headerShown: true, title: t('document.previewTitle') }} />
+        <Stack.Screen name="seller-profile" options={{ headerShown: true, title: t('sellerProfile.title') }} />
         {/* Màn Mua gói tự vẽ nút Đóng theo mockup 11 (US-11). */}
         <Stack.Screen
           name="purchase"

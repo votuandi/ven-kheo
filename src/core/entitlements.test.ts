@@ -92,6 +92,14 @@ describe('tính năng trả phí', () => {
   });
 });
 
+describe('chứng từ PDF (US-15)', () => {
+  it('bỏ dòng chân trang và in logo riêng chỉ mở với gói có module Thợ và dịch vụ', () => {
+    expect(createMemoryEntitlements([]).has('documentBranding')).toBe(false);
+    expect(createMemoryEntitlements(['seller']).has('documentBranding')).toBe(false);
+    expect(createMemoryEntitlements(['all']).has('documentBranding')).toBe(true);
+  });
+});
+
 describe('bộ đệm gói đã mua', () => {
   it('AC5: gói đã mua còn nguyên sau khi mở lại app, không cần mạng', async () => {
     const storage = createMemoryKeyValueStore();

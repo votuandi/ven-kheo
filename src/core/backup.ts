@@ -5,6 +5,7 @@ import { ANALYTICS_CONSENT_KEY } from '@/core/analytics';
 import { ENTITLEMENTS_KEY } from '@/core/entitlements';
 import type { PreferenceValue } from '@/core/preferences';
 import { parseSavedRecord, type SavedRecord } from '@/core/records';
+import { SELLER_PROFILE_KEY } from '@/core/seller-profile';
 
 /** Dấu nhận tệp sao lưu của Vén Khéo. */
 export const BACKUP_FORMAT = 'ven-kheo-backup';
@@ -25,6 +26,14 @@ export const BACKUP_UPGRADES: BackupUpgrades = {};
  */
 export const DEVICE_ONLY_KEYS: readonly string[] = [ENTITLEMENTS_KEY, ANALYTICS_CONSENT_KEY];
 
+/**
+ * Dữ liệu chỉ lưu trong máy, không ghi ra tệp: hồ sơ người bán có tài khoản ngân hàng (US-15, AC 5). Khôi phục
+ * giữ nguyên chúng; "Xóa toàn bộ dữ liệu" xóa chúng như cài đặt khác.
+ */
+export const LOCAL_ONLY_KEYS: readonly string[] = [SELLER_PROFILE_KEY];
+
+const NOT_PORTABLE: readonly string[] = [...DEVICE_ONLY_KEYS, ...LOCAL_ONLY_KEYS];
+
 export type Preferences = Readonly<Record<string, PreferenceValue>>;
 
 export type BackupData = {
@@ -44,7 +53,7 @@ export type BackupFile = BackupData & {
 
 function portablePreferences(preferences: Preferences): Record<string, PreferenceValue> {
   const out: Record<string, PreferenceValue> = {};
-  for (const [key, value] of Object.entries(preferences)) if (!DEVICE_ONLY_KEYS.includes(key)) out[key] = value;
+  for (const [key, value] of Object.entries(preferences)) if (!NOT_PORTABLE.includes(key)) out[key] = value;
   return out;
 }
 
@@ -126,9 +135,9 @@ export function parseBackup(
 /** `merge`: gộp với dữ liệu hiện có. `replace`: thay toàn bộ bằng dữ liệu trong tệp (AC 5 hỏi xác nhận lần hai). */
 export type RestoreMode = 'merge' | 'replace';
 
-function keepDeviceOnly(current: Preferences): Record<string, PreferenceValue> {
+function keepDeviceOnly(current: Preferences, keys: readonly string[] = DEVICE_ONLY_KEYS): Record<string, PreferenceValue> {
   const out: Record<string, PreferenceValue> = {};
-  for (const key of DEVICE_ONLY_KEYS) {
+  for (const key of keys) {
     const value = current[key];
     if (value !== undefined) out[key] = value;
   }
@@ -153,7 +162,7 @@ function mergeList(current: readonly PreferenceValue[], incoming: readonly Prefe
  */
 export function planRestore(current: BackupData, backup: BackupData, mode: RestoreMode): BackupData {
   if (mode === 'replace') {
-    return { records: [...backup.records], preferences: { ...portablePreferences(backup.preferences), ...keepDeviceOnly(current.preferences) } };
+    return { records: [...backup.records], preferences: { ...portablePreferences(backup.preferences), ...keepDeviceOnly(current.preferences, NOT_PORTABLE) } };
   }
   const records = new Map(current.records.map((record) => [record.id, record]));
   for (const record of backup.records) {

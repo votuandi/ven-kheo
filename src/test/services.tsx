@@ -7,6 +7,7 @@ import { createMemoryEntitlements } from '@/core/entitlements';
 import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type FeeState } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
 import type { DataFiles } from '@/core/data-files';
+import type { DocumentExport } from '@/core/document-export';
 import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
 import { createNotices } from '@/core/notices';
@@ -56,6 +57,16 @@ export function makeDataFiles(picked: string | null = null): jest.Mocked<DataFil
   };
 }
 
+/** Xuất PDF giả: in trả một đường dẫn cố định, lưu thành công, chọn logo trả `logo` (mặc định bỏ ngang). */
+export function makeDocumentExport(logo: string | null = null): jest.Mocked<DocumentExport> {
+  return {
+    toPdf: jest.fn<Promise<string>, Parameters<DocumentExport['toPdf']>>(async (_html, name) => `file:///tmp/${name}`),
+    share: jest.fn<Promise<void>, [string]>(async () => {}),
+    save: jest.fn<ReturnType<DocumentExport['save']>, Parameters<DocumentExport['save']>>(async () => 'saved'),
+    pickLogo: jest.fn<Promise<string | null>, []>(async () => logo),
+  };
+}
+
 export function makeServices(
   overrides: Partial<Omit<AppServices, 'modules' | 'records' | 'trades'>> & {
     modules?: readonly ModuleDefinition[];
@@ -84,6 +95,7 @@ export function makeServices(
     notices: createNotices(),
     imageExport: makeImageExport(),
     dataFiles: makeDataFiles(),
+    documents: makeDocumentExport(),
     appVersion: '1.0.0',
     now: () => 0,
     ...rest,

@@ -214,6 +214,7 @@ export function Settings() {
         <GroupLabel style={{ marginTop: theme.space.lg, marginBottom: theme.space.sm }}>{t('settings.groups.personal')}</GroupLabel>
         <GlassCard separated>
           <Row testID="settings-trades" title={t('settings.trades')} value={tradesValue} onPress={() => router.push('/trades')} />
+          <Row testID="settings-seller-profile" title={t('settings.sellerProfile')} hint={t('settings.sellerProfileHint')} onPress={() => router.push('/seller-profile')} />
           <Row title={t('settings.language')} value={t('settings.languageValue')} />
         </GlassCard>
 

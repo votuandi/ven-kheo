@@ -78,6 +78,14 @@ function buildType() {
     badge: { fontFamily: fontFamilies[600], fontSize: 12 } as TextStyle,
     // Giá gói ở màn Mua gói (mockup 11): cỡ 18 đậm, số cùng độ rộng.
     priceTag: { fontFamily: fontFamilies[700], fontSize: 18, fontVariant: ['tabular-nums'] } as TextStyle,
+    // Tờ chứng từ xem trước (mockup 15): chữ nhỏ như trên giấy A5.
+    paperSeller: { fontFamily: fontFamilies[700], fontSize: 14 } as TextStyle,
+    paperTitle: { fontFamily: fontFamilies[700], fontSize: 18, letterSpacing: 0.5 } as TextStyle,
+    paperBody: { fontFamily: fontFamilies[400], fontSize: 12 } as TextStyle,
+    paperAmount: { fontFamily: fontFamilies[600], fontSize: 12, fontVariant: ['tabular-nums'] } as TextStyle,
+    paperMeta: { fontFamily: fontFamilies[400], fontSize: 10 } as TextStyle,
+    paperHead: { fontFamily: fontFamilies[600], fontSize: 10, letterSpacing: 0.5, textTransform: 'uppercase' } as TextStyle,
+    paperTotal: { fontFamily: fontFamilies[700], fontSize: 22, fontVariant: ['tabular-nums'] } as TextStyle,
   };
 }
 
@@ -142,6 +150,18 @@ function buildTheme(scheme: ColorScheme) {
     },
     // Nền mờ sau tấm trượt: màu chữ chính ở độ mờ 32%.
     overlay: { scrim: 'rgba(11,42,61,0.32)' },
+    // Tờ chứng từ xem trước (mockup 15): rộng 318 trên màn 390, bo 6, đổ bóng như tờ giấy.
+    paper: {
+      maxWidth: 318,
+      padding: 22,
+      radius: 6,
+      shadow: '0 12px 32px rgba(11,42,61,0.14)',
+      logoSize: 36,
+      quantityWidth: 30,
+      amountWidth: 74,
+      qrSize: 84,
+      totalRuleWidth: 2,
+    },
     // Tối đa hai mức nổi.
     elevation: {
       card: tokens.glass.shadow,
