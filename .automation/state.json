@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 484,
+  "generation": 485,
   "active": {
     "run_id": "939d92b2-75ba-4cf8-9356-337bd1d33816",
     "task": {
@@ -14,20 +14,21 @@
     },
     "base_sha": "bfc5592c24d2e4d375455b879d82dae49851cd42",
     "branch": "agent/us-25-598c57cc31",
-    "phase": "scope",
+    "phase": "blocked",
     "pr_number": null,
     "head_sha": null,
     "evidence_version": 2,
-    "pending": [],
+    "pending": [
+      "US-25 Hụi cần rà soát pháp luật và chính sách store trước khi làm (AGENTS.md, rules.md)"
+    ],
     "definition_of_done": false,
     "flatform": "android",
     "mode": "auto",
     "session_ref": "",
-    "lease": {
-      "owner": "1ff05f6d-5cd1-40a8-8551-67e126f75f3f",
-      "expires_at": 1796979607.4122725
-    },
-    "updated_at": 1796977807.4122725
+    "lease": null,
+    "updated_at": 1796977813.166704,
+    "next_action": "Chủ dự án xác nhận đã rà soát pháp luật/chính sách store cho Hụi, hoặc cho bỏ qua US-25",
+    "unresolved_failures": []
   },
   "history": [
     {
