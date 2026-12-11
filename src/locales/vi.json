@@ -1440,6 +1440,85 @@
       "deleteOverpayMessage": "Bỏ dòng ghi nợ này thì {name} thành trả dư {extra}.",
       "deleteConfirm": "Vẫn xóa"
     },
+    "mung-cuoi": {
+      "title": "Sổ mừng cưới",
+      "summary": "Ghi ai mừng bao nhiêu, đi lại cho phải lễ",
+      "tabLabel": "Chiều mừng",
+      "tab": {
+        "received": "Đã nhận",
+        "given": "Đã đi"
+      },
+      "total": {
+        "received": "Tổng đã nhận",
+        "given": "Tổng đã đi"
+      },
+      "count": "{count} phong bì",
+      "eventKind": {
+        "wedding": "Đám cưới",
+        "firstBirthday": "Thôi nôi",
+        "housewarming": "Tân gia"
+      },
+      "eventLabel": "{kind} {date}",
+      "noEvent": "Chưa có sự kiện",
+      "eventChange": "Đổi sự kiện, đang chọn {event}",
+      "eventCreate": "Tạo sự kiện",
+      "caption": {
+        "given": "mình đã đi {amount} năm {year}",
+        "received": "đã mừng mình {amount} năm {year}"
+      },
+      "search": "Tìm theo tên",
+      "empty": {
+        "received": "Chưa có phong bì nào. Gõ tên và số tiền ở dưới rồi chạm Thêm.",
+        "given": "Chưa ghi lần đi mừng nào. Gõ tên và số tiền ở dưới rồi chạm Thêm."
+      },
+      "noMatch": "Không thấy ai tên \"{query}\".",
+      "hint": "Nhập liên tiếp: lưu xong một dòng, con trỏ quay lại ô tên.",
+      "bar": {
+        "name": "Tên",
+        "nameLabel": {
+          "received": "Tên người mừng",
+          "given": "Tên người được mừng"
+        },
+        "amount": "Số tiền",
+        "add": "Thêm"
+      },
+      "suggest": "{name} đã mừng mình {amount}",
+      "suggestUse": "Dùng số này",
+      "export": "Xuất CSV",
+      "exportFailed": "Chưa xuất được tệp CSV. Thử lại nhé.",
+      "fileName": "ven-kheo-so-mung",
+      "csv": {
+        "name": "Tên",
+        "relation": "Quan hệ",
+        "direction": "Chiều",
+        "event": "Sự kiện",
+        "amount": "Số tiền",
+        "date": "Ngày"
+      },
+      "eventSheet": {
+        "title": "Sự kiện",
+        "newTitle": "Sự kiện mới",
+        "kind": "Loại sự kiện",
+        "date": "Ngày",
+        "datePlaceholder": "08/11/2026",
+        "badDate": "Ngày chưa đúng. Gõ theo dạng 08/11/2026.",
+        "create": "Tạo sự kiện"
+      },
+      "profile": {
+        "back": "Sổ mừng cưới",
+        "relation": "Quan hệ",
+        "relationPlaceholder": "Bạn đại học, hàng xóm…",
+        "receivedTotal": "Đã mừng mình",
+        "givenTotal": "Mình đã đi",
+        "received": "Đã nhận",
+        "given": "Đã đi",
+        "emptyReceived": "Chưa mừng mình lần nào.",
+        "emptyGiven": "Mình chưa đi mừng lần nào.",
+        "givenLine": "Đi mừng · {date}",
+        "delete": "Xóa phong bì {amount} ngày {date}",
+        "deleted": "Đã xóa phong bì {amount}"
+      }
+    },
     "lai-vay": {
       "title": "Lãi vay thật",
       "summary": "Lãi suất thực mỗi năm của khoản vay, trả góp",
