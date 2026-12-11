@@ -77,10 +77,9 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 - [ ] [US-23](stories/US-23.md) Chia tiền trọ (5)
   - Ghi chú: module `chia-tien-tro` (nghề làm ca). Năm khoản cố định (tiền phòng, điện, nước, internet, khoản khác), mỗi khoản một cách chia: chia đều, theo số ngày ở, hoặc tự nhập số phần mỗi người (AC 3); thanh "Cách chia" đổi mọi khoản cùng lúc, "Chia riêng từng khoản" đổi từng khoản. Làm tròn theo từng khoản: mọi người trừ người đứng tên trả phần làm tròn gần nhất đến 1.000 đ, người đứng tên trả phần còn lại, nên mỗi khoản và tổng khớp đúng hóa đơn (AC 2); khi làm tròn gần nhất làm phần người đứng tên âm thì mọi người làm tròn xuống. Người ở, người đứng tên và cách chia lưu ngay khi đổi trong cài đặt (`chia-tien-tro.setup`, có trong tệp sao lưu) nên tháng sau còn nguyên (AC 4); nút Lưu giữ các khoản của tháng (`chia-tien-tro.bills`), tháng mới điền sẵn tiền phòng và internet. Không tạo bản ghi ở Đã lưu. Quyết định chưa có trong story: lần đầu có sẵn một người tên "Bạn" đứng tên phòng; người mới mặc định ở đủ số ngày của tháng; số ngày ở giữ nguyên sang tháng sau. Chưa có giới hạn bản miễn phí hay gói Đi làm. Kiểm bằng test unit và component; android-maestro không chạy (chủ dự án tự kiểm giao diện).
 
-## Đợt 4 (25 điểm), chưa kích hoạt
+## Đợt 4 (17 điểm), chưa kích hoạt
 - [ ] [US-24](stories/US-24.md) Lãi vay thật (5)
   - Ghi chú: module `lai-vay`, tạm đặt vào nghề làm ca vì chưa có nghề gia đình. Ba kiểu vay: lãi phẳng (lãi tháng × tiền vay ban đầu mỗi kỳ), dư nợ giảm dần (gốc chia đều, lãi trên dư nợ còn lại, làm tròn đến 1 đ mỗi kỳ), và biết tiền trả mỗi kỳ. Phần lẻ đồng khi chia gốc và lãi dồn vào các tháng đầu nên tổng khớp đúng. Lãi suất thực là tỷ suất hoàn vốn của dòng tiền (tiền thực nhận ở tháng 0, các kỳ trả ở tháng 1..n), giải bằng chia đôi; lãi năm = (1 + lãi tháng)^12 − 1, hiện lãi tháng hai chữ số thập phân, lãi năm một chữ số (AC 1). Phí hồ sơ, bảo hiểm trả một lần lúc nhận tiền, trừ vào số tiền thực nhận; màn hiện lãi thực sau phí làm con số chính và dòng "Chưa tính phí" (AC 2). Tổng trả bằng tiền nhận thì lãi thực đúng 0 (AC 3). Kỳ hạn 1 đến 360 tháng, test giải hội tụ cho từng kỳ hạn; dữ liệu vô lý (kỳ hạn ngoài khoảng hoặc lẻ, lãi âm hay từ 100% mỗi tháng, phí không nhỏ hơn tiền vay, tổng trả ít hơn tiền vay, lãi vượt mức giải được) báo lỗi bằng lời (AC 4). So sánh hai khoản vay: thanh lãi năm của từng khoản và câu khoản nào rẻ hơn; khi chỉ một khoản, thanh so lãi năm được báo (lãi tháng × 12) với thực tế. Bản ghi lưu số đã nhập của cả hai khoản, con số chính là tổng chi phí vay (lãi cộng phí) của khoản 1. Lịch trả từng tháng mở bằng "Xem lịch trả". Chưa có giới hạn bản miễn phí riêng ngoài giới hạn lưu chung. Kiểm bằng test unit và component; android-maestro không chạy (chủ dự án tự kiểm giao diện).
-- [ ] [US-25](stories/US-25.md) Hụi (8)
 - [ ] [US-26](stories/US-26.md) Sổ nợ (5)
 - [ ] [US-27](stories/US-27.md) Sổ mừng cưới (5)
 - [ ] [US-28](stories/US-28.md) So giá đơn vị (2)
@@ -88,6 +87,10 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 ## Nice-to-have (5 điểm), chưa kích hoạt
 - [ ] [US-32](stories/US-32.md) Giao diện tối (5)
   - Cần token tối và mockup 3 màn mẫu được duyệt trước khi làm. Có thể chen vào bất kỳ bản nào sau 1.0.
+
+## Hụi (8 điểm), story tính năng cuối cùng
+- [ ] [US-25](stories/US-25.md) Hụi (8)
+  - Chủ dự án dời xuống cuối (2026-12-11). Cần rà soát pháp luật và chính sách store; runner hỏi lại chủ dự án trước khi bắt đầu.
 
 ## Hoãn (21 điểm), chỉ làm khi có yêu cầu
 - [ ] [US-29](stories/US-29.md) Quyền lợi bảo hiểm (8)
