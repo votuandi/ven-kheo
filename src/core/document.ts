@@ -1,4 +1,4 @@
-// Chứng từ xuất PDF (US-15): một khuôn dùng chung cho Báo giá, Phiếu thu và Phiếu thu tiền trọ, mỗi loại chỉ khác
+// Chứng từ xuất PDF (US-15): một khuôn dùng chung cho Báo giá, Phiếu thu, Phiếu thu tiền trọ và Giấy nhắc nợ (US-26), mỗi loại chỉ khác
 // mẫu (tiêu đề, tiền tố nội dung chuyển khoản, tên tệp). Hàm thuần: dựng bản xem (dùng chung cho màn xem trước
 // và tệp PDF) rồi dựng HTML để in ra PDF trên máy, không cần mạng.
 import { findBank } from '@/core/banks';
@@ -9,7 +9,7 @@ import type { SellerProfile } from '@/core/seller-profile';
 import { formatShareDate } from '@/core/share';
 import { transferContent, vietQrPayload } from '@/core/vietqr';
 
-export const documentKinds = ['quote', 'receipt', 'rent'] as const;
+export const documentKinds = ['quote', 'receipt', 'rent', 'debt'] as const;
 export type DocumentKind = (typeof documentKinds)[number];
 
 export type DocumentLine = {
@@ -42,6 +42,7 @@ const templates: Record<DocumentKind, Template> = {
   quote: { title: 'document.kind.quote', customer: 'document.customer', prefix: 'BG', file: 'bao-gia' },
   receipt: { title: 'document.kind.receipt', customer: 'document.customer', prefix: 'PT', file: 'phieu-thu' },
   rent: { title: 'document.kind.rent', customer: 'document.tenant', prefix: 'TT', file: 'phieu-thu-tien-tro' },
+  debt: { title: 'document.kind.debt', customer: 'document.debtor', prefix: 'NO', file: 'giay-nhac-no' },
 };
 
 /** Khổ A5 dọc tính bằng point (72 điểm mỗi inch), đúng đơn vị expo-print nhận. */
