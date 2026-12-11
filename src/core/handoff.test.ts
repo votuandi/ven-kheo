@@ -1,4 +1,4 @@
-import { fromAdsParams, fromCostsParams, fromPriceParams, fromQuoteLineParams, toAdsParams, toCostsParams, toPriceParams, toQuoteLineParams, type CostsHandoff } from '@/core/handoff';
+import { fromAdsParams, fromCostsParams, fromPriceParams, fromQuoteLineParams, fromQuoteLinesParams, toAdsParams, toCostsParams, toPriceParams, toQuoteLineParams, toQuoteLinesParams, type CostsHandoff } from '@/core/handoff';
 
 const handoff: CostsHandoff = {
   name: 'Áo thun cổ tròn',
@@ -73,5 +73,29 @@ describe('tham số Giá công freelancer → Báo giá (US-18)', () => {
     expect(fromQuoteLineParams({ lineName: '  ', linePrice: '100' })).toBeNull();
     expect(fromQuoteLineParams({ lineName: 'Logo', linePrice: '1,5' })).toBeNull();
     expect(fromQuoteLineParams({ lineName: 'Logo', linePrice: '-1' })).toBeNull();
+  });
+});
+
+describe('tham số nhiều hạng mục: Dự toán sửa nhà → Báo giá (US-19)', () => {
+  const lines = [
+    { name: 'Gạch lát nền 60 × 60 cm', unit: 'hộp', quantity: 15, unitPrice: 320000 },
+    { name: 'Cát', unit: 'm³', quantity: 1.8, unitPrice: 350000 },
+  ];
+
+  it('đi rồi về giữ nguyên, kể cả số lượng có phần lẻ', () => {
+    expect(fromQuoteLinesParams(toQuoteLinesParams(lines))).toEqual(lines);
+  });
+
+  it('một hạng mục kiểu cũ (Giá công freelancer) vẫn đọc được', () => {
+    const line = { name: 'Logo', unit: 'dự án', unitPrice: 100 };
+    expect(fromQuoteLinesParams(toQuoteLineParams(line))).toEqual([line]);
+  });
+
+  it('bỏ hạng mục hỏng; không còn hạng mục nào thì trả null', () => {
+    expect(fromQuoteLinesParams({ quoteLines: JSON.stringify([...lines, { name: '', unitPrice: 1 }, { name: 'X', unitPrice: -1 }]) })).toEqual(lines);
+    expect(fromQuoteLinesParams({ quoteLines: '[{"name":"X","unitPrice":1,"quantity":-2}]' })).toBeNull();
+    expect(fromQuoteLinesParams({ quoteLines: 'không phải JSON' })).toBeNull();
+    expect(fromQuoteLinesParams({ quoteLines: '{}' })).toBeNull();
+    expect(fromQuoteLinesParams(undefined)).toBeNull();
   });
 });

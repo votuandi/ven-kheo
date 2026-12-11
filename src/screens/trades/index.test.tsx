@@ -69,7 +69,7 @@ describe('Nghề của tôi', () => {
     expect(screen.getByTestId('trades-save')).toBeDisabled();
     await user.press(screen.getByTestId('trades-show-all'));
     expect(services.trades.get()).toEqual({ kind: 'skipped' });
-    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong']);
+    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan']);
     expect(services.records.list()).toHaveLength(2);
   });
 });

@@ -20,9 +20,9 @@ const lastIssuedOf = (value: unknown) => (typeof value === 'number' && Number.is
 
 /**
  * Danh sách báo giá (AC 5): lọc theo trạng thái, tìm theo tên khách, tạo báo giá mới có số tự tăng (AC 3).
- * `incoming`: hạng mục từ module khác; tạo ngay một báo giá mới chỉ có hạng mục đó rồi mở (US-18, AC 4).
+ * `incoming`: hạng mục từ module khác; tạo ngay một báo giá mới chỉ có các hạng mục đó rồi mở (US-18 AC 4, US-19).
  */
-export function QuoteList({ incoming = null }: { incoming?: QuoteLineHandoff | null }) {
+export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHandoff[] | null }) {
   const theme = useTheme();
   const router = useRouter();
   const { records, preferences, analytics, now } = useServices();
@@ -68,7 +68,10 @@ export function QuoteList({ incoming = null }: { incoming?: QuoteLineHandoff | n
   useEffect(() => {
     if (!incoming || received.current) return;
     received.current = true;
-    create([{ priceItemId: null, name: incoming.name, unit: incoming.unit, quantity: 1, unitPrice: incoming.unitPrice }], 'replace');
+    create(
+      incoming.map((line) => ({ priceItemId: null, name: line.name, unit: line.unit, quantity: line.quantity ?? 1, unitPrice: line.unitPrice })),
+      'replace',
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy theo hạng mục nhận được
   }, [incoming]);
 
