@@ -1589,6 +1589,53 @@
         "stopCompare": "Bỏ khoản vay 2"
       },
       "detail": "{amount} · {months} tháng"
+    },
+    "so-gia": {
+      "title": "So giá đơn vị",
+      "summary": "Gói nào rẻ hơn thật khi khác dung tích",
+      "intro": "Nhập giá và lượng của từng gói. App quy về cùng một đơn vị.",
+      "dimensionPicker": "Loại đơn vị",
+      "dimensions": {
+        "volume": "ml, l",
+        "mass": "g, kg",
+        "count": "Cái"
+      },
+      "units": {
+        "ml": "ml",
+        "l": "l",
+        "g": "g",
+        "kg": "kg",
+        "cai": "cái"
+      },
+      "currency": "đ",
+      "unitPicker": "Đơn vị của gói {letter}",
+      "option": "Gói {letter}",
+      "cheaper": "Gói {letter} · rẻ hơn",
+      "cheapest": "Gói {letter} · rẻ nhất",
+      "equal": "Gói {letter} · bằng nhau",
+      "ranked": "Gói {letter} · thứ {rank}",
+      "fields": {
+        "price": "Giá",
+        "amount": "Lượng",
+        "placeholder": "0"
+      },
+      "per": {
+        "ml": "Mỗi 100 ml",
+        "g": "Mỗi 100 g",
+        "cai": "Mỗi cái"
+      },
+      "remove": "Bỏ gói {letter}",
+      "add": "+ Thêm gói để so (tối đa 4)",
+      "result": {
+        "label": "Kết quả",
+        "needInputs": "Nhập giá và lượng của ít nhất hai gói để so.",
+        "winner": "Gói {letter} rẻ hơn ",
+        "winnerOf": "Gói {letter} rẻ nhất, hơn Gói {other} ",
+        "equal": "Bằng nhau",
+        "equalHint": "{per} đều ≈{price}, chênh dưới 0,05%. Chọn gói nào cũng được.",
+        "saving": "{per} tiết kiệm {amount}.",
+        "bigPackHint": "Chỉ đáng mua gói lớn nếu bạn dùng hết trước hạn."
+      }
     }
   },
   "materials": {

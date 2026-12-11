@@ -78,6 +78,8 @@ function buildType() {
     badge: { fontFamily: fontFamilies[600], fontSize: 12 } as TextStyle,
     // Giá gói ở màn Mua gói (mockup 11): cỡ 18 đậm, số cùng độ rộng.
     priceTag: { fontFamily: fontFamilies[700], fontSize: 18, fontVariant: ['tabular-nums'] } as TextStyle,
+    // Giá đơn vị trong thẻ gói ở màn So giá đơn vị (mockup 28): cỡ 22, số cùng độ rộng.
+    cardValue: { fontFamily: fontFamilies[600], fontSize: 22, fontVariant: ['tabular-nums'] } as TextStyle,
     // Tờ chứng từ xem trước (mockup 15): chữ nhỏ như trên giấy A5.
     paperSeller: { fontFamily: fontFamilies[700], fontSize: 14 } as TextStyle,
     paperTitle: { fontFamily: fontFamilies[700], fontSize: 18, letterSpacing: 0.5 } as TextStyle,
