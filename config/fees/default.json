@@ -52,5 +52,24 @@
     "overtimeRestDay": 2.0,
     "overtimeHoliday": 3.0,
     "nightExtra": 0.3
+  },
+  "salaryTax": {
+    "_note": "Tham số Lương gross/net (US-21): mức đóng bảo hiểm bắt buộc của người lao động và công ty (BHXH, BHYT, BHTN), mức trần lương đóng, giảm trừ gia cảnh và biểu thuế thu nhập cá nhân theo tháng. Giả định minh họa, CHƯA đối chiếu văn bản hiện hành (sample: true); không phát hành khi chưa xác minh. Mức trần BHXH, BHYT giả định 20 lần lương cơ sở 2.340.000 đ; mức trần BHTN giả định 20 lần lương tối thiểu vùng I 4.960.000 đ.",
+    "sample": true,
+    "effectiveFrom": "2026-01-01",
+    "insurance": [
+      { "code": "social", "employeeRate": 0.08, "employerRate": 0.175, "cap": 46800000 },
+      { "code": "health", "employeeRate": 0.015, "employerRate": 0.03, "cap": 46800000 },
+      { "code": "unemployment", "employeeRate": 0.01, "employerRate": 0.01, "cap": 99200000 }
+    ],
+    "personalDeduction": 15500000,
+    "dependantDeduction": 6200000,
+    "brackets": [
+      { "upTo": 10000000, "rate": 0.05 },
+      { "upTo": 30000000, "rate": 0.1 },
+      { "upTo": 60000000, "rate": 0.2 },
+      { "upTo": 100000000, "rate": 0.3 },
+      { "upTo": null, "rate": 0.35 }
+    ]
   }
 }

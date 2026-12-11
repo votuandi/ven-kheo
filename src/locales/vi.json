@@ -1125,6 +1125,57 @@
         "clear": "Xóa số phiếu",
         "done": "Xong"
       }
+    },
+    "luong-gross-net": {
+      "title": "Lương gross/net",
+      "summary": "Lương thực nhận từ lương thỏa thuận",
+      "directionPicker": "Chiều tính",
+      "directions": {
+        "grossToNet": "Gross ra net",
+        "netToGross": "Net ra gross"
+      },
+      "fields": {
+        "gross": "Lương gross",
+        "grossHint": "Lương thỏa thuận trước khấu trừ",
+        "net": "Lương net",
+        "netHint": "Số tiền bạn muốn nhận về",
+        "placeholder": "0",
+        "dependants": "Người phụ thuộc",
+        "fewerDependants": "Bớt một người phụ thuộc",
+        "moreDependants": "Thêm một người phụ thuộc"
+      },
+      "breakdown": "Cách tính",
+      "lines": {
+        "gross": "Lương gross",
+        "insurance": "Bảo hiểm bạn đóng",
+        "insuranceRate": "{rate} lương đóng bảo hiểm",
+        "insuranceCapped": "Đã dừng ở mức trần đóng bảo hiểm",
+        "beforeTax": "Thu nhập trước thuế",
+        "personal": "Giảm trừ bản thân",
+        "dependants": "Giảm trừ người phụ thuộc",
+        "dependantsHint": "{count} người × {amount}",
+        "taxable": "Thu nhập tính thuế",
+        "tax": "Thuế thu nhập cá nhân",
+        "bracket": "Bậc {bracket} · {rate}",
+        "noTax": "Chưa phải nộp thuế",
+        "employerCost": "Công ty chi cho bạn",
+        "employerHint": "Lương gross và {amount} bảo hiểm công ty đóng"
+      },
+      "effectiveNote": "Bộ tham số áp dụng từ {date}. Kết quả chỉ để tham khảo.",
+      "sampleNote": "Các mức đóng và biểu thuế đang là số minh họa, chưa đối chiếu văn bản hiện hành.",
+      "effective": "Tham số từ {date}",
+      "result": {
+        "net": "Lương thực nhận",
+        "gross": "Lương gross cần thỏa thuận",
+        "kept": "Giữ lại",
+        "check": "Với mức này bạn nhận {net}.",
+        "hintZero": "Thêm 1 người phụ thuộc thì thuế về 0 và lương nhận là {net}.",
+        "hintLower": "Thêm 1 người phụ thuộc thì thuế còn {tax} và lương nhận là {net}.",
+        "needGross": "Nhập lương gross để xem lương thực nhận.",
+        "needNet": "Nhập lương muốn nhận để xem lương gross cần thỏa thuận."
+      },
+      "detailGross": "Gross {amount} · {count} người phụ thuộc",
+      "detailNet": "Net {amount} · {count} người phụ thuộc"
     }
   },
   "materials": {

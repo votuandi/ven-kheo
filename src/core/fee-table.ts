@@ -47,6 +47,23 @@ export type FeeTable = {
   construction?: ConstructionNorms;
   /** Hệ số mặc định của Lương ca (US-20). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
   shiftPay?: ShiftPayFactors;
+  /** Tham số Lương gross/net (US-21). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
+  salaryTax?: SalaryTaxParams;
+};
+
+/**
+ * Tham số Lương gross/net (US-21): mức đóng bảo hiểm, mức trần, giảm trừ gia cảnh, biểu thuế theo tháng. Tỷ lệ dạng
+ * thập phân, tiền là số nguyên đồng. `sample: true` là giả định minh họa chưa đối chiếu văn bản hiện hành.
+ */
+export type SalaryTaxParams = {
+  sample: boolean;
+  /** Ngày bộ tham số có hiệu lực, `YYYY-MM-DD`. */
+  effectiveFrom: string;
+  insurance: readonly { code: string; employeeRate: number; employerRate: number; cap: number }[];
+  personalDeduction: number;
+  dependantDeduction: number;
+  /** Tăng dần; bậc cuối có `upTo: null`. */
+  brackets: readonly { upTo: number | null; rate: number }[];
 };
 
 /**
@@ -172,6 +189,38 @@ export function parseShiftPayFactors(value: unknown): ShiftPayFactors | undefine
   return { sample: value.sample === true, ...(factors as Omit<ShiftPayFactors, 'sample'>) };
 }
 
+function isRate(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value < 1;
+}
+
+/** Đọc mục tham số Lương gross/net; sai một chỗ thì trả `undefined` để app dùng bộ đóng gói sẵn. */
+export function parseSalaryTaxParams(value: unknown): SalaryTaxParams | undefined {
+  if (!isRecord(value)) return undefined;
+  const { effectiveFrom, insurance, personalDeduction, dependantDeduction, brackets } = value;
+  if (!isIsoDate(effectiveFrom) || !isMoneyAmount(personalDeduction) || !isMoneyAmount(dependantDeduction)) return undefined;
+  if (!Array.isArray(insurance) || insurance.length === 0 || !Array.isArray(brackets) || brackets.length === 0) return undefined;
+  const parts: SalaryTaxParams['insurance'][number][] = [];
+  for (const part of insurance) {
+    if (!isRecord(part)) return undefined;
+    const { code, employeeRate, employerRate, cap } = part;
+    if (typeof code !== 'string' || !CODE.test(code) || !isRate(employeeRate) || !isRate(employerRate) || !isMoneyAmount(cap) || cap === 0) return undefined;
+    parts.push({ code, employeeRate, employerRate, cap });
+  }
+  if (new Set(parts.map((p) => p.code)).size !== parts.length) return undefined;
+  const steps: SalaryTaxParams['brackets'][number][] = [];
+  let lower = 0;
+  for (const [index, step] of brackets.entries()) {
+    if (!isRecord(step) || !isRate(step.rate)) return undefined;
+    const last = index === brackets.length - 1;
+    // Chỉ bậc cuối không có trần; các bậc khác tăng dần.
+    if (last ? step.upTo !== null : !isMoneyAmount(step.upTo) || step.upTo <= lower) return undefined;
+    const upTo = last ? null : (step.upTo as number);
+    steps.push({ upTo, rate: step.rate });
+    if (upTo !== null) lower = upTo;
+  }
+  return { sample: value.sample === true, effectiveFrom, insurance: parts, personalDeduction, dependantDeduction, brackets: steps };
+}
+
 /** Kiểm và đọc một bảng phí. Sai cấu trúc thì ném lỗi, không đoán. */
 export function parseFeeTable(value: unknown): FeeTable {
   if (!isRecord(value)) fail('không phải đối tượng');
@@ -189,6 +238,8 @@ export function parseFeeTable(value: unknown): FeeTable {
   if (construction) table.construction = construction;
   const shiftPay = parseShiftPayFactors(value.shiftPay);
   if (shiftPay) table.shiftPay = shiftPay;
+  const salaryTax = parseSalaryTaxParams(value.salaryTax);
+  if (salaryTax) table.salaryTax = salaryTax;
   return table;
 }
 
@@ -215,6 +266,17 @@ export const bundledShiftPayFactors: ShiftPayFactors = bundledShift;
 /** Hệ số Lương ca mặc định của một bảng phí. */
 export function shiftPayFactorsOf(table: FeeTable): ShiftPayFactors {
   return table.shiftPay ?? bundledShiftPayFactors;
+}
+
+const bundledSalary = bundledFeeTable.salaryTax;
+if (!bundledSalary) throw new Error('Bảng phí đóng gói sẵn thiếu tham số Lương gross/net');
+
+/** Tham số Lương gross/net đóng gói sẵn, dùng khi bản tải về không có mục này. */
+export const bundledSalaryTaxParams: SalaryTaxParams = bundledSalary;
+
+/** Tham số Lương gross/net đang dùng của một bảng phí. */
+export function salaryTaxParamsOf(table: FeeTable): SalaryTaxParams {
+  return table.salaryTax ?? bundledSalaryTaxParams;
 }
 
 /** `2026-08-03` → `03/08/2026`. Đọc thẳng chuỗi, không qua múi giờ. */
