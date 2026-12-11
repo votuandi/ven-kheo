@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 392,
+  "generation": 393,
   "active": {
     "run_id": "a8d0cdc9-53f1-40ff-b5e1-f075dbe75275",
     "task": {
@@ -25,9 +25,10 @@
     "session_ref": "",
     "lease": {
       "owner": "8444b81f-6b63-490a-b278-a4d04772c21b",
-      "expires_at": 1796957535.031265
+      "expires_at": 1796958311.540403
     },
-    "updated_at": 1796955735.031265
+    "updated_at": 1796956511.540402,
+    "unresolved_failures": []
   },
   "history": [
     {
