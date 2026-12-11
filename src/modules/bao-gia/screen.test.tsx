@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { fromDocumentParams } from '@/core/document';
-import { toQuoteLineParams } from '@/core/handoff';
+import { toQuoteLineParams, toQuoteLinesParams } from '@/core/handoff';
 import { createMemoryEntitlements } from '@/core/entitlements';
 import type { SavedRecord } from '@/core/records';
 import { makeServices } from '@/test/services';
@@ -257,5 +257,20 @@ describe('Báo giá: nhận hạng mục từ Giá công freelancer (US-18, AC 4
     const { services } = await setup();
     expect(services.records.list()).toHaveLength(0);
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+});
+
+describe('Báo giá: nhận nhiều hạng mục từ Dự toán sửa nhà (US-19)', () => {
+  const lines = [
+    { name: 'Gạch lát nền 60 × 60 cm', unit: 'hộp', quantity: 15, unitPrice: 320000 },
+    { name: 'Sơn tường 2 lớp', unit: 'thùng', quantity: 2, unitPrice: 650000 },
+  ];
+
+  it('tạo một báo giá mới có đủ các hạng mục kèm số lượng rồi mở báo giá đó', async () => {
+    const { services } = await setup({ params: { id: MODULE_ID, ...toQuoteLinesParams(lines) } });
+    const quotes = services.records.list().filter((record) => record.moduleId === MODULE_ID);
+    expect(quotes).toHaveLength(1);
+    expect(quoteOfRecord(quotes[0]!).lines).toEqual(lines.map((line) => ({ priceItemId: null, ...line })));
+    expect(mockReplace).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: MODULE_ID, record: quotes[0]!.id } });
   });
 });

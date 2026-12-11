@@ -33,4 +33,16 @@
       ]
     }
   ]
+,
+  "construction": {
+    "_note": "Định mức mặc định của Dự toán sửa nhà (US-19), sửa được trên màn tính. Số minh họa, chưa đối chiếu định mức xây dựng hiện hành.",
+    "floorTileWaste": 0.05,
+    "wallTileWaste": 0.05,
+    "paintCoverageM2PerLitre": 10,
+    "concreteWaste": 0.02,
+    "cementKgPerM3": 350,
+    "sandM3PerM3": 0.48,
+    "stoneM3PerM3": 0.9,
+    "cementBagKg": 50
+  }
 }

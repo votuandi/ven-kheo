@@ -132,10 +132,19 @@ export type QuoteLineHandoff = {
   unit: string;
   /** Đơn giá, số nguyên đồng. */
   unitPrice: number;
+  /** Số lượng; bỏ trống là 1. */
+  quantity?: number;
 };
 
 export function toQuoteLineParams(handoff: QuoteLineHandoff): Record<string, string> {
-  return { lineName: handoff.name, lineUnit: handoff.unit, linePrice: String(handoff.unitPrice) };
+  const params: Record<string, string> = { lineName: handoff.name, lineUnit: handoff.unit, linePrice: String(handoff.unitPrice) };
+  if (handoff.quantity !== undefined) params.lineQuantity = String(handoff.quantity);
+  return params;
+}
+
+/** Nhiều hạng mục một lần, ví dụ cả dự toán vật tư sang Báo giá (US-19). */
+export function toQuoteLinesParams(lines: readonly QuoteLineHandoff[]): Record<string, string> {
+  return { quoteLines: JSON.stringify(lines) };
 }
 
 /** Đọc lại tham số; thiếu tên hoặc giá sai dạng thì trả `null` (mở như từ Trang chủ). */
@@ -143,7 +152,34 @@ export function fromQuoteLineParams(params: RouteParams | undefined): QuoteLineH
   const name = params?.lineName?.trim();
   const raw = params?.linePrice;
   if (!name || raw === undefined || raw.trim() === '') return null;
-  const unitPrice = Number(raw);
-  if (!Number.isSafeInteger(unitPrice) || unitPrice < 0) return null;
-  return { name, unit: params?.lineUnit?.trim() ?? '', unitPrice };
+  return readQuoteLine({ name, unit: params?.lineUnit, unitPrice: Number(raw), quantity: params?.lineQuantity === undefined ? undefined : Number(params.lineQuantity) });
+}
+
+function readQuoteLine(raw: unknown): QuoteLineHandoff | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { name, unit, unitPrice, quantity } = raw as Record<string, unknown>;
+  if (typeof name !== 'string' || name.trim() === '') return null;
+  if (typeof unitPrice !== 'number' || !Number.isSafeInteger(unitPrice) || unitPrice < 0) return null;
+  const line: QuoteLineHandoff = { name: name.trim(), unit: typeof unit === 'string' ? unit.trim() : '', unitPrice };
+  if (quantity === undefined) return line;
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity < 0) return null;
+  return { ...line, quantity };
+}
+
+/** Đọc một hoặc nhiều hạng mục; không có hạng mục hợp lệ nào thì trả `null` (mở như từ Trang chủ). */
+export function fromQuoteLinesParams(params: RouteParams | undefined): QuoteLineHandoff[] | null {
+  const raw = params?.quoteLines;
+  if (raw === undefined) {
+    const line = fromQuoteLineParams(params);
+    return line ? [line] : null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const lines = parsed.map(readQuoteLine).filter((line): line is QuoteLineHandoff => line !== null);
+  return lines.length > 0 ? lines : null;
 }

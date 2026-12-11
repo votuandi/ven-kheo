@@ -1,4 +1,4 @@
-import { bundledFeeTable, formatFeeDate, parseFeeTable } from '@/core/fee-table';
+import { bundledConstructionNorms, bundledFeeTable, constructionNormsOf, formatFeeDate, parseFeeTable } from '@/core/fee-table';
 
 describe('bảng phí đóng gói sẵn', () => {
   it('có ba sàn và còn đánh dấu số minh họa', () => {
@@ -64,5 +64,34 @@ describe('formatFeeDate', () => {
   it('đổi YYYY-MM-DD thành dd/mm/yyyy, không lệch theo múi giờ', () => {
     expect(formatFeeDate('2026-08-03')).toBe('03/08/2026');
     expect(formatFeeDate('2026-01-01')).toBe('01/01/2026');
+  });
+});
+
+describe('định mức Dự toán sửa nhà (US-19)', () => {
+  const valid = {
+    version: 2,
+    sample: true,
+    updatedAt: '2026-12-11',
+    platforms: [{ id: 'shopee', name: 'Shopee', fees: [] }],
+  };
+
+  it('bản đóng gói sẵn có định mức minh họa: hao hụt gạch 5%, sơn phủ 10 m² mỗi lít, bao xi măng 50 kg', () => {
+    expect(bundledConstructionNorms).toMatchObject({ floorTileWaste: 0.05, wallTileWaste: 0.05, paintCoverageM2PerLitre: 10, cementBagKg: 50 });
+  });
+
+  it('bản tải về có định mức mới thì dùng định mức đó', () => {
+    const table = parseFeeTable({ ...valid, construction: { ...bundledConstructionNorms, floorTileWaste: 0.07 } });
+    expect(constructionNormsOf(table).floorTileWaste).toBe(0.07);
+  });
+
+  it.each([
+    ['thiếu mục định mức', undefined],
+    ['hao hụt từ 100% trở lên', { ...bundledConstructionNorms, wallTileWaste: 1 }],
+    ['độ phủ bằng 0', { ...bundledConstructionNorms, paintCoverageM2PerLitre: 0 }],
+    ['thiếu một số', { floorTileWaste: 0.05 }],
+  ])('%s thì vẫn đọc bảng phí và dùng định mức đóng gói sẵn', (_, construction) => {
+    const table = parseFeeTable({ ...valid, construction });
+    expect(table.construction).toBeUndefined();
+    expect(constructionNormsOf(table)).toEqual(bundledConstructionNorms);
   });
 });

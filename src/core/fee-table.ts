@@ -43,6 +43,26 @@ export type FeeTable = {
   updatedAt: string;
   /** Luôn có ít nhất một sàn; sàn đầu là mặc định. */
   platforms: readonly [PlatformFees, ...PlatformFees[]];
+  /** Định mức vật tư của Dự toán sửa nhà (US-19). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
+  construction?: ConstructionNorms;
+};
+
+/** Định mức mặc định của Dự toán sửa nhà (US-19). Tỷ lệ dạng thập phân. Người dùng sửa được trên màn tính. */
+export type ConstructionNorms = {
+  /** Hao hụt cắt gạch lát nền. */
+  floorTileWaste: number;
+  /** Hao hụt cắt gạch ốp tường. */
+  wallTileWaste: number;
+  /** Số m² một lít sơn phủ được cho một lớp. */
+  paintCoverageM2PerLitre: number;
+  /** Hao hụt bê tông. */
+  concreteWaste: number;
+  /** Cấp phối cho 1 m³ bê tông. */
+  cementKgPerM3: number;
+  sandM3PerM3: number;
+  stoneM3PerM3: number;
+  /** Khối lượng một bao xi măng, kg. */
+  cementBagKg: number;
 };
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -104,6 +124,26 @@ function parsePlatform(value: unknown, index: number): PlatformFees {
   return { id, name, fees: rules };
 }
 
+const RATE_NORMS = ['floorTileWaste', 'wallTileWaste', 'concreteWaste'] as const;
+const AMOUNT_NORMS = ['paintCoverageM2PerLitre', 'cementKgPerM3', 'sandM3PerM3', 'stoneM3PerM3', 'cementBagKg'] as const;
+
+/** Đọc mục định mức; thiếu hoặc sai một số thì trả `undefined` để app dùng định mức đóng gói sẵn. */
+export function parseConstructionNorms(value: unknown): ConstructionNorms | undefined {
+  if (!isRecord(value)) return undefined;
+  const norms: Partial<Record<keyof ConstructionNorms, number>> = {};
+  for (const key of RATE_NORMS) {
+    const rate = value[key];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate < 0 || rate >= 1) return undefined;
+    norms[key] = rate;
+  }
+  for (const key of AMOUNT_NORMS) {
+    const amount = value[key];
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) return undefined;
+    norms[key] = amount;
+  }
+  return norms as ConstructionNorms;
+}
+
 /** Kiểm và đọc một bảng phí. Sai cấu trúc thì ném lỗi, không đoán. */
 export function parseFeeTable(value: unknown): FeeTable {
   if (!isRecord(value)) fail('không phải đối tượng');
@@ -116,11 +156,23 @@ export function parseFeeTable(value: unknown): FeeTable {
   if (!first) return fail('platforms');
   const parsed: FeeTable['platforms'] = [first, ...rest];
   if (new Set(parsed.map((p) => p.id)).size !== parsed.length) fail('mã sàn trùng');
-  return { version, sample, updatedAt, platforms: parsed };
+  const construction = parseConstructionNorms(value.construction);
+  return construction ? { version, sample, updatedAt, platforms: parsed, construction } : { version, sample, updatedAt, platforms: parsed };
 }
 
 /** Bảng phí đóng gói sẵn, dùng khi mất mạng hoặc chưa tải bản mới. */
 export const bundledFeeTable: FeeTable = parseFeeTable(bundled);
+
+const bundledNorms = bundledFeeTable.construction;
+if (!bundledNorms) throw new Error('Bảng phí đóng gói sẵn thiếu định mức dự toán');
+
+/** Định mức đóng gói sẵn, dùng khi bản tải về không có mục định mức. */
+export const bundledConstructionNorms: ConstructionNorms = bundledNorms;
+
+/** Định mức đang dùng của một bảng phí. */
+export function constructionNormsOf(table: FeeTable): ConstructionNorms {
+  return table.construction ?? bundledConstructionNorms;
+}
 
 /** `2026-08-03` → `03/08/2026`. Đọc thẳng chuỗi, không qua múi giờ. */
 export function formatFeeDate(isoDate: string): string {
