@@ -1352,6 +1352,77 @@
           "weights": "Nhập số phần của mỗi người để chia theo tỷ lệ."
         }
       }
+    },
+    "lai-vay": {
+      "title": "Lãi vay thật",
+      "summary": "Lãi suất thực mỗi năm của khoản vay, trả góp",
+      "kindPicker": "Kiểu tính lãi",
+      "kinds": {
+        "flat": "Lãi phẳng",
+        "reducing": "Dư nợ giảm dần",
+        "payment": "Biết tiền trả"
+      },
+      "slotPicker": "Khoản vay đang sửa",
+      "slots": {
+        "a": "Khoản vay 1",
+        "b": "Khoản vay 2"
+      },
+      "fields": {
+        "principal": "Số tiền vay",
+        "months": "Kỳ hạn",
+        "monthsUnit": "tháng",
+        "rate": "Lãi suất được báo",
+        "rateUnit": "% / tháng",
+        "rateFlatHint": "Tính trên số tiền vay ban đầu",
+        "rateReducingHint": "Tính trên dư nợ còn lại",
+        "payment": "Tiền trả mỗi tháng",
+        "paymentHint": "Đúng số trên hợp đồng hoặc lời mời vay",
+        "fees": "Phí hồ sơ, bảo hiểm",
+        "feesHint": "Trả một lần lúc nhận tiền",
+        "placeholder": "0"
+      },
+      "pay": {
+        "group": "Bạn sẽ trả",
+        "monthly": "Mỗi tháng",
+        "first": "Tháng đầu",
+        "last": "Tháng cuối",
+        "interest": "Tổng tiền lãi",
+        "fees": "Phí hồ sơ, bảo hiểm",
+        "total": "Tổng phải trả"
+      },
+      "schedule": {
+        "show": "Xem lịch trả",
+        "hide": "Ẩn lịch trả",
+        "month": "Tháng {month}",
+        "detail": "Gốc {principal} · Lãi {interest} · Còn nợ {balance}"
+      },
+      "disclaimer": "Công cụ tính để so sánh, không phải lời khuyên tài chính.",
+      "errors": {
+        "principal": "Số tiền vay phải lớn hơn 0 đ.",
+        "months": "Kỳ hạn phải là số tháng tròn, từ 1 đến 360 tháng.",
+        "rate": "Lãi suất phải từ 0% đến dưới 100% mỗi tháng.",
+        "payment": "Tiền trả mỗi tháng phải lớn hơn 0 đ.",
+        "fees": "Phí phải nhỏ hơn số tiền vay.",
+        "principalTooSmall": "Số tiền vay quá nhỏ so với kỳ hạn.",
+        "paymentTooLow": "Tổng tiền trả ít hơn số tiền vay. Kiểm tra lại tiền trả mỗi tháng.",
+        "tooHigh": "Lãi cao bất thường, không tính được. Kiểm tra lại số đã nhập."
+      },
+      "result": {
+        "annual": "Lãi suất thực mỗi năm",
+        "monthly": "Tương đương {rate} mỗi tháng trên dư nợ còn lại",
+        "beforeFees": "Chưa tính phí: {annual} mỗi năm, {monthly} mỗi tháng",
+        "needInputs": "Nhập số tiền vay, kỳ hạn và lãi suất để xem lãi suất thực.",
+        "needInputsPayment": "Nhập số tiền vay, kỳ hạn và tiền trả mỗi tháng để xem lãi suất thực.",
+        "quoted": "Được báo",
+        "actual": "Thực tế",
+        "compareLabel": "Con số được báo {quoted} mỗi năm, thực tế {actual} mỗi năm",
+        "slotsLabel": "Khoản vay 1: {a} mỗi năm. Khoản vay 2: {b} mỗi năm",
+        "cheaper": "{slot} rẻ hơn",
+        "same": "Hai khoản vay đắt như nhau",
+        "compare": "So với khoản vay khác",
+        "stopCompare": "Bỏ khoản vay 2"
+      },
+      "detail": "{amount} · {months} tháng"
     }
   },
   "materials": {

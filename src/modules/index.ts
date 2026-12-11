@@ -11,10 +11,11 @@ import { giaHandmade } from './gia-handmade';
 import { giaVonMon } from './gia-von-mon';
 import { khuyenMai } from './khuyen-mai';
 import { laiSan } from './lai-san';
+import { laiVay } from './lai-vay';
 import { luongCa } from './luong-ca';
 import { luongGrossNet } from './luong-gross-net';
 import { nhapHang } from './nhap-hang';
 import { quangCao } from './quang-cao';
 import { taiXe } from './tai-xe';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro]);
+export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro, laiVay]);
