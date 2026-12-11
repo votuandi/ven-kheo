@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 382,
-  "active": null,
+  "generation": 383,
+  "active": {
+    "run_id": "c8aba44a-ca87-414d-bd7c-1dc710af9363",
+    "task": {
+      "id": "us-15-47c8f36bb4",
+      "title": "[US-15](stories/US-15.md) Xuất PDF và mã VietQR (5)",
+      "section": "Bản 2.0 (21 điểm), phạm vi hiện tại",
+      "release": "Bản 2.0",
+      "line": 57,
+      "done": false
+    },
+    "base_sha": "bbc95f3ce30fc70251e24c098b929d9fcefc3cf9",
+    "branch": "agent/us-15-47c8f36bb4",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "8444b81f-6b63-490a-b278-a4d04772c21b",
+      "expires_at": 1796956350.8205569
+    },
+    "updated_at": 1796954550.8205569
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
@@ -18399,6 +18425,11 @@
     "Bản 1.1": [
       "us-13-bf4fe758a5",
       "us-14-42dcadf1f5"
+    ],
+    "Bản 2.0": [
+      "us-15-47c8f36bb4",
+      "us-16-81f7b7cd36",
+      "us-17-4f328de194"
     ]
   }
 }
