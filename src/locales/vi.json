@@ -1283,6 +1283,75 @@
         "save": "Lưu",
         "cancel": "Hủy"
       }
+    },
+    "chia-tien-tro": {
+      "title": "Chia tiền trọ",
+      "summary": "Chia tiền phòng, điện nước theo ngày ở",
+      "monthTitle": "Tháng {month}",
+      "bills": {
+        "group": "Các khoản của tháng",
+        "room": "Tiền phòng",
+        "electricity": "Điện",
+        "water": "Nước",
+        "internet": "Internet",
+        "other": "Khoản khác",
+        "dong": "đ",
+        "placeholder": "0"
+      },
+      "methods": {
+        "label": "Cách chia",
+        "equal": "Chia đều",
+        "byDays": "Theo ngày ở",
+        "custom": "Tự nhập",
+        "mixed": "Mỗi khoản đang chia một cách.",
+        "perBill": "Chia riêng từng khoản",
+        "perBillTitle": "Cách chia từng khoản",
+        "perBillHint": "Ví dụ tiền phòng theo ngày ở, internet chia đều.",
+        "done": "Xong"
+      },
+      "people": {
+        "group": "Mỗi người trả",
+        "add": "+ Thêm người ở",
+        "me": "Bạn",
+        "days": "Ở {days} ngày",
+        "weight": "{weight} phần",
+        "holder": "đứng tên phòng",
+        "edit": "Sửa {name}"
+      },
+      "person": {
+        "titleNew": "Thêm người ở",
+        "titleEdit": "Sửa người ở",
+        "name": "Tên",
+        "namePlaceholder": "Ví dụ: An",
+        "days": "Số ngày ở",
+        "daysUnit": "ngày",
+        "weight": "Tỷ lệ tự nhập",
+        "weightCaption": "Người 2 phần trả gấp đôi người 1 phần",
+        "weightUnit": "phần",
+        "holder": "Đứng tên phòng",
+        "holderCaption": "Nhận phần lẻ sau khi làm tròn",
+        "save": "Xong",
+        "remove": "Xóa người này"
+      },
+      "detail": {
+        "group": "Chi tiết từng khoản",
+        "billCaption": "{amount} · {method}"
+      },
+      "result": {
+        "label": "Tổng hóa đơn tháng",
+        "byDays": "Chia theo {days} ngày ở · tổng các phần khớp hóa đơn",
+        "matched": "Tổng các phần khớp hóa đơn",
+        "remainder": "Làm tròn đến 1.000 đ, phần lẻ dồn cho {name}",
+        "share": "Gửi ảnh vào nhóm phòng",
+        "save": "Lưu",
+        "saved": "Đã lưu",
+        "need": {
+          "amounts": "Nhập các khoản của tháng để chia.",
+          "people": "Thêm người ở để chia.",
+          "days": "Nhập số ngày ở của mỗi người để chia theo ngày ở.",
+          "weights": "Nhập số phần của mỗi người để chia theo tỷ lệ."
+        }
+      }
     }
   },
   "materials": {

@@ -3,6 +3,7 @@
 import { createModuleRegistry } from '@/core/module-registry';
 
 import { baoGia } from './bao-gia';
+import { chiaTienTro } from './chia-tien-tro';
 import { chuTro } from './chu-tro';
 import { duToan } from './du-toan';
 import { giaCong } from './gia-cong';
@@ -16,4 +17,4 @@ import { nhapHang } from './nhap-hang';
 import { quangCao } from './quang-cao';
 import { taiXe } from './tai-xe';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe]);
+export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro]);
