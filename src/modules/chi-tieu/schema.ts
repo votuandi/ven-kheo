@@ -1,0 +1,46 @@
+// Kiểu dữ liệu của module Quản lý chi tiêu.
+// Lưu trong cài đặt trên máy (src/core/preferences.ts), nên sao lưu và khôi phục (US-12) mang theo.
+
+export const MODULE_ID = 'chi-tieu';
+
+/** Khóa cài đặt lưu nhóm chi tiêu, tags và các khoản chi. */
+export const BOOK_KEY = 'chi-tieu.book';
+
+/** Hoàn tác xóa khoản chi trong 5 giây. */
+export const UNDO_MS = 5000;
+
+export const periods = ['day', 'week', 'month', 'quarter', 'year'] as const;
+/** Chu kỳ thống kê và đối chiếu trên Dashboard. */
+export type ExpensePeriod = (typeof periods)[number];
+
+export type ExpenseCategory = {
+  id: string;
+  name: string;
+};
+
+export type ExpenseTag = {
+  id: string;
+  name: string;
+};
+
+export type ExpenseItem = {
+  id: string;
+  title: string;
+  /** Số tiền chi, số nguyên đồng dương. */
+  amount: number;
+  /** Mã nhóm chi tiêu (chuỗi rỗng nếu chưa phân nhóm). */
+  categoryId: string;
+  /** Danh sách mã tags gắn cho khoản chi. */
+  tagIds: readonly string[];
+  note: string;
+  /** Địa điểm chi tiêu. */
+  location: string;
+  /** Thời gian ngày giờ chi tiêu, mili giây. */
+  at: number;
+};
+
+export type ExpenseBook = {
+  categories: readonly ExpenseCategory[];
+  tags: readonly ExpenseTag[];
+  items: readonly ExpenseItem[];
+};

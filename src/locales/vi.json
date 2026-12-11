@@ -1636,6 +1636,161 @@
         "saving": "{per} tiết kiệm {amount}.",
         "bigPackHint": "Chỉ đáng mua gói lớn nếu bạn dùng hết trước hạn."
       }
+    },
+    "heo-dat": {
+      "title": "Heo đất",
+      "summary": "Ghi nhớ tiền để dành, lịch sử bỏ tiền từng lần",
+      "dong": "đ",
+      "overview": {
+        "totalLabel": "Tổng tiền để dành",
+        "counts": "{banks} heo đất · {deposits} lần bỏ tiền"
+      },
+      "actions": {
+        "createBank": "Tạo heo đất",
+        "deposit": "Bỏ tiền vào heo",
+        "depositShort": "Bỏ tiền",
+        "cancel": "Hủy",
+        "delete": "Xóa"
+      },
+      "list": {
+        "title": "Danh sách heo đất",
+        "empty": "Chưa có heo đất nào. Chạm Tạo heo đất để bắt đầu ghi tiền để dành.",
+        "noDeposits": "Chưa có lần bỏ tiền nào",
+        "lastDeposit": "{count} lần bỏ · gần nhất {time}"
+      },
+      "create": {
+        "title": "Tạo heo đất mới",
+        "name": "Tên heo đất",
+        "namePlaceholder": "Ví dụ: Quỹ Tết, Mua xe",
+        "initial": "Tiền đặt sẵn",
+        "initialPlaceholder": "0",
+        "initialHint": "Để trống nếu heo đất chưa có tiền (mặc định 0 đ).",
+        "emptyName": "Nhập tên heo đất để phân biệt.",
+        "badInitial": "Số tiền đặt sẵn phải là số nguyên không âm.",
+        "save": "Tạo heo đất"
+      },
+      "deposit": {
+        "title": "Bỏ tiền vào heo",
+        "titleWithName": "Bỏ tiền · {name}",
+        "amount": "Số tiền bỏ vào",
+        "note": "Ghi chú",
+        "notePlaceholder": "Ví dụ: Tiền lẻ cuối ngày",
+        "dateTime": "Ngày giờ",
+        "dateTimePlaceholder": "HH:mm dd/MM/yyyy",
+        "badAmount": "Nhập số tiền lớn hơn 0 đ.",
+        "badDateTime": "Nhập ngày giờ đúng dạng HH:mm dd/MM/yyyy.",
+        "save": "Lưu lần bỏ tiền"
+      },
+      "rename": {
+        "title": "Đổi tên heo đất",
+        "save": "Lưu tên mới"
+      },
+      "deleteBank": {
+        "title": "Xóa heo đất này?",
+        "message": "Xóa \"{name}\" cùng toàn bộ lịch sử bỏ tiền của heo này. Việc này không hoàn tác được."
+      },
+      "detail": {
+        "back": "Danh sách heo",
+        "rename": "Đổi tên",
+        "deleteBank": "Xóa heo",
+        "currentBalance": "Số tiền hiện tại",
+        "initialAmount": "Đặt sẵn ban đầu",
+        "addedTotal": "Đã bỏ thêm",
+        "auditTitle": "Lịch sử bỏ tiền ({count})",
+        "emptyLog": "Chưa có lần bỏ tiền nào. Chạm Bỏ tiền vào heo để ghi lần đầu.",
+        "deleteEntry": "Xóa"
+      },
+      "undo": {
+        "deleted": "Đã xóa lần bỏ {amount}."
+      }
+    },
+    "chi-tieu": {
+      "title": "Quản lý chi tiêu",
+      "summary": "Ghi khoản chi theo nhóm, tag và đối chiếu theo kỳ",
+      "dong": "đ",
+      "uncategorized": "Chưa phân nhóm",
+      "tabs": {
+        "list": "Khoản chi",
+        "dashboard": "Thống kê"
+      },
+      "period": {
+        "day": "Ngày",
+        "week": "Tuần",
+        "month": "Tháng",
+        "quarter": "Quý",
+        "year": "Năm"
+      },
+      "actions": {
+        "addExpense": "Thêm khoản chi",
+        "manageTaxonomy": "Nhóm & Tag",
+        "addShort": "Thêm",
+        "delete": "Xóa",
+        "done": "Xong"
+      },
+      "filter": {
+        "allCategories": "Mọi nhóm",
+        "allTags": "Mọi tag"
+      },
+      "list": {
+        "monthTotalLabel": "Tổng chi tháng {month}",
+        "monthSummary": "{count} khoản chi trong tháng",
+        "itemsTitle": "Khoản chi ({count})",
+        "empty": "Chưa có khoản chi nào phù hợp. Chạm Thêm khoản chi để ghi lại.",
+        "metaLine": "{category} · {time}",
+        "locationLine": "Địa điểm: {location}"
+      },
+      "form": {
+        "addTitle": "Thêm khoản chi",
+        "editTitle": "Sửa khoản chi",
+        "title": "Tên khoản chi",
+        "titlePlaceholder": "Ví dụ: Cơm trưa, Đổ xăng",
+        "amount": "Số tiền",
+        "dateTime": "Thời gian",
+        "dateTimePlaceholder": "HH:mm dd/MM/yyyy",
+        "location": "Địa điểm",
+        "locationPlaceholder": "Ví dụ: Quán cơm Quận 1",
+        "note": "Ghi chú",
+        "notePlaceholder": "Ghi chú thêm nếu cần",
+        "category": "Nhóm chi tiêu",
+        "quickCatPlaceholder": "Tên nhóm mới",
+        "tags": "Tags",
+        "quickTagPlaceholder": "Tên tag mới",
+        "emptyTitle": "Nhập tên khoản chi.",
+        "badAmount": "Nhập số tiền lớn hơn 0 đ.",
+        "badDateTime": "Nhập thời gian đúng dạng HH:mm dd/MM/yyyy.",
+        "save": "Lưu khoản chi"
+      },
+      "taxonomy": {
+        "title": "Nhóm chi tiêu & Tags",
+        "categoriesTitle": "Nhóm chi tiêu",
+        "categoryPlaceholder": "Ví dụ: Ăn uống, Đi lại, Hóa đơn",
+        "emptyCategories": "Chưa có nhóm chi tiêu nào.",
+        "tagsTitle": "Tags",
+        "tagPlaceholder": "Ví dụ: Công việc, Gia đình",
+        "emptyTags": "Chưa có tag nào."
+      },
+      "dashboard": {
+        "prev": "Kỳ trước",
+        "next": "Kỳ sau",
+        "totalLabel": "Tổng chi · {period}",
+        "countLabel": "Số khoản chi",
+        "avgLabel": "Trung bình",
+        "prevTotalLabel": "Kỳ trước",
+        "noComparison": "Chưa có dữ liệu kỳ này và kỳ trước để so sánh.",
+        "compareNoPrev": "So với {prevLabel}: {delta} (kỳ trước 0 đ).",
+        "compareWithPrev": "So với {prevLabel}: {delta} ({percent}).",
+        "trendTitle": "So sánh các kỳ gần nhất",
+        "byCategoryTitle": "Đối chiếu theo nhóm chi tiêu",
+        "emptyPeriod": "Chưa có khoản chi nào trong kỳ này.",
+        "categoryMeta": "{share} tổng chi · {count} khoản",
+        "categoryDelta": "Chênh kỳ trước: {delta}",
+        "byTagTitle": "Thống kê theo tags",
+        "emptyTags": "Chưa có khoản chi nào gắn tag trong kỳ này.",
+        "tagCount": "{count} khoản chi"
+      },
+      "undo": {
+        "deleted": "Đã xóa \"{title}\"."
+      }
     }
   },
   "materials": {
