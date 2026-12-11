@@ -21,8 +21,8 @@ describe('Chọn nghề', () => {
     for (const name of ['Bán hàng online', 'Làm đồ handmade', 'Quán ăn, đồ uống', 'Thợ, dịch vụ tự do', 'Đi làm theo ca']) {
       expect(trade(name)).toBeOnTheScreen();
     }
-    // Quán ăn đã có Giá vốn món (US-13); còn thợ và làm ca.
-    expect(screen.getAllByText('Sắp có')).toHaveLength(2);
+    // Quán ăn đã có Giá vốn món (US-13), thợ đã có Báo giá (US-16); còn làm ca.
+    expect(screen.getAllByText('Sắp có')).toHaveLength(1);
   });
 
   it('AC3: chưa chọn nghề nào thì nút chính bị vô hiệu, "Bỏ qua, xem tất cả" vẫn dùng được', async () => {
@@ -58,14 +58,14 @@ describe('Chọn nghề', () => {
   it('AC5: chọn nghề "Sắp có" gửi onboarding_interest kèm mã nghề và hiện "Sẽ báo bạn khi có"', async () => {
     const { user, analytics } = await setup();
     expect(screen.queryByText('Sẽ báo bạn khi có')).toBeNull();
-    await user.press(trade('Thợ, dịch vụ tự do'));
+    await user.press(trade('Đi làm theo ca'));
     expect(screen.getByText('Sẽ báo bạn khi có')).toBeOnTheScreen();
-    expect(analytics.entries()).toEqual([{ event: 'onboarding_interest', props: { trade: 'tho' } }]);
+    expect(analytics.entries()).toEqual([{ event: 'onboarding_interest', props: { trade: 'lam-ca' } }]);
 
     // Bỏ chọn thì dòng báo mất; chọn lại không gửi trùng sự kiện.
-    await user.press(trade('Thợ, dịch vụ tự do'));
+    await user.press(trade('Đi làm theo ca'));
     expect(screen.queryByText('Sẽ báo bạn khi có')).toBeNull();
-    await user.press(trade('Thợ, dịch vụ tự do'));
+    await user.press(trade('Đi làm theo ca'));
     expect(analytics.entries()).toHaveLength(1);
   });
 

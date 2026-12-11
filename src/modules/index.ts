@@ -2,6 +2,7 @@
 // Thêm module: tạo src/modules/<ma>/index.ts rồi thêm vào danh sách này. Không sửa vỏ app.
 import { createModuleRegistry } from '@/core/module-registry';
 
+import { baoGia } from './bao-gia';
 import { giaHandmade } from './gia-handmade';
 import { giaVonMon } from './gia-von-mon';
 import { khuyenMai } from './khuyen-mai';
@@ -9,4 +10,4 @@ import { laiSan } from './lai-san';
 import { nhapHang } from './nhap-hang';
 import { quangCao } from './quang-cao';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang]);
+export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia]);
