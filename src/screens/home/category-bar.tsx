@@ -1,5 +1,7 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -23,101 +25,114 @@ type Props = {
 };
 
 /**
- * Thanh nút phân loại tính năng dạng Liquid Glass:
- * chọn một nhóm để lọc Bento Grid; chạm lại nhóm đang chọn hoặc chạm "Tất cả" để hiện toàn bộ.
+ * Layer 2 — Dải nút phân loại tính năng nằm đè lên Layer 1 với nền kính mờ phía sau.
+ * Không có nút "Tất cả": mặc định không chọn gì (hiện tất cả), chạm một nhóm để lọc,
+ * chạm lại chính nhóm đó để bỏ chọn và hiện lại tất cả.
  */
 export function CategoryBar({ selected, onSelect }: Props) {
   const theme = useTheme();
 
-  const renderChip = (
-    key: string,
-    label: string,
-    active: boolean,
-    icon: { ios: SFSymbol; android: AndroidSymbol },
-    onPress: () => void,
-  ) => (
-    <Pressable
-      key={key}
-      testID={`category-chip-${key}`}
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [pressed ? { opacity: 0.85, transform: [{ scale: 0.97 }] } : null]}
-    >
-      {active ? (
-        <Pressable
-          pointerEvents="none"
-          style={[
-            styles.chipInner,
-            {
-              borderRadius: theme.radius.pill,
-              backgroundColor: theme.colors.primary,
-              borderColor: theme.liquidGlass.rimColor,
-              borderWidth: 1,
-              minHeight: theme.size.touchMin,
-              paddingHorizontal: theme.space.md + 2,
-              gap: theme.space.xs + 2,
-              boxShadow: theme.elevation.raised,
-            },
-          ]}
-        >
-          <SymbolView name={{ ios: icon.ios, android: icon.android }} size={15} tintColor={theme.colors.onPrimary} />
-          <Text style={[theme.type.badge, { color: theme.colors.onPrimary }]}>{label}</Text>
-        </Pressable>
-      ) : (
-        <LiquidGlassView
-          variant="pill"
-          contentStyle={[
-            styles.chipInner,
-            {
-              minHeight: theme.size.touchMin,
-              paddingHorizontal: theme.space.md + 2,
-              gap: theme.space.xs + 2,
-            },
-          ]}
-        >
-          <SymbolView name={{ ios: icon.ios, android: icon.android }} size={15} tintColor={theme.colors.primaryDeep} />
-          <Text style={[theme.type.badge, { color: theme.colors.text }]}>{label}</Text>
-        </LiquidGlassView>
-      )}
-    </Pressable>
-  );
-
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      accessibilityLabel={t('home.categories.filterLabel')}
-      contentContainerStyle={{
-        paddingHorizontal: theme.space.screenX,
-        gap: theme.space.sm,
-        paddingVertical: theme.space.xs,
-      }}
+    <View
+      testID="home-category-bar"
+      style={[
+        styles.band,
+        {
+          backgroundColor: theme.liquidGlass.categoryBandFill,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderTopWidth: StyleSheet.hairlineWidth,
+        },
+      ]}
     >
-      {renderChip(
-        'all',
-        t('home.categories.all'),
-        selected === null,
-        { ios: 'square.grid.2x2.fill', android: 'grid_view' },
-        () => onSelect(null),
-      )}
-      {tradeIds.map((tradeId) => {
-        const meta = CATEGORY_META[tradeId];
-        const active = selected === tradeId;
-        return renderChip(
-          tradeId,
-          t(meta.labelKey),
-          active,
-          { ios: meta.ios, android: meta.android },
-          () => onSelect(active ? null : tradeId),
-        );
-      })}
-    </ScrollView>
+      <BlurView intensity={theme.liquidGlass.blurPill} tint="light" style={StyleSheet.absoluteFill} />
+      <LinearGradient
+        colors={[theme.colors.glassSpecularTop, theme.colors.glassSpecularMid, theme.colors.glassSpecularBottom]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        accessibilityLabel={t('home.categories.filterLabel')}
+        contentContainerStyle={{
+          paddingHorizontal: theme.space.screenX,
+          gap: theme.space.sm,
+          paddingVertical: theme.space.sm + 2,
+        }}
+      >
+        {tradeIds.map((tradeId) => {
+          const meta = CATEGORY_META[tradeId];
+          const label = t(meta.labelKey);
+          const active = selected === tradeId;
+
+          return (
+            <Pressable
+              key={tradeId}
+              testID={`category-chip-${tradeId}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={label}
+              onPress={() => onSelect(active ? null : tradeId)}
+              style={({ pressed }) => [pressed ? { opacity: 0.86, transform: [{ scale: 0.97 }] } : null]}
+            >
+              {active ? (
+                <View
+                  style={[
+                    styles.chipInner,
+                    {
+                      borderRadius: theme.radius.pill,
+                      backgroundColor: theme.colors.primary,
+                      borderColor: theme.liquidGlass.rimColor,
+                      borderWidth: 1.25,
+                      minHeight: theme.size.touchMin - 4,
+                      paddingHorizontal: theme.space.md + 2,
+                      gap: theme.space.xs + 2,
+                      boxShadow: theme.elevation.raised,
+                    },
+                  ]}
+                >
+                  <SymbolView
+                    name={{ ios: meta.ios, android: meta.android }}
+                    size={15}
+                    tintColor={theme.colors.onPrimary}
+                  />
+                  <Text style={[theme.type.badge, { color: theme.colors.onPrimary }]}>{label}</Text>
+                </View>
+              ) : (
+                <LiquidGlassView
+                  variant="pill"
+                  contentStyle={[
+                    styles.chipInner,
+                    {
+                      minHeight: theme.size.touchMin - 4,
+                      paddingHorizontal: theme.space.md + 2,
+                      gap: theme.space.xs + 2,
+                    },
+                  ]}
+                >
+                  <SymbolView
+                    name={{ ios: meta.ios, android: meta.android }}
+                    size={15}
+                    tintColor={theme.colors.primaryDeep}
+                  />
+                  <Text style={[theme.type.badge, { color: theme.colors.text }]}>{label}</Text>
+                </LiquidGlassView>
+              )}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  band: {
+    overflow: 'hidden',
+  },
   chipInner: {
     flexDirection: 'row',
     alignItems: 'center',

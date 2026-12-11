@@ -94,7 +94,8 @@ export function LiquidGlassTabBar({ state, emitter, navigateToTab, insets }: Tab
                   borderRadius: theme.radius.pill,
                   backgroundColor: theme.tabBar.dockActiveGlass,
                   borderColor: theme.tabBar.dockActiveBorder,
-                  borderWidth: 1,
+                  borderWidth: 1.25,
+                  boxShadow: theme.tabBar.dockLensShadow,
                 },
                 lensStyle,
               ]}

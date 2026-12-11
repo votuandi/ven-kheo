@@ -117,8 +117,9 @@ describe('Trang chủ Liquid Glass', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'heo-dat' } });
   });
 
-  it('bộ lọc category: không chọn thì hiện tất cả, chọn category thì lọc đúng và chạm lại để bỏ lọc', async () => {
+  it('bộ lọc category: không có nút Tất cả, mặc định không chọn gì và hiện tất cả, chạm lại để bỏ chọn', async () => {
     await renderHome({ trades: { kind: 'skipped' } });
+    expect(screen.queryByTestId('category-chip-all')).toBeNull();
     const allCount = allVisibleTileIds().length;
     expect(allCount).toBe(11);
 
