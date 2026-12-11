@@ -19,6 +19,15 @@ function textCell(value: string): string {
 }
 
 /**
+ * Bảng tùy ý thành CSV: chữ được bọc nháy và chặn công thức, số giữ nguyên để bảng tính hiểu là số. Có BOM, dòng
+ * ngăn bằng CRLF.
+ */
+export function tableToCsv(rows: readonly (readonly (string | number)[])[]): string {
+  const lines = rows.map((row) => row.map((cell) => (typeof cell === 'number' ? String(cell) : textCell(cell))).join(','));
+  return `${CSV_BOM}${lines.join('\r\n')}\r\n`;
+}
+
+/**
  * Một dòng mỗi bản ghi, mới trước như danh sách Đã lưu. Kết quả là số nguyên đồng không dấu chấm ngăn nghìn để
  * bảng tính hiểu là số. Dòng ngăn bằng CRLF, như Excel.
  */
@@ -26,15 +35,7 @@ export function recordsToCsv(
   records: readonly SavedRecord[],
   { columns, moduleTitle, formatDate }: { columns: CsvColumns; moduleTitle: (moduleId: string) => string; formatDate: (ms: number) => string },
 ): string {
-  const header = [columns.name, columns.module, columns.detail, columns.result, columns.savedAt].map(textCell).join(',');
-  const rows = records.map((record) =>
-    [
-      textCell(record.name),
-      textCell(moduleTitle(record.moduleId)),
-      textCell(record.detail ?? ''),
-      String(record.headline.value),
-      textCell(formatDate(record.savedAt)),
-    ].join(','),
-  );
-  return `${CSV_BOM}${[header, ...rows].join('\r\n')}\r\n`;
+  const header = [columns.name, columns.module, columns.detail, columns.result, columns.savedAt];
+  const rows = records.map((record) => [record.name, moduleTitle(record.moduleId), record.detail ?? '', record.headline.value, formatDate(record.savedAt)]);
+  return tableToCsv([header, ...rows]);
 }
