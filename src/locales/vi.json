@@ -143,7 +143,9 @@
       "word": "XOA",
       "confirm": "Xóa toàn bộ",
       "done": "Đã xóa toàn bộ dữ liệu."
-    }
+    },
+    "sellerProfile": "Hồ sơ người bán",
+    "sellerProfileHint": "Tên, logo và tài khoản in trên phiếu PDF"
   },
   "modules": {
     "lai-san": {
@@ -675,5 +677,80 @@
     "lead": "Công cụ của nghề bạn chọn được ghim lên Trang chủ. Sản phẩm đã lưu giữ nguyên.",
     "save": "Lưu",
     "showAll": "Hiện mọi công cụ"
+  },
+  "document": {
+    "kind": {
+      "quote": "BÁO GIÁ",
+      "receipt": "PHIẾU THU",
+      "rent": "PHIẾU THU TIỀN TRỌ"
+    },
+    "kindName": {
+      "quote": "Báo giá",
+      "receipt": "Phiếu thu",
+      "rent": "Phiếu thu tiền trọ"
+    },
+    "meta": "Số {number} · {date}",
+    "previewMeta": "{kind} số {number} · khổ A5",
+    "previewTitle": "Xem trước PDF",
+    "customer": "Khách hàng: {name}",
+    "tenant": "Người thuê: {name}",
+    "sellerMissing": "Tên cửa hàng của bạn",
+    "columnItem": "Hạng mục",
+    "columnQuantity": "SL",
+    "columnAmount": "Thành tiền",
+    "subtotal": "Tạm tính",
+    "total": "Tổng thanh toán",
+    "content": "Nội dung: {content}",
+    "footer": "Tạo bằng Vén Khéo",
+    "logo": "Logo",
+    "qrLabel": "Mã VietQR chuyển khoản {amount}",
+    "brandingHint": "Gói Thợ và dịch vụ bỏ dòng \"Tạo bằng Vén Khéo\" và cho dùng logo riêng.",
+    "noProfile": "Nhập tên cửa hàng và tài khoản ngân hàng một lần, các phiếu sau dùng lại.",
+    "noBank": "Chưa có tài khoản ngân hàng nên phiếu chưa có mã VietQR.",
+    "openProfile": "Nhập hồ sơ",
+    "addBank": "Thêm tài khoản",
+    "share": "Gửi qua Zalo",
+    "save": "Lưu tệp",
+    "saved": "Đã lưu tệp PDF.",
+    "failed": "Chưa xuất được PDF. Bạn thử lại nhé.",
+    "notFound": "Không mở được phiếu này.",
+    "sample": {
+      "customer": "Chị Hoa · 12 Lê Văn Sỹ, Quận 3",
+      "line1": "Vệ sinh máy lạnh treo tường",
+      "line2": "Nạp gas R32",
+      "line3": "Thay tụ quạt",
+      "discount": "Giảm giá",
+      "note": "Báo giá có hiệu lực 7 ngày."
+    }
+  },
+  "sellerProfile": {
+    "title": "Hồ sơ người bán",
+    "lead": "In ở đầu mỗi phiếu PDF. Chỉ lưu trên máy này, không gửi đi đâu.",
+    "shopGroup": "Cửa hàng",
+    "name": "Tên cửa hàng",
+    "namePlaceholder": "Ví dụ: Điện lạnh Minh Tâm",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "Ví dụ: 0909 000 000",
+    "address": "Địa chỉ",
+    "addressPlaceholder": "Ví dụ: Quận 3, TP. Hồ Chí Minh",
+    "logo": "Logo",
+    "logoChoose": "Chọn ảnh",
+    "logoRemove": "Bỏ logo",
+    "logoLocked": "Gói Thợ và dịch vụ cho in logo riêng.",
+    "bankGroup": "Tài khoản nhận tiền",
+    "bankHint": "Có tài khoản thì phiếu có mã VietQR: khách quét là app ngân hàng điền sẵn số tiền.",
+    "bank": "Ngân hàng",
+    "bankChoose": "Chọn ngân hàng",
+    "accountNumber": "Số tài khoản",
+    "accountNumberPlaceholder": "Chỉ gồm chữ và số",
+    "accountName": "Tên chủ tài khoản",
+    "accountNamePlaceholder": "NGUYEN VAN A",
+    "accountInvalid": "Số tài khoản gồm 6 đến 19 chữ hoặc số.",
+    "bankIncomplete": "Chọn ngân hàng, nhập số tài khoản và tên chủ tài khoản để phiếu có mã VietQR.",
+    "removeBank": "Xóa tài khoản",
+    "save": "Lưu hồ sơ",
+    "saved": "Đã lưu hồ sơ.",
+    "preview": "Xem phiếu mẫu",
+    "selected": "Đang chọn"
   }
 }

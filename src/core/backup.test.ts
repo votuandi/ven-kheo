@@ -14,6 +14,7 @@ import { ENTITLEMENTS_KEY } from '@/core/entitlements';
 import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { createPreferenceStore } from '@/core/preferences';
 import { createMemoryRecordPersistence, createRecordStore, type SavedRecord } from '@/core/records';
+import { SELLER_PROFILE_KEY } from '@/core/seller-profile';
 
 import fixtureV1 from '@/test/backup-v1.json';
 
@@ -195,4 +196,26 @@ describe('khôi phục', () => {
 
 it('tên tệp theo ngày trên máy', () => {
   expect(datedFileName('ven-kheo-sao-luu', 'json', new Date(2026, 11, 9, 23, 0).getTime())).toBe('ven-kheo-sao-luu-2026-12-09.json');
+});
+
+describe('hồ sơ người bán (US-15, AC 5)', () => {
+  const profile = { name: 'Điện lạnh Minh Tâm', bank: { bin: '970436', accountNumber: '0011001234567', accountName: 'NGUYEN MINH TAM' } };
+  const withProfile: BackupData = { ...original, preferences: { ...original.preferences, [SELLER_PROFILE_KEY]: profile } };
+
+  it('tài khoản ngân hàng không ra khỏi máy qua tệp sao lưu', () => {
+    const file = serializeBackup(createBackup(withProfile, { now: 5, appVersion: '1.0.0' }));
+    expect(JSON.parse(file).preferences).not.toHaveProperty(SELLER_PROFILE_KEY);
+    expect(file).not.toContain('0011001234567');
+  });
+
+  it('khôi phục giữ hồ sơ trên máy, kể cả khi tệp có hồ sơ khác', () => {
+    const backup: BackupData = { ...original, preferences: { ...original.preferences, [SELLER_PROFILE_KEY]: { name: 'Khác' } } };
+    expect(planRestore(withProfile, backup, 'replace').preferences[SELLER_PROFILE_KEY]).toEqual(profile);
+    expect(planRestore(withProfile, backup, 'merge').preferences[SELLER_PROFILE_KEY]).toEqual(profile);
+    expect(planRestore(original, backup, 'merge').preferences).not.toHaveProperty(SELLER_PROFILE_KEY);
+  });
+
+  it('xóa toàn bộ dữ liệu thì xóa cả hồ sơ', () => {
+    expect(planErase(withProfile).preferences).not.toHaveProperty(SELLER_PROFILE_KEY);
+  });
 });
