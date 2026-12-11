@@ -1,4 +1,4 @@
-import { chartOf, dayLabel, dayResult, nextAppId, periodTotals, readApps, readDays, readVehicle, setDayEntry, shiftDay, weekdayOf } from './ledger';
+import { appIdsOf, chartOf, dayLabel, dayResult, nextAppId, periodTotals, readApps, readDays, readVehicle, setDayEntry, shiftDay, weekdayOf } from './ledger';
 import type { DayEntry, Vehicle } from './schema';
 
 const VEHICLE: Vehicle = { litersPer100Km: 2.2, fuelPrice: 20830, costPerKm: 350 };
@@ -44,8 +44,10 @@ describe('đọc dữ liệu đã lưu', () => {
       { id: 'a', name: 'Xe máy', commissionRate: 0.2 },
       { id: 'b', name: 'Giao hàng', commissionRate: 0.25 },
     ]);
-    expect(nextAppId(apps)).toBe('app-3');
-    expect(nextAppId([{ id: 'app-2', name: '', commissionRate: 0 }])).toBe('app-3');
+    expect(nextAppId(apps.map((app) => app.id))).toBe('app-1');
+    expect(nextAppId(['app-1', 'app-3'])).toBe('app-2');
+    // App 2 đã bỏ nhưng ngày cũ còn doanh thu của nó.
+    expect(nextAppId(['app-1', ...appIdsOf({ '2026-12-01': { ...JOURNEY, apps: [{ app: 'app-2', name: 'Cũ', revenue: 1, commissionRate: 0 }] } })])).toBe('app-3');
   });
 
   it('ngày hỏng thì bỏ, ngày thiếu km giữ km là null', () => {

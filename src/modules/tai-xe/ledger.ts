@@ -20,7 +20,7 @@ export function defaultVehicle(defaults: DriverDefaults): Vehicle {
 }
 
 /** Thông số xe đã lưu; chưa lưu hoặc hỏng một số thì lấy số mặc định của tệp cấu hình. */
-export function readVehicle(value: PreferenceValue | undefined, fallback: Vehicle): Vehicle {
+export function readVehicle(value: unknown, fallback: Vehicle): Vehicle {
   const raw = isObject(value) ? value : {};
   return {
     litersPer100Km: quantity(raw.litersPer100Km, 100) ?? fallback.litersPer100Km,
@@ -47,11 +47,21 @@ export function readApps(value: PreferenceValue | undefined, firstName: string, 
   return apps.length > 0 ? apps : [{ id: FIRST_APP_ID, name: firstName, commissionRate: defaultRate }];
 }
 
-/** Mã cho app mới, không trùng app đã có. */
-export function nextAppId(apps: readonly RideApp[]): string {
-  let n = apps.length + 1;
-  while (apps.some((app) => app.id === `app-${n}`)) n += 1;
+/**
+ * Mã cho app mới, không trùng mã đã dùng: app hiện có và app đã bỏ mà ngày cũ còn doanh thu, để app mới không nhận
+ * nhầm doanh thu của app cũ.
+ */
+export function nextAppId(usedIds: readonly string[]): string {
+  let n = 1;
+  while (usedIds.includes(`app-${n}`)) n += 1;
   return `app-${n}`;
+}
+
+/** Mã app xuất hiện trong sổ ngày chạy. */
+export function appIdsOf(days: Days): string[] {
+  const ids = new Set<string>();
+  for (const entry of Object.values(days)) for (const app of entry.apps) ids.add(app.app);
+  return [...ids];
 }
 
 function parseDayApp(value: unknown): DayApp | null {

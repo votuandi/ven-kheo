@@ -1176,6 +1176,113 @@
       },
       "detailGross": "Gross {amount} · {count} người phụ thuộc",
       "detailNet": "Net {amount} · {count} người phụ thuộc"
+    },
+    "tai-xe": {
+      "title": "Tài xế công nghệ",
+      "summary": "Lãi thật mỗi ngày chạy, mỗi giờ, mỗi km",
+      "today": "Hôm nay, {date}",
+      "dayTitle": "{weekday}, {date}",
+      "prevDay": "Ngày trước",
+      "nextDay": "Ngày sau",
+      "openVehicle": "Xe của tôi",
+      "weekdays": {
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7",
+        "sun": "CN"
+      },
+      "weekdayNames": {
+        "mon": "Thứ Hai",
+        "tue": "Thứ Ba",
+        "wed": "Thứ Tư",
+        "thu": "Thứ Năm",
+        "fri": "Thứ Sáu",
+        "sat": "Thứ Bảy",
+        "sun": "Chủ nhật"
+      },
+      "fields": {
+        "revenueSingle": "Doanh thu trên app",
+        "revenueApp": "Doanh thu {name}",
+        "commissionCaption": "Chiết khấu {rate}",
+        "km": "Quãng đường",
+        "hours": "Thời gian chạy",
+        "other": "Ăn uống, gửi xe",
+        "kmUnit": "km",
+        "hoursUnit": "giờ",
+        "dong": "đ",
+        "placeholder": "0",
+        "editApps": "Thêm app, sửa chiết khấu"
+      },
+      "deductions": {
+        "group": "App tự trừ",
+        "commissionSingle": "Chiết khấu app",
+        "commissionApp": "Chiết khấu {name}",
+        "commissionCaption": "{rate} doanh thu",
+        "fuel": "Xăng",
+        "fuelCaption": "{liters} lít mỗi 100 km",
+        "depreciation": "Khấu hao, bảo dưỡng",
+        "depreciationCaption": "{amount} mỗi km",
+        "noKm": "Chưa nhập quãng đường nên chưa trừ xăng, khấu hao và chưa có lãi mỗi km."
+      },
+      "chart": {
+        "label": "Lãi thật 7 ngày gần nhất, trung bình {average} mỗi ngày",
+        "labelEmpty": "Lãi thật 7 ngày gần nhất, chưa ghi ngày nào",
+        "bar": "{weekday} {date}: lãi thật {amount}",
+        "barLoss": "{weekday} {date}: lỗ {amount}",
+        "barEmpty": "{weekday} {date}: chưa ghi",
+        "average": "Trung bình {amount}",
+        "empty": "Lưu ngày chạy để xem lãi thật 7 ngày."
+      },
+      "totals": {
+        "week": "Tuần này",
+        "month": "Tháng {month}",
+        "days": "{count} ngày chạy"
+      },
+      "result": {
+        "labelToday": "Lãi thật hôm nay",
+        "label": "Lãi thật {date}",
+        "lossToday": "Lỗ hôm nay",
+        "loss": "Lỗ {date}",
+        "average": "Trung bình 7 ngày: {amount}",
+        "perHour": "Mỗi giờ",
+        "perKm": "Mỗi km",
+        "need": "Nhập doanh thu để xem lãi thật.",
+        "save": "Lưu ngày này",
+        "saved": "Đã lưu",
+        "share": "Chia sẻ"
+      },
+      "share": {
+        "revenue": "Doanh thu",
+        "other": "Ăn uống, gửi xe",
+        "perHour": "Lãi mỗi giờ",
+        "perKm": "Lãi mỗi km"
+      },
+      "vehicle": {
+        "title": "Xe của tôi",
+        "intro": "Dùng cho ngày bạn lưu từ giờ trở đi. Ngày đã lưu giữ nguyên.",
+        "carGroup": "Xe",
+        "liters": "Xăng tiêu hao",
+        "litersUnit": "lít/100 km",
+        "fuelPrice": "Giá xăng",
+        "fuelPriceUnit": "đ/lít",
+        "costPerKm": "Khấu hao, bảo dưỡng",
+        "costPerKmCaption": "Lốp, nhớt, hao mòn xe",
+        "costPerKmUnit": "đ/km",
+        "appsGroup": "App gọi xe",
+        "appsNote": "App không kết nối với ứng dụng gọi xe. Nhập mức chiết khấu từng app lấy của bạn, app nhớ cho lần sau.",
+        "rateUnit": "%",
+        "remove": "Bỏ {name}",
+        "addApp": "Thêm app",
+        "addTitle": "Tên app",
+        "add": "Thêm",
+        "firstApp": "App 1",
+        "sampleNote": "Số gợi ý chỉ để tham khảo. Bạn sửa theo xe và app của mình.",
+        "save": "Lưu",
+        "cancel": "Hủy"
+      }
     }
   },
   "materials": {
