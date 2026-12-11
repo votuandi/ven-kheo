@@ -14,6 +14,7 @@ import { createNotices } from '@/core/notices';
 import { createPaywall } from '@/core/paywall';
 import { createPreferenceStore } from '@/core/preferences';
 import { unavailablePurchaseClient } from '@/core/purchases';
+import { createMemoryReminders } from '@/core/reminders';
 import { createMemoryRecordStore, type SavedRecord } from '@/core/records';
 import { ServicesProvider, type AppServices } from '@/core/services';
 import { createTradeStore, skippedTrades, type TradeSelection } from '@/core/trades';
@@ -96,6 +97,7 @@ export function makeServices(
     imageExport: makeImageExport(),
     dataFiles: makeDataFiles(),
     documents: makeDocumentExport(),
+    reminders: createMemoryReminders(),
     appVersion: '1.0.0',
     now: () => 0,
     ...rest,

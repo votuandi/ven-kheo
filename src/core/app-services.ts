@@ -15,6 +15,7 @@ import { createNotices } from '@/core/notices';
 import { unavailablePurchaseClient, type PurchaseClient } from '@/core/purchases';
 import { createRevenueCatClient } from '@/core/revenuecat';
 import { createPaywall } from '@/core/paywall';
+import { nativeReminders } from '@/core/reminders';
 import { createRecordStore } from '@/core/records';
 import type { AppServices } from '@/core/services';
 import { createSqliteKeyValueStore, createSqliteRecordPersistence } from '@/core/storage';
@@ -71,6 +72,7 @@ export const appServices: AppServices = {
   imageExport: nativeImageExport,
   dataFiles: nativeDataFiles,
   documents: nativeDocumentExport,
+  reminders: nativeReminders,
   appVersion: Constants.expoConfig?.version ?? '',
   now,
 };
