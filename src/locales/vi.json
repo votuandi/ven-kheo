@@ -560,6 +560,147 @@
       },
       "detail": "Giá vốn {cost} mỗi cái",
       "detailLot": "{count} mặt hàng · tổng lô {total}"
+    },
+    "bao-gia": {
+      "title": "Báo giá",
+      "summary": "Lập báo giá từ bảng giá của bạn, xuất PDF gửi khách",
+      "untitled": "Báo giá {number}",
+      "detail": "Số {number} · {status}",
+      "meta": "Báo giá số {number} · {date}",
+      "notFound": "Không mở được báo giá này.",
+      "status": {
+        "draft": "Nháp",
+        "sent": "Đã gửi",
+        "accepted": "Khách đồng ý",
+        "paid": "Đã thu tiền",
+        "label": "Trạng thái"
+      },
+      "list": {
+        "create": "Tạo báo giá",
+        "searchLabel": "Tìm theo tên khách",
+        "searchPlaceholder": "Tìm theo tên khách",
+        "filterLabel": "Lọc theo trạng thái",
+        "all": "Tất cả",
+        "empty": "Chưa có báo giá nào. Tạo báo giá đầu tiên, chọn hạng mục từ bảng giá rồi gửi khách.",
+        "noMatch": "Không có báo giá nào khớp.",
+        "quota": "{used}/{limit} báo giá miễn phí"
+      },
+      "customer": {
+        "label": "Khách hàng",
+        "choose": "Chọn khách",
+        "change": "Đổi khách",
+        "none": "Chưa chọn khách",
+        "sheetTitle": "Chọn khách",
+        "saved": "Khách đã lưu",
+        "add": "Thêm khách mới",
+        "name": "Tên khách",
+        "namePlaceholder": "Ví dụ: Chị Hoa",
+        "phone": "Số điện thoại",
+        "address": "Địa chỉ",
+        "save": "Lưu và chọn khách",
+        "quota": "Bản miễn phí lưu tối đa {limit} khách."
+      },
+      "items": {
+        "label": "Hạng mục",
+        "empty": "Chưa có hạng mục. Thêm từ bảng giá của bạn.",
+        "add": "Thêm từ bảng giá của tôi",
+        "caption": "{quantity} {unit} × {price}"
+      },
+      "priceList": {
+        "title": "Bảng giá của tôi",
+        "hint": "Chạm một hạng mục để thêm vào báo giá. Chạm lần nữa để tăng số lượng.",
+        "item": "{price} / {unit}",
+        "inQuote": "Đã thêm × {quantity}",
+        "empty": "Bảng giá còn trống. Dùng một bộ mẫu theo nghề rồi sửa giá theo bạn, hoặc tự thêm hạng mục.",
+        "templates": "Bộ bảng giá mẫu",
+        "new": "Thêm hạng mục mới",
+        "name": "Tên hạng mục",
+        "namePlaceholder": "Ví dụ: Vệ sinh máy lạnh",
+        "unit": "Đơn vị",
+        "unitPlaceholder": "máy, lần, m²",
+        "price": "Đơn giá",
+        "addNew": "Thêm vào bảng giá và báo giá",
+        "done": "Xong"
+      },
+      "line": {
+        "quantity": "Số lượng",
+        "unitPrice": "Đơn giá",
+        "updateList": "Cập nhật giá này vào bảng giá",
+        "updateListCaption": "Tắt thì chỉ đổi giá trong báo giá này.",
+        "done": "Xong",
+        "remove": "Xóa hạng mục"
+      },
+      "discount": {
+        "label": "Giảm giá",
+        "byAmount": "Số tiền",
+        "byPercent": "Phần trăm",
+        "kind": "Giảm theo",
+        "caption": "Giảm {amount}"
+      },
+      "result": {
+        "total": "Tổng báo giá",
+        "qrHint": "Khách quét mã để chuyển khoản đúng số tiền",
+        "noQr": "Thêm tài khoản ngân hàng trong hồ sơ để phiếu có mã VietQR.",
+        "export": "Xuất PDF và gửi",
+        "paid": "Đã thu tiền",
+        "receipt": "Phiếu thu",
+        "needItems": "Thêm hạng mục để ra tổng báo giá.",
+        "paidOn": "Đã thu ngày {date}"
+      },
+      "document": {
+        "validUntil": "Báo giá có hiệu lực đến {date}.",
+        "fromQuote": "Thu theo báo giá số {number}, ngày thu {date}."
+      },
+      "units": {
+        "machine": "máy",
+        "time": "lần",
+        "piece": "cái",
+        "squareMeter": "m²",
+        "meter": "mét",
+        "set": "bộ",
+        "day": "công",
+        "dong": "đ"
+      },
+      "templates": {
+        "dien-lanh": {
+          "title": "Điện lạnh",
+          "items": {
+            "cleanWall": "Vệ sinh máy lạnh treo tường",
+            "gasR32": "Nạp gas R32",
+            "capacitor": "Thay tụ quạt",
+            "install": "Lắp đặt máy lạnh 1–1,5 HP",
+            "copperPipe": "Ống đồng kèm bảo ôn"
+          }
+        },
+        "son-sua": {
+          "title": "Sơn sửa nhà",
+          "items": {
+            "paintInside": "Sơn nước trong nhà",
+            "paintOutside": "Sơn nước ngoài trời",
+            "putty": "Trét bả matit",
+            "waterproof": "Chống thấm sàn, tường",
+            "labor": "Công thợ phụ"
+          }
+        },
+        "dien-nuoc": {
+          "title": "Điện nước",
+          "items": {
+            "socket": "Thay ổ cắm, công tắc",
+            "wiring": "Đi dây điện",
+            "shower": "Thay vòi sen",
+            "unclog": "Thông tắc bồn cầu",
+            "leakCheck": "Kiểm tra rò điện"
+          }
+        }
+      },
+      "totals": {
+        "subtotal": "Tạm tính",
+        "valid": "Hiệu lực",
+        "validCaption": "Đến {date}",
+        "days": "ngày",
+        "note": "Ghi chú",
+        "notePlaceholder": "Ví dụ: Giá đã gồm công lắp đặt."
+      }
     }
   },
   "materials": {

@@ -1,0 +1,142 @@
+import { useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+
+import { Button } from '@/components/button';
+import { FilterChip } from '@/components/filter-chip';
+import { GlassCard } from '@/components/glass-card';
+import { RecordRow } from '@/components/record-row';
+import { useSaveGate } from '@/hooks/use-save-gate';
+import { t } from '@/core/i18n';
+import { useRecordQuota, useRecords, useServices } from '@/core/services';
+import { useTheme } from '@/theme';
+
+import { computeQuote, filterQuotes, formatQuoteNumber, newQuote, nextQuoteNumber, renumberDuplicates } from './quote';
+import { draftOf, quoteOfRecord } from './record';
+import { COUNTER_KEY, MODULE_ID, quoteStatuses, type QuoteStatus } from './schema';
+
+const lastIssuedOf = (value: unknown) => (typeof value === 'number' && Number.isSafeInteger(value) ? value : 0);
+
+/** Danh sách báo giá (AC 5): lọc theo trạng thái, tìm theo tên khách, tạo báo giá mới có số tự tăng (AC 3). */
+export function QuoteList() {
+  const theme = useTheme();
+  const router = useRouter();
+  const { records, preferences, analytics, now } = useServices();
+  const gateSave = useSaveGate();
+  const saved = useRecords();
+  const quota = useRecordQuota(MODULE_ID);
+  const [status, setStatus] = useState<QuoteStatus | null>(null);
+  const [query, setQuery] = useState('');
+
+  const quotes = useMemo(
+    () => saved.filter((record) => record.moduleId === MODULE_ID).map((record) => ({ record, quote: quoteOfRecord(record) })),
+    [saved],
+  );
+  const shown = filterQuotes(quotes, status, query);
+
+  // Báo giá trùng số (nhân bản ở màn Đã lưu, khôi phục từ tệp): bản tạo sau nhận số mới để số không trùng (AC 3).
+  useEffect(() => {
+    const { changes, lastIssued } = renumberDuplicates(
+      quotes.map(({ record, quote }) => ({ id: record.id, number: quote.number, createdAt: record.createdAt })),
+      lastIssuedOf(preferences.get(COUNTER_KEY)),
+    );
+    if (changes.size === 0) return;
+    preferences.set(COUNTER_KEY, lastIssued);
+    for (const { record, quote } of quotes) {
+      const number = changes.get(record.id);
+      if (number !== undefined) records.update(record.id, draftOf({ ...quote, number }));
+    }
+  }, [quotes, preferences, records]);
+
+  const create = () =>
+    gateSave(MODULE_ID, () => {
+      const used = records.list().filter((record) => record.moduleId === MODULE_ID).map((record) => quoteOfRecord(record).number);
+      const number = nextQuoteNumber(lastIssuedOf(preferences.get(COUNTER_KEY)), used);
+      preferences.set(COUNTER_KEY, number);
+      const record = records.create(draftOf(newQuote(number, now())));
+      analytics.track('record_saved', { module: MODULE_ID });
+      router.push({ pathname: '/module/[id]', params: { id: MODULE_ID, record: record.id } });
+    });
+
+  return (
+    <ScrollView
+      testID="bao-gia-list"
+      style={[styles.root, { backgroundColor: theme.colors.background }]}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.xxl, gap: theme.space.md }}
+    >
+      <Button testID="bao-gia-create" label={t('modules.bao-gia.list.create')} onPress={create} />
+      {quota.limit !== null ? (
+        <Text testID="bao-gia-quota" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+          {t('modules.bao-gia.list.quota', { used: Math.min(quota.used, quota.limit), limit: quota.limit })}
+        </Text>
+      ) : null}
+      {quotes.length === 0 ? (
+        <Text testID="bao-gia-empty" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+          {t('modules.bao-gia.list.empty')}
+        </Text>
+      ) : (
+        <>
+          <GlassCard style={{ borderRadius: theme.radius.button }}>
+            <TextInput
+              testID="bao-gia-search"
+              accessibilityLabel={t('modules.bao-gia.list.searchLabel')}
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t('modules.bao-gia.list.searchPlaceholder')}
+              placeholderTextColor={theme.colors.textTertiary}
+              selectionColor={theme.colors.primary}
+              returnKeyType="search"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+              style={[theme.type.body, styles.input, { color: theme.colors.text, minHeight: theme.size.rowMinHeight }]}
+            />
+          </GlassCard>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            accessibilityLabel={t('modules.bao-gia.list.filterLabel')}
+            style={{ marginHorizontal: -theme.space.screenX }}
+            contentContainerStyle={{ paddingHorizontal: theme.space.screenX, gap: theme.space.sm }}
+          >
+            <FilterChip testID="bao-gia-filter-all" label={t('modules.bao-gia.list.all')} selected={status === null} onPress={() => setStatus(null)} />
+            {quoteStatuses.map((item) => (
+              <FilterChip
+                key={item}
+                testID={`bao-gia-filter-${item}`}
+                label={t(`modules.bao-gia.status.${item}`)}
+                selected={status === item}
+                onPress={() => setStatus(item)}
+              />
+            ))}
+          </ScrollView>
+          {shown.length === 0 ? (
+            <Text testID="bao-gia-no-match" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+              {t('modules.bao-gia.list.noMatch')}
+            </Text>
+          ) : (
+            <GlassCard separated style={{ paddingHorizontal: 0, overflow: 'hidden' }}>
+              {shown.map(({ record, quote }) => (
+                <RecordRow
+                  key={record.id}
+                  testID={`bao-gia-row-${record.id}`}
+                  name={record.name}
+                  subtitle={t('modules.bao-gia.detail', { number: formatQuoteNumber(quote.number), status: t(`modules.bao-gia.status.${quote.status}`) })}
+                  headline={{ value: computeQuote(quote).total, kind: 'amount' }}
+                  onPress={() => router.push({ pathname: '/module/[id]', params: { id: MODULE_ID, record: record.id } })}
+                />
+              ))}
+            </GlassCard>
+          )}
+        </>
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  input: { paddingVertical: 0 },
+});

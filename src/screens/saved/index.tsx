@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AdSlot } from '@/components/ad-slot';
 import { Button } from '@/components/button';
+import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
 import { ModuleIcon } from '@/components/module-icon';
@@ -265,39 +266,6 @@ function subtitle(record: SavedRecord, feeChanged: boolean, now: number): string
   return record.detail ? t('saved.subtitle', { detail: record.detail, edited: status }) : status;
 }
 
-function FilterChip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID: string }) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      android_ripple={{ color: theme.colors.primaryTint, borderless: false }}
-      style={[
-        styles.chip,
-        {
-          minHeight: theme.size.touchMin,
-          paddingHorizontal: theme.space.md + 2,
-          borderRadius: theme.radius.pill,
-        },
-        selected
-          ? { backgroundColor: theme.colors.primarySurface, boxShadow: theme.elevation.raised }
-          : { borderWidth: theme.glass.onPrimaryBorderWidth / 1.5, borderColor: theme.colors.primaryTint },
-      ]}
-    >
-      <Text
-        style={[
-          theme.type.notice,
-          { fontFamily: fontFamilies[selected ? 600 : 500], color: selected ? theme.colors.onPrimary : theme.colors.text },
-        ]}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 function ActionRow({ label, onPress, destructive = false, testID }: { label: string; onPress: () => void; destructive?: boolean; testID: string }) {
   const theme = useTheme();
   return (
@@ -360,7 +328,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   search: { flexDirection: 'row', alignItems: 'center' },
   searchInput: { flex: 1, paddingVertical: 0 },
-  chip: { justifyContent: 'center' },
   action: { justifyContent: 'center' },
   undo: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
