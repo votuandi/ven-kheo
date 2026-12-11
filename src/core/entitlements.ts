@@ -15,7 +15,9 @@ export type PaidFeature =
   /** Tắt toàn bộ quảng cáo (US-11, AC 6). */
   | 'noAds'
   /** Sao lưu và xuất dữ liệu ra tệp (US-12). */
-  | 'backupExport';
+  | 'backupExport'
+  /** Bỏ dòng "Tạo bằng Vén Khéo" và in logo riêng trên chứng từ PDF (US-15). */
+  | 'documentBranding';
 
 export type PackConfig = {
   /** Mã sản phẩm mua một lần trên store. */
@@ -90,9 +92,17 @@ export function packForOption(option: PurchaseOption): PackId {
   return option === 'upgrade' ? 'all' : option;
 }
 
-/** Tính năng trả phí chung: mở với bất kỳ gói nào (US-11, AC 6; mockup 11). */
-export function hasFeature(owned: readonly PackId[], _feature: PaidFeature): boolean {
-  return owned.length > 0;
+/**
+ * Gói mở riêng một tính năng; tính năng không có ở đây mở với bất kỳ gói nào. Chứng từ PDF thuộc gói Thợ và dịch
+ * vụ (US-15); gói này chưa có trong cấu hình bán (src/core/purchase-config.ts), nên hiện chỉ Trọn bộ mở. Thêm gói
+ * Thợ và dịch vụ vào đây khi bán gói đó.
+ */
+const FEATURE_PACKS: Partial<Record<PaidFeature, readonly PackId[]>> = { documentBranding: ['all'] };
+
+/** Tính năng trả phí: mở với bất kỳ gói nào (US-11, AC 6; mockup 11), trừ tính năng gắn với gói riêng. */
+export function hasFeature(owned: readonly PackId[], feature: PaidFeature): boolean {
+  const packs = FEATURE_PACKS[feature];
+  return packs ? owned.some((pack) => packs.includes(pack)) : owned.length > 0;
 }
 
 export interface Entitlements {

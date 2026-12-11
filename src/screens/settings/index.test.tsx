@@ -108,6 +108,12 @@ describe('Cài đặt', () => {
     expect(mockPush).toHaveBeenCalledWith('/trades');
   });
 
+  it('dòng Hồ sơ người bán mở màn nhập hồ sơ in trên phiếu PDF (US-15)', async () => {
+    const { user } = await setup();
+    await user.press(screen.getByTestId('settings-seller-profile'));
+    expect(mockPush).toHaveBeenCalledWith('/seller-profile');
+  });
+
   describe('AC6: sao lưu và CSV thuộc gói trả phí', () => {
     it.each([
       ['settings-backup', 'backup'],

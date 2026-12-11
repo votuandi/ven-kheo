@@ -59,6 +59,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         granularPermissions: [],
       },
     ],
+    // Chọn ảnh logo cho chứng từ PDF (US-15) bằng bộ chọn ảnh của hệ thống; không dùng máy ảnh hay micro.
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Vén Khéo cần quyền thư viện ảnh để bạn chọn logo in trên phiếu.',
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
   ],
   extra: {
     ...config.extra,

@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import { noAdsProvider } from '@/core/ads';
 import { ANALYTICS_CONSENT_KEY, analyticsAllowed, createLocalAnalytics, withConsent } from '@/core/analytics';
 import { nativeDataFiles } from '@/core/data-files';
+import { nativeDocumentExport } from '@/core/document-export';
 import { bundledPurchaseConfig, createEntitlements, devUnlockAll } from '@/core/entitlements';
 import { createFeeConfig, createHttpFeeFetcher } from '@/core/fee-config';
 import { bundledFeeTable } from '@/core/fee-table';
@@ -69,6 +70,7 @@ export const appServices: AppServices = {
   notices: createNotices(),
   imageExport: nativeImageExport,
   dataFiles: nativeDataFiles,
+  documents: nativeDocumentExport,
   appVersion: Constants.expoConfig?.version ?? '',
   now,
 };
