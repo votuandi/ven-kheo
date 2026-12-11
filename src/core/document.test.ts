@@ -112,6 +112,7 @@ describe('documentView', () => {
       quote: ['BÁO GIÁ', 'BG0012 Chi Hoa', 'bao-gia-0012.pdf'],
       receipt: ['PHIẾU THU', 'PT0012 Chi Hoa', 'phieu-thu-0012.pdf'],
       rent: ['PHIẾU THU TIỀN TRỌ', 'TT0012 Chi Hoa', 'phieu-thu-tien-tro-0012.pdf'],
+      debt: ['GIẤY NHẮC NỢ', 'NO0012 Chi Hoa', 'giay-nhac-no-0012.pdf'],
     };
     for (const [kind, [title, content, file]] of Object.entries(kinds) as [DocumentKind, [string, string, string]][]) {
       const doc = { ...quote, kind };
@@ -120,6 +121,7 @@ describe('documentView', () => {
       expect(documentFileName(doc)).toBe(file);
     }
     expect(documentView({ ...quote, kind: 'rent' }, profile, { branding: false }).customer).toBe('Người thuê: Chị Hoa');
+    expect(documentView({ ...quote, kind: 'debt' }, profile, { branding: false }).customer).toBe('Gửi: Chị Hoa');
   });
 });
 

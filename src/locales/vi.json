@@ -1434,7 +1434,11 @@
         "debt": "Ghi nợ {date} · {note}",
         "payment": "Đã trả {date} · {note}",
         "note": "Số dư tính đến ngày lập giấy."
-      }
+      },
+      "dong": "đ",
+      "deleteOverpayTitle": "Xóa dòng này?",
+      "deleteOverpayMessage": "Bỏ dòng ghi nợ này thì {name} thành trả dư {extra}.",
+      "deleteConfirm": "Vẫn xóa"
     },
     "lai-vay": {
       "title": "Lãi vay thật",
