@@ -1,9 +1,9 @@
 import { moduleRegistry } from '@/modules';
 
 describe('sổ module', () => {
-  it('4 module bản 1.0 của nghề bán hàng đứng đầu, đúng thứ tự mockup; rồi Giá vốn món (US-13), Nhập hàng (US-14), Báo giá (US-16), Chủ trọ (US-17), Giá công freelancer (US-18), Dự toán sửa nhà (US-19), Lương ca (US-20), Lương gross/net (US-21), Tài xế công nghệ (US-22), Chia tiền trọ (US-23)', () => {
+  it('4 module bản 1.0 của nghề bán hàng đứng đầu, đúng thứ tự mockup; rồi Giá vốn món (US-13), Nhập hàng (US-14), Báo giá (US-16), Chủ trọ (US-17), Giá công freelancer (US-18), Dự toán sửa nhà (US-19), Lương ca (US-20), Lương gross/net (US-21), Tài xế công nghệ (US-22), Chia tiền trọ (US-23), Lãi vay thật (US-24)', () => {
     const available = moduleRegistry.all.filter((m) => m.status === 'available');
-    expect(available.map((m) => m.id)).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'nhap-hang', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'luong-ca', 'luong-gross-net', 'tai-xe', 'chia-tien-tro']);
+    expect(available.map((m) => m.id)).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'nhap-hang', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'luong-ca', 'luong-gross-net', 'tai-xe', 'chia-tien-tro', 'lai-vay']);
     expect(available.slice(0, 4).every((m) => m.trades.includes('ban-hang'))).toBe(true);
     expect(moduleRegistry.get('gia-von-mon')?.trades).toEqual(['quan-an']);
     // Người order hàng từ Trung Quốc về bán (US-14).
@@ -22,6 +22,8 @@ describe('sổ module', () => {
     expect(moduleRegistry.get('tai-xe')?.trades).toEqual(['lam-ca']);
     // Người ở ghép đi làm (US-23).
     expect(moduleRegistry.get('chia-tien-tro')?.trades).toEqual(['lam-ca']);
+    // Người đi làm vay trả góp (US-24); chưa có nghề gia đình.
+    expect(moduleRegistry.get('lai-vay')?.trades).toEqual(['lam-ca']);
   });
 
   it('mọi module của bản 1.1 đã có màn tính', () => {
