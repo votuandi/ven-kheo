@@ -2,6 +2,7 @@
 // khi app không mở hay máy vừa khởi động lại. Không dùng thông báo đẩy, không gửi gì ra ngoài.
 // Màn hình chỉ gọi lớp này; test truyền bản giả qua ServicesProvider.
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 export type MonthlyReminder = {
@@ -43,7 +44,7 @@ export const nativeReminders: Reminders = {
       handlerSet = true;
     }
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, { name: reminder.title, importance: Notifications.AndroidImportance.DEFAULT });
+      await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, { name: reminder.title, importance: AndroidImportance.DEFAULT });
     }
     const current = await Notifications.getPermissionsAsync();
     const permission = current.granted ? current : await Notifications.requestPermissionsAsync();

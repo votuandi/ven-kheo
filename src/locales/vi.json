@@ -704,7 +704,8 @@
     },
     "chu-tro": {
       "title": "Chủ trọ",
-      "summary": {
+      "summary": "Nhập chỉ số điện nước, ra phiếu thu từng phòng",
+      "overview": {
         "tab": "Tổng tháng",
         "label": "Tổng tháng {month}",
         "paid": "Đã thu",
@@ -823,7 +824,8 @@
         "waterPeople": "Nước theo người",
         "waterCubic": "Nước ({old} → {new} khối)",
         "note": "Tiền trọ phòng {room} tháng {month}."
-      }
+      },
+      "dong": "đ"
     }
   },
   "materials": {
