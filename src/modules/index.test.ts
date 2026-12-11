@@ -1,15 +1,17 @@
 import { moduleRegistry } from '@/modules';
 
 describe('sổ module', () => {
-  it('4 module bản 1.0 của nghề bán hàng đứng đầu, đúng thứ tự mockup; rồi Giá vốn món (US-13), Nhập hàng (US-14), Báo giá (US-16)', () => {
+  it('4 module bản 1.0 của nghề bán hàng đứng đầu, đúng thứ tự mockup; rồi Giá vốn món (US-13), Nhập hàng (US-14), Báo giá (US-16), Chủ trọ (US-17)', () => {
     const available = moduleRegistry.all.filter((m) => m.status === 'available');
-    expect(available.map((m) => m.id)).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'nhap-hang', 'bao-gia']);
+    expect(available.map((m) => m.id)).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'nhap-hang', 'bao-gia', 'chu-tro']);
     expect(available.slice(0, 4).every((m) => m.trades.includes('ban-hang'))).toBe(true);
     expect(moduleRegistry.get('gia-von-mon')?.trades).toEqual(['quan-an']);
     // Người order hàng từ Trung Quốc về bán (US-14).
     expect(moduleRegistry.get('nhap-hang')?.trades).toEqual(['ban-hang']);
     // Thợ điện lạnh, thợ sơn sửa lập báo giá (US-16).
     expect(moduleRegistry.get('bao-gia')?.trades).toEqual(['tho']);
+    // Chủ trọ nằm trong nghề thợ, dịch vụ tự do (US-17).
+    expect(moduleRegistry.get('chu-tro')?.trades).toEqual(['tho']);
   });
 
   it('mọi module của bản 1.1 đã có màn tính', () => {
