@@ -32,7 +32,7 @@ let share: jest.SpyInstance;
 beforeEach(() => {
   mockPush.mockClear();
   alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' });
+  share = jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction', activityType: undefined });
 });
 afterEach(() => {
   alert.mockRestore();

@@ -51,7 +51,7 @@ describe('Nghề của tôi', () => {
 
   it('AC1: đổi nghề thì Trang chủ cập nhật "Của bạn" ngay và không bản ghi nào bị xóa', async () => {
     const { user, services } = await setup({ kind: 'chosen', trades: ['ban-hang'] });
-    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
+    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'so-no']);
 
     await user.press(screen.getByTestId('trade-ban-hang'));
     await user.press(screen.getByTestId('trade-handmade'));
@@ -69,7 +69,7 @@ describe('Nghề của tôi', () => {
     expect(screen.getByTestId('trades-save')).toBeDisabled();
     await user.press(screen.getByTestId('trades-show-all'));
     expect(services.trades.get()).toEqual({ kind: 'skipped' });
-    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan']);
+    expect(tileIds()).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'so-no']);
     expect(services.records.list()).toHaveLength(2);
   });
 });
