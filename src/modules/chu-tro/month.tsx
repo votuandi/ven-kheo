@@ -17,8 +17,8 @@ import { usePreference, useServices } from '@/core/services';
 import { formatShareDate } from '@/core/share';
 import { fontFamilies, useTheme } from '@/theme';
 
-import { monthLabel, monthStates, readMonths, readSetup, rentDocument, shiftMonth, summarizeMonth, updateRoomMonth, type RoomState } from './ledger';
-import { MONTHS_KEY, SETUP_KEY, type Meter, type RoomMonth, type RoomStatus, type Setup } from './schema';
+import { freezePricing, metersOf, monthLabel, monthStates, readMonths, readSetup, rentDocument, shiftMonth, summarizeMonth, updateRoomMonth, type RoomState } from './ledger';
+import { MONTHS_KEY, SETUP_KEY, type Meter, type RoomMonth, type RoomStatus } from './schema';
 
 const SUMMARY = 'summary';
 
@@ -104,13 +104,13 @@ export function MonthView({ initialMonth, onOpenSetup }: { initialMonth: string;
 
         <View style={{ paddingHorizontal: theme.space.screenX, gap: theme.space.md }}>
           {current ? (
-            <RoomEditor key={`${month}:${current.room.id}`} setup={setup} state={current} onChange={(update) => change(current.room.id, update)} />
+            <RoomEditor key={`${month}:${current.room.id}`} state={current} onChange={(update) => change(current.room.id, update)} />
           ) : (
             <MonthSummaryView states={states} month={month} onOpenRoom={setSelected} />
           )}
         </View>
       </ScrollView>
-      {current ? <RoomResult setup={setup} state={current} month={month} onChange={(update) => change(current.room.id, update)} /> : null}
+      {current ? <RoomResult state={current} month={month} onChange={(update) => change(current.room.id, update)} /> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -190,7 +190,7 @@ const METER_KEYS: Record<Meter, { old: TranslationKey; new: TranslationKey; rest
   },
 };
 
-function RoomEditor({ setup, state, onChange }: { setup: Setup; state: RoomState; onChange: (update: (prev: RoomMonth) => RoomMonth) => void }) {
+function RoomEditor({ state, onChange }: { state: RoomState; onChange: (update: (prev: RoomMonth) => RoomMonth) => void }) {
   const theme = useTheme();
   const { entry, room, bill } = state;
   const [texts, setTexts] = useState(() => ({
@@ -199,7 +199,7 @@ function RoomEditor({ setup, state, onChange }: { setup: Setup; state: RoomState
     restartElectric: readingText(entry.restart.electric),
     restartWater: readingText(entry.restart.water),
   }));
-  const meterList: readonly Meter[] = setup.waterMode === 'cubic' ? ['electric', 'water'] : ['electric'];
+  const meterList = metersOf(state.pricing);
 
   const setReading = (meter: Meter, text: string) => {
     setTexts((prev) => ({ ...prev, [meter]: text }));
@@ -286,7 +286,7 @@ function RoomEditor({ setup, state, onChange }: { setup: Setup; state: RoomState
             <Row label={t('modules.chu-tro.bill.rent')} value={formatMoney(bill.rent)} testID="chu-tro-bill-rent" />
             <Row
               label={t('modules.chu-tro.bill.electric')}
-              caption={t('modules.chu-tro.bill.electricCaption', { used: formatNumber(bill.electricUsed), rate: formatMoney(setup.electricRate) })}
+              caption={t('modules.chu-tro.bill.electricCaption', { used: formatNumber(bill.electricUsed), rate: formatMoney(state.pricing.electricRate) })}
               value={formatMoney(bill.electric)}
               testID="chu-tro-bill-electric"
             />
@@ -294,13 +294,13 @@ function RoomEditor({ setup, state, onChange }: { setup: Setup; state: RoomState
               label={t('modules.chu-tro.bill.water')}
               caption={
                 bill.waterUsed === null
-                  ? t('modules.chu-tro.bill.waterPeople', { people: room.people, rate: formatMoney(setup.waterRate) })
-                  : t('modules.chu-tro.bill.waterCubic', { used: formatNumber(bill.waterUsed), rate: formatMoney(setup.waterRate) })
+                  ? t('modules.chu-tro.bill.waterPeople', { people: state.pricing.people, rate: formatMoney(state.pricing.waterRate) })
+                  : t('modules.chu-tro.bill.waterCubic', { used: formatNumber(bill.waterUsed), rate: formatMoney(state.pricing.waterRate) })
               }
               value={formatMoney(bill.water)}
               testID="chu-tro-bill-water"
             />
-            {setup.fixedFees.map((fee) => (
+            {state.pricing.fixedFees.map((fee) => (
               <Row key={fee.id} label={fee.name || t('modules.chu-tro.bill.fixed')} value={formatMoney(fee.amount)} testID={`chu-tro-bill-fee-${fee.id}`} />
             ))}
           </GlassCard>
@@ -310,7 +310,7 @@ function RoomEditor({ setup, state, onChange }: { setup: Setup; state: RoomState
   );
 }
 
-function RoomResult({ setup, state, month, onChange }: { setup: Setup; state: RoomState; month: string; onChange: (update: (prev: RoomMonth) => RoomMonth) => void }) {
+function RoomResult({ state, month, onChange }: { state: RoomState; month: string; onChange: (update: (prev: RoomMonth) => RoomMonth) => void }) {
   const router = useRouter();
   const { now } = useServices();
   const { bill, room, entry, status } = state;
@@ -326,12 +326,13 @@ function RoomResult({ setup, state, month, onChange }: { setup: Setup; state: Ro
 
   // Gửi phiếu PDF có VietQR qua bảng chia sẻ (US-15); phòng chưa gửi thì chuyển sang đã gửi.
   const send = () => {
-    const doc = rentDocument(setup, state, month, now());
+    const doc = rentDocument(state, month, now());
     if (!doc) return;
-    if (entry.sentAt === null) onChange((prev) => ({ ...prev, sentAt: now() }));
+    // Gửi phiếu thì chốt giá: sửa thiết lập về sau không đổi phiếu đã gửi.
+    onChange((prev) => freezePricing(prev.sentAt === null ? { ...prev, sentAt: now() } : prev, state.pricing));
     router.push({ pathname: '/document', params: toDocumentParams(doc) });
   };
-  const togglePaid = () => onChange((prev) => ({ ...prev, paidAt: prev.paidAt === null ? now() : null }));
+  const togglePaid = () => onChange((prev) => freezePricing({ ...prev, paidAt: prev.paidAt === null ? now() : null }, state.pricing));
 
   return (
     <ResultPanel

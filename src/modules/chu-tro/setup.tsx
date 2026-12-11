@@ -2,7 +2,7 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
@@ -15,8 +15,8 @@ import { paywallHref } from '@/core/paywall';
 import { usePreference, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
-import { readSetup } from './ledger';
-import { MODULE_ID, REMINDER_HOUR, REMINDER_ID, REMINDER_MAX_DAY, SETUP_KEY, waterModes, type FixedFee, type Room, type Setup } from './schema';
+import { readMonths, readSetup, removeRoomMonths } from './ledger';
+import { MODULE_ID, MONTHS_KEY, REMINDER_HOUR, REMINDER_ID, REMINDER_MAX_DAY, SETUP_KEY, waterModes, type FixedFee, type Room, type Setup } from './schema';
 
 const newId = (prefix: string, time: number) => `${prefix}-${time.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const moneyText = (value: number) => (value === 0 ? '' : formatMoneyInput(String(value)));
@@ -244,8 +244,20 @@ export function SetupView({ onDone }: { onDone: () => void }) {
         onSave={(fields) => saveRoom({ id: roomSheet !== null && roomSheet !== 'new' ? roomSheet.id : newId('p', now()), ...fields })}
         onRemove={() => {
           const target = roomSheet;
-          if (target !== null && target !== 'new') save((prev) => ({ ...prev, rooms: prev.rooms.filter((item) => item.id !== target.id) }));
-          setRoomSheet(null);
+          if (target === null || target === 'new') return;
+          // Xóa phòng xóa luôn chỉ số và phiếu các tháng của phòng: hỏi lại bằng hộp thoại của hệ điều hành.
+          Alert.alert(t('modules.chu-tro.setup.removeTitle', { name: target.name }), t('modules.chu-tro.setup.removeMessage'), [
+            { text: t('modules.chu-tro.setup.removeCancel'), style: 'cancel' },
+            {
+              text: t('modules.chu-tro.setup.removeConfirm'),
+              style: 'destructive',
+              onPress: () => {
+                save((prev) => ({ ...prev, rooms: prev.rooms.filter((item) => item.id !== target.id) }));
+                preferences.set(MONTHS_KEY, removeRoomMonths(readMonths(preferences.get(MONTHS_KEY)), target.id));
+                setRoomSheet(null);
+              },
+            },
+          ]);
         }}
         onClose={() => setRoomSheet(null)}
       />

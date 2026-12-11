@@ -5,7 +5,7 @@ import { formatNumber } from '@/core/money';
 import type { PreferenceValue } from '@/core/preferences';
 
 import { monthSummary, roomBill, type MonthSummary, type RoomBill, type RoomBillInput } from './calc';
-import { meters, REMINDER_MAX_DAY, type FixedFee, type Meter, type Months, type Reminder, type Room, type RoomMonth, type RoomStatus, type Setup } from './schema';
+import { meters, REMINDER_MAX_DAY, type FixedFee, type Meter, type Months, type Pricing, type Reminder, type Room, type RoomMonth, type RoomStatus, type Setup } from './schema';
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 const whole = (value: unknown, fallback = 0) => (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : fallback);
@@ -61,7 +61,22 @@ export const emptyRoomMonth: RoomMonth = {
   skipped: false,
   sentAt: null,
   paidAt: null,
+  pricing: null,
 };
+
+function parsePricing(value: unknown): Pricing | null {
+  if (!isObject(value)) return null;
+  const old = isObject(value.old) ? value.old : {};
+  return {
+    rent: whole(value.rent),
+    people: whole(value.people),
+    electricRate: whole(value.electricRate),
+    waterMode: value.waterMode === 'cubic' ? 'cubic' : 'person',
+    waterRate: whole(value.waterRate),
+    fixedFees: Array.isArray(value.fixedFees) ? value.fixedFees.map(parseFee).filter((fee): fee is FixedFee => fee !== null) : [],
+    old: { electric: whole(old.electric), water: whole(old.water) },
+  };
+}
 
 function parseRoomMonth(value: unknown): RoomMonth {
   if (!isObject(value)) return emptyRoomMonth;
@@ -74,6 +89,7 @@ function parseRoomMonth(value: unknown): RoomMonth {
     skipped: value.skipped === true,
     sentAt: time(value.sentAt),
     paidAt: time(value.paidAt),
+    pricing: parsePricing(value.pricing),
   };
 }
 
@@ -140,44 +156,62 @@ export function oldReading(room: Room, months: Months, key: string, meter: Meter
   return roomMonth(months, key, room.id).restart[meter] ?? previousReading(room, months, key, meter);
 }
 
-/** Phòng cần nhập những công tơ nào: nước theo người thì chỉ có điện. */
-export function metersOf(setup: Setup): readonly Meter[] {
-  return setup.waterMode === 'cubic' ? meters : ['electric'];
-}
-
 export type RoomState = {
   room: Room;
   entry: RoomMonth;
+  /** Giá đang dùng: bản đã chốt nếu có, không thì theo thiết lập và sổ hiện tại. */
+  pricing: Pricing;
+  /** Chỉ số cũ của tháng: số đầu công tơ mới nếu đã thay, không thì chỉ số chốt trước đó. */
   old: Record<Meter, number>;
   /** Phiếu của tháng; `null` khi chưa nhập đủ chỉ số hoặc phòng bỏ qua. */
   bill: RoomBill | null;
   status: RoomStatus;
 };
 
-export function billInput(setup: Setup, room: Room, old: Record<Meter, number>, reading: Record<Meter, number>): RoomBillInput {
+/** Phòng cần nhập những công tơ nào: nước theo người thì chỉ có điện. */
+export function metersOf(pricing: Pick<Pricing, 'waterMode'>): readonly Meter[] {
+  return pricing.waterMode === 'cubic' ? meters : ['electric'];
+}
+
+/** Giá và chỉ số cũ theo thiết lập và sổ hiện tại. */
+export function currentPricing(setup: Setup, months: Months, key: string, room: Room): Pricing {
   return {
     rent: room.rent,
-    electric: { old: old.electric, new: reading.electric },
+    people: room.people,
     electricRate: setup.electricRate,
+    waterMode: setup.waterMode,
+    waterRate: setup.waterRate,
+    fixedFees: setup.fixedFees,
+    // Chỉ số chốt tháng trước, chưa tính thay công tơ: thay công tơ sau khi chốt giá vẫn áp dụng.
+    old: { electric: previousReading(room, months, key, 'electric'), water: previousReading(room, months, key, 'water') },
+  };
+}
+
+export function billInput(pricing: Pricing, old: Record<Meter, number>, reading: Record<Meter, number>): RoomBillInput {
+  return {
+    rent: pricing.rent,
+    electric: { old: old.electric, new: reading.electric },
+    electricRate: pricing.electricRate,
     water:
-      setup.waterMode === 'cubic'
-        ? { mode: 'cubic', reading: { old: old.water, new: reading.water }, rate: setup.waterRate }
-        : { mode: 'person', people: room.people, perPerson: setup.waterRate },
-    fixedFees: setup.fixedFees.map((fee) => fee.amount),
+      pricing.waterMode === 'cubic'
+        ? { mode: 'cubic', reading: { old: old.water, new: reading.water }, rate: pricing.waterRate }
+        : { mode: 'person', people: pricing.people, perPerson: pricing.waterRate },
+    fixedFees: pricing.fixedFees.map((fee) => fee.amount),
   };
 }
 
 export function roomState(setup: Setup, months: Months, key: string, room: Room): RoomState {
   const entry = roomMonth(months, key, room.id);
-  const old = { electric: oldReading(room, months, key, 'electric'), water: oldReading(room, months, key, 'water') };
+  const pricing = entry.pricing ?? currentPricing(setup, months, key, room);
+  const old = { electric: entry.restart.electric ?? pricing.old.electric, water: entry.restart.water ?? pricing.old.water };
   const reading = {
     electric: entry.reading.electric,
-    water: setup.waterMode === 'cubic' ? entry.reading.water : old.water,
+    water: pricing.waterMode === 'cubic' ? entry.reading.water : old.water,
   };
   const bill =
     entry.skipped || reading.electric === null || reading.water === null
       ? null
-      : roomBill(billInput(setup, room, old, { electric: reading.electric, water: reading.water }));
+      : roomBill(billInput(pricing, old, { electric: reading.electric, water: reading.water }));
   const status: RoomStatus = entry.skipped
     ? 'skipped'
     : bill === null
@@ -189,7 +223,22 @@ export function roomState(setup: Setup, months: Months, key: string, room: Room)
           : entry.sentAt !== null
             ? 'sent'
             : 'entered';
-  return { room, entry, old, bill, status };
+  return { room, entry, pricing, old, bill, status };
+}
+
+/** Chốt giá của phòng trong tháng (khi gửi phiếu, khi thu tiền); đã chốt rồi thì giữ nguyên. */
+export function freezePricing(entry: RoomMonth, pricing: Pricing): RoomMonth {
+  return entry.pricing ? entry : { ...entry, pricing };
+}
+
+/** Xóa phòng khỏi sổ tháng khi xóa phòng trong thiết lập. */
+export function removeRoomMonths(months: Months, roomId: string): Months {
+  const next: Record<string, Readonly<Record<string, RoomMonth>>> = {};
+  for (const [key, rooms] of Object.entries(months)) {
+    const { [roomId]: _removed, ...rest } = rooms;
+    if (Object.keys(rest).length > 0) next[key] = rest;
+  }
+  return next;
 }
 
 export function monthStates(setup: Setup, months: Months, key: string): RoomState[] {
@@ -206,8 +255,8 @@ export function summarizeMonth(states: readonly RoomState[]): MonthSummary {
 }
 
 /** Phiếu thu tiền trọ in ra PDF có VietQR (US-15): một dòng mỗi khoản, đúng tổng của phiếu. */
-export function rentDocument(setup: Setup, state: RoomState, key: string, issuedAt: number): BusinessDocument | null {
-  const { bill, room, old } = state;
+export function rentDocument(state: RoomState, key: string, issuedAt: number): BusinessDocument | null {
+  const { bill, room, old, pricing } = state;
   if (bill?.status !== 'ok') return null;
   const [year = '', month = ''] = key.split('-');
   const electricNew = old.electric + bill.electricUsed;
@@ -219,13 +268,13 @@ export function rentDocument(setup: Setup, state: RoomState, key: string, issued
       amount: bill.electric,
     },
     bill.waterUsed === null
-      ? { name: t('modules.chu-tro.document.waterPeople'), quantity: room.people, amount: bill.water }
+      ? { name: t('modules.chu-tro.document.waterPeople'), quantity: pricing.people, amount: bill.water }
       : {
           name: t('modules.chu-tro.document.waterCubic', { old: formatNumber(old.water), new: formatNumber(old.water + bill.waterUsed) }),
           quantity: bill.waterUsed,
           amount: bill.water,
         },
-    ...setup.fixedFees.map((fee) => ({ name: fee.name || t('modules.chu-tro.bill.fixed'), quantity: 1, amount: fee.amount })),
+    ...pricing.fixedFees.map((fee) => ({ name: fee.name || t('modules.chu-tro.bill.fixed'), quantity: 1, amount: fee.amount })),
   ];
   return {
     kind: 'rent',

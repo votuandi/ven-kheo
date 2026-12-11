@@ -45,6 +45,20 @@ export type Setup = {
   reminder: Reminder | null;
 };
 
+/**
+ * Giá và chỉ số cũ dùng để tính phiếu của một phòng trong một tháng. Chốt lại khi gửi phiếu hay đánh dấu đã thu:
+ * sửa thiết lập sau đó không đổi phiếu đã gửi, đã thu (AC 5).
+ */
+export type Pricing = {
+  rent: number;
+  people: number;
+  electricRate: number;
+  waterMode: WaterMode;
+  waterRate: number;
+  fixedFees: readonly FixedFee[];
+  old: Record<Meter, number>;
+};
+
 /** Một phòng trong một tháng. Mọi số là chỉ số công tơ, không phải tiền. */
 export type RoomMonth = {
   /** Chỉ số mới đã nhập; `null` là chưa nhập. */
@@ -58,6 +72,8 @@ export type RoomMonth = {
   skipped: boolean;
   sentAt: number | null;
   paidAt: number | null;
+  /** Giá đã chốt khi gửi phiếu hoặc thu tiền; `null` là chưa chốt, tính theo thiết lập hiện tại. */
+  pricing: Pricing | null;
 };
 
 /** Tháng dạng `2026-11` → phòng → số liệu. */

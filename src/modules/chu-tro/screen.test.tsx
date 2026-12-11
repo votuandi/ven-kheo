@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
+import { Alert, type AlertButton } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { fromDocumentParams } from '@/core/document';
@@ -82,6 +83,21 @@ describe('Chủ trọ: thiết lập', () => {
     await userEvent.press(byId('chu-tro-setup-done'));
     expect(byId('chu-tro-month-title')).toHaveTextContent('Tháng 11/2026');
     expect(byId('chu-tro-electric-old')).toHaveTextContent('1.250');
+  });
+
+  it('xóa phòng hỏi lại; xác nhận thì xóa cả số liệu các tháng của phòng', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const { savedSetup, savedMonths } = await open({ setup: SETUP, months: OCTOBER });
+    await userEvent.press(byId('chu-tro-open-setup'));
+    await userEvent.press(byId('chu-tro-room-r101'));
+    await userEvent.press(byId('chu-tro-room-remove'));
+    expect(alert).toHaveBeenCalledWith('Xóa phòng 101?', expect.stringMatching(/không hoàn tác/), expect.any(Array));
+    expect(savedSetup().rooms).toHaveLength(2);
+    const buttons = (alert.mock.calls.at(-1)?.[2] ?? []) as AlertButton[];
+    await act(() => buttons.find((button) => button.style === 'destructive')?.onPress?.());
+    expect(savedSetup().rooms.map((item) => item.id)).toEqual(['r102']);
+    expect(savedMonths()).toEqual({});
+    alert.mockRestore();
   });
 
   it('nước theo khối thì hỏi chỉ số nước và giá mỗi khối', async () => {
@@ -173,6 +189,20 @@ describe('Chủ trọ: tháng', () => {
     expect(byId('chu-tro-tile-r101-status')).toHaveTextContent('Đã thu');
     expect(byId('chu-tro-result-note')).toHaveTextContent('Đã thu ngày 11/11/2026');
     expect(savedMonths()['2026-11']?.r101).toMatchObject({ reading: { electric: 1338 }, sentAt: NOV_11, paidAt: NOV_11 });
+  });
+
+  it('AC5: phiếu đã gửi giữ giá cũ khi sửa giá điện trong thiết lập', async () => {
+    await open({ setup: SETUP, months: OCTOBER });
+    await fireEvent.changeText(byId('chu-tro-electric-new'), '1338');
+    await userEvent.press(byId('chu-tro-send'));
+    await userEvent.press(byId('chu-tro-open-setup'));
+    await fireEvent.changeText(byId('chu-tro-electric-rate'), '4000');
+    await userEvent.press(byId('chu-tro-setup-done'));
+    expect(byId('chu-tro-result-value')).toHaveTextContent('3.184.400 đ');
+    expect(screen.getByText('88 kWh × 3.800 đ')).toBeOnTheScreen();
+    await userEvent.press(byId('chu-tro-tile-r102'));
+    await fireEvent.changeText(byId('chu-tro-electric-new'), '600');
+    expect(screen.getByText('100 kWh × 4.000 đ')).toBeOnTheScreen();
   });
 
   it('AC2: chỉ số mới nhỏ hơn chỉ số cũ thì báo lỗi và hỏi có phải thay công tơ', async () => {

@@ -813,7 +813,11 @@
         "reminderCaption": "Thông báo lúc 8 giờ sáng ngày 1–28, kể cả khi không mở app. Để trống là tắt.",
         "reminderOn": "Sẽ nhắc ngày {day} hằng tháng.",
         "reminderDenied": "Chưa bật thông báo cho Vén Khéo. Mở Cài đặt của máy để cho phép.",
-        "done": "Xong"
+        "done": "Xong",
+        "removeTitle": "Xóa phòng {name}?",
+        "removeMessage": "Chỉ số và phiếu thu các tháng của phòng này cũng bị xóa. Việc này không hoàn tác được.",
+        "removeCancel": "Giữ lại",
+        "removeConfirm": "Xóa phòng"
       },
       "reminder": {
         "title": "Đến ngày chốt số điện nước",
