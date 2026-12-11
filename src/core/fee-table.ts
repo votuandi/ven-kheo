@@ -49,6 +49,21 @@ export type FeeTable = {
   shiftPay?: ShiftPayFactors;
   /** Tham số Lương gross/net (US-21). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
   salaryTax?: SalaryTaxParams;
+  /** Thông số mặc định của Tài xế công nghệ (US-22). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
+  driver?: DriverDefaults;
+};
+
+/**
+ * Thông số mặc định của Tài xế công nghệ (US-22), người dùng sửa được: mức chiết khấu gợi ý khi thêm app (tỷ lệ
+ * thập phân), lít xăng mỗi 100 km, giá xăng mỗi lít và khấu hao, bảo dưỡng mỗi km (số nguyên đồng). `sample: true` là
+ * số minh họa.
+ */
+export type DriverDefaults = {
+  sample: boolean;
+  commissionRate: number;
+  litersPer100Km: number;
+  fuelPrice: number;
+  costPerKm: number;
 };
 
 /**
@@ -221,6 +236,16 @@ export function parseSalaryTaxParams(value: unknown): SalaryTaxParams | undefine
   return { sample: value.sample === true, effectiveFrom, insurance: parts, personalDeduction, dependantDeduction, brackets: steps };
 }
 
+/** Đọc mục thông số Tài xế công nghệ; thiếu hoặc sai một số thì trả `undefined` để app dùng bản đóng gói sẵn. */
+export function parseDriverDefaults(value: unknown): DriverDefaults | undefined {
+  if (!isRecord(value)) return undefined;
+  const { commissionRate, litersPer100Km, fuelPrice, costPerKm } = value;
+  if (typeof commissionRate !== 'number' || !Number.isFinite(commissionRate) || commissionRate < 0 || commissionRate >= 1) return undefined;
+  if (typeof litersPer100Km !== 'number' || !Number.isFinite(litersPer100Km) || litersPer100Km < 0 || litersPer100Km > 100) return undefined;
+  for (const money of [fuelPrice, costPerKm]) if (typeof money !== 'number' || !Number.isSafeInteger(money) || money < 0) return undefined;
+  return { sample: value.sample === true, commissionRate, litersPer100Km, fuelPrice: fuelPrice as number, costPerKm: costPerKm as number };
+}
+
 /** Kiểm và đọc một bảng phí. Sai cấu trúc thì ném lỗi, không đoán. */
 export function parseFeeTable(value: unknown): FeeTable {
   if (!isRecord(value)) fail('không phải đối tượng');
@@ -240,6 +265,8 @@ export function parseFeeTable(value: unknown): FeeTable {
   if (shiftPay) table.shiftPay = shiftPay;
   const salaryTax = parseSalaryTaxParams(value.salaryTax);
   if (salaryTax) table.salaryTax = salaryTax;
+  const driver = parseDriverDefaults(value.driver);
+  if (driver) table.driver = driver;
   return table;
 }
 
@@ -277,6 +304,17 @@ export const bundledSalaryTaxParams: SalaryTaxParams = bundledSalary;
 /** Tham số Lương gross/net đang dùng của một bảng phí. */
 export function salaryTaxParamsOf(table: FeeTable): SalaryTaxParams {
   return table.salaryTax ?? bundledSalaryTaxParams;
+}
+
+const bundledDriver = bundledFeeTable.driver;
+if (!bundledDriver) throw new Error('Bảng phí đóng gói sẵn thiếu thông số Tài xế công nghệ');
+
+/** Thông số Tài xế công nghệ đóng gói sẵn, dùng khi bản tải về không có mục này. */
+export const bundledDriverDefaults: DriverDefaults = bundledDriver;
+
+/** Thông số Tài xế công nghệ mặc định của một bảng phí. */
+export function driverDefaultsOf(table: FeeTable): DriverDefaults {
+  return table.driver ?? bundledDriverDefaults;
 }
 
 /** `2026-08-03` → `03/08/2026`. Đọc thẳng chuỗi, không qua múi giờ. */

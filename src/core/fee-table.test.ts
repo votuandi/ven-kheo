@@ -1,4 +1,4 @@
-import { bundledConstructionNorms, bundledFeeTable, bundledSalaryTaxParams, bundledShiftPayFactors, constructionNormsOf, formatFeeDate, parseFeeTable, salaryTaxParamsOf, shiftPayFactorsOf } from '@/core/fee-table';
+import { bundledConstructionNorms, bundledDriverDefaults, bundledFeeTable, bundledSalaryTaxParams, bundledShiftPayFactors, constructionNormsOf, driverDefaultsOf, formatFeeDate, parseFeeTable, salaryTaxParamsOf, shiftPayFactorsOf } from '@/core/fee-table';
 
 describe('bảng phí đóng gói sẵn', () => {
   it('có ba sàn và còn đánh dấu số minh họa', () => {
@@ -154,5 +154,34 @@ describe('tham số Lương gross/net (US-21)', () => {
     const table = parseFeeTable({ ...valid, salaryTax });
     expect(table.salaryTax).toBeUndefined();
     expect(salaryTaxParamsOf(table)).toEqual(bundledSalaryTaxParams);
+  });
+});
+
+describe('thông số Tài xế công nghệ (US-22)', () => {
+  const valid = {
+    version: 2,
+    sample: true,
+    updatedAt: '2026-12-11',
+    platforms: [{ id: 'shopee', name: 'Shopee', fees: [] }],
+  };
+
+  it('bản đóng gói sẵn có số minh họa của mockup và còn đánh dấu số minh họa', () => {
+    expect(bundledDriverDefaults).toEqual({ sample: true, commissionRate: 0.25, litersPer100Km: 2.2, fuelPrice: 20830, costPerKm: 350 });
+  });
+
+  it('bản tải về có thông số mới thì dùng thông số đó', () => {
+    const table = parseFeeTable({ ...valid, driver: { ...bundledDriverDefaults, fuelPrice: 21500, sample: false } });
+    expect(driverDefaultsOf(table)).toMatchObject({ fuelPrice: 21500, sample: false });
+  });
+
+  it.each([
+    ['thiếu mục thông số', undefined],
+    ['chiết khấu 100%', { ...bundledDriverDefaults, commissionRate: 1 }],
+    ['giá xăng lẻ đồng', { ...bundledDriverDefaults, fuelPrice: 20830.5 }],
+    ['thiếu khấu hao', { commissionRate: 0.25, litersPer100Km: 2.2, fuelPrice: 20830 }],
+  ])('%s thì vẫn đọc bảng phí và dùng bản đóng gói sẵn', (_, driver) => {
+    const table = parseFeeTable({ ...valid, driver });
+    expect(table.driver).toBeUndefined();
+    expect(driverDefaultsOf(table)).toEqual(bundledDriverDefaults);
   });
 });
