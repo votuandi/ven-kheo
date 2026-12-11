@@ -1,8 +1,34 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 463,
-  "active": null,
+  "generation": 464,
+  "active": {
+    "run_id": "d66f233c-f086-425a-9588-173134390cbc",
+    "task": {
+      "id": "us-23-7115ff9a2c",
+      "title": "[US-23](stories/US-23.md) Chia tiền trọ (5)",
+      "section": "Bản 3.0 (26 điểm), chưa kích hoạt",
+      "release": "Bản 3.0",
+      "line": 77,
+      "done": false
+    },
+    "base_sha": "fecd449a62dcde03d4a3a82dccd2db5aec8c0eca",
+    "branch": "agent/us-23-7115ff9a2c",
+    "phase": "scope",
+    "pr_number": null,
+    "head_sha": null,
+    "evidence_version": 2,
+    "pending": [],
+    "definition_of_done": false,
+    "flatform": "android",
+    "mode": "auto",
+    "session_ref": "",
+    "lease": {
+      "owner": "1ff05f6d-5cd1-40a8-8551-67e126f75f3f",
+      "expires_at": 1796975391.0755641
+    },
+    "updated_at": 1796973591.0755641
+  },
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
