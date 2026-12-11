@@ -68,6 +68,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    // Nhắc chốt số của Chủ trọ (US-17): thông báo trên máy, không dùng push. Quyền và bộ nhận khởi động lại máy
+    // có sẵn trong manifest của thư viện; plugin chỉ đặt biểu tượng đơn sắc cho thanh thông báo Android.
+    [
+      'expo-notifications',
+      {
+        icon: './assets/images/android-icon-monochrome.png',
+        color: tokens.color.primary,
+      },
+    ],
   ],
   extra: {
     ...config.extra,

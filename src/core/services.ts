@@ -14,6 +14,7 @@ import type { Paywall } from '@/core/paywall';
 import type { Notice, Notices } from '@/core/notices';
 import type { PreferenceStore, PreferenceValue } from '@/core/preferences';
 import type { PurchaseClient } from '@/core/purchases';
+import type { Reminders } from '@/core/reminders';
 import type { RecordStore, SavedRecord } from '@/core/records';
 import { parseSellerProfile, SELLER_PROFILE_KEY, type SellerProfile } from '@/core/seller-profile';
 import { skippedTrades, type TradeSelection, type TradeStore } from '@/core/trades';
@@ -44,6 +45,8 @@ export type AppServices = {
   dataFiles: DataFiles;
   /** In chứng từ thành PDF, gửi, lưu tệp, chọn logo (US-15). */
   documents: DocumentExport;
+  /** Nhắc lịch bằng thông báo trên máy, ví dụ chốt số điện nước hàng tháng (US-17). */
+  reminders: Reminders;
   /** Phiên bản app hiện ở mục Giới thiệu (US-12, AC 10). */
   appVersion: string;
   now: () => number;
