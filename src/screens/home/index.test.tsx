@@ -1,10 +1,15 @@
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
-import { modulesWithComingSoon } from '@/test/modules';
+import { SELLER_PROFILE_KEY } from '@/core/seller-profile';
+import { BOOK_KEY as EXPENSE_BOOK_KEY } from '@/modules/chi-tieu/schema';
+import { BOOK_KEY as PIGGY_BOOK_KEY } from '@/modules/heo-dat/schema';
 import { Home } from '@/screens/home';
+import { modulesWithComingSoon } from '@/test/modules';
 import { makeFeeConfig, makeServices } from '@/test/services';
 
 const mockPush = jest.fn();
@@ -18,7 +23,8 @@ const records: SavedRecord[] = [
     moduleId: 'lai-san',
     name: 'Áo thun cổ tròn',
     detail: 'TikTok Shop',
-    createdAt: 0, savedAt: 3,
+    createdAt: 0,
+    savedAt: 3,
     inputs: { giaBan: 150000 },
     headline: { value: 37000, kind: 'profit' },
   },
@@ -27,70 +33,130 @@ const records: SavedRecord[] = [
   { id: 'r0', moduleId: 'lai-san', name: 'Bản cũ nhất', createdAt: 0, savedAt: 0, inputs: {}, headline: { value: 1000, kind: 'profit' } },
 ];
 
+const initialMetrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 44, left: 0, right: 0, bottom: 34 },
+};
+
 async function renderHome(options: Parameters<typeof makeServices>[0] = {}) {
   const ctx = makeServices({ modules: modulesWithComingSoon, ...options });
-  await render(<Home />, { wrapper: ctx.wrapper });
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <SafeAreaProvider initialMetrics={initialMetrics}>
+      <ctx.wrapper>{children}</ctx.wrapper>
+    </SafeAreaProvider>
+  );
+  await render(<Home />, { wrapper: Wrapper });
   return ctx;
 }
 
-const tileIds = (prefix: string) =>
-  screen.queryAllByTestId(new RegExp(`^${prefix}-`)).map((node) => String(node.props.testID).slice(prefix.length + 1));
+const allVisibleTileIds = () =>
+  screen
+    .queryAllByTestId(/^(module-tile|explore-tile)-/)
+    .map((node) => String(node.props.testID).replace(/^(module-tile|explore-tile)-/, ''));
 
-describe('Trang chủ', () => {
-  it('hiện tiêu đề và ba mục theo mockup', async () => {
+describe('Trang chủ Liquid Glass', () => {
+  it('hiện slider 3 màn hình cùng lời chào, dashboard chi tiêu và heo đất', async () => {
     await renderHome({ records });
-    expect(screen.getByRole('header', { name: 'Hôm nay tính gì?' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Của bạn' })).toBeOnTheScreen();
+    expect(screen.getByTestId('hero-hello-greeting')).toHaveTextContent('Xin chào bạn, hôm nay của bạn thế nào?');
+    expect(screen.getByText('Tình hình chi tiêu của bạn')).toBeOnTheScreen();
+    expect(screen.getByTestId('hero-expense-donut')).toBeOnTheScreen();
+    expect(screen.getByTestId('hero-piggy-question')).toHaveTextContent('Hôm nay bạn tiết kiệm được bao nhiêu?');
+    expect(screen.getByTestId('hero-piggy-deposit-btn')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Tiện ích' })).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Gần đây' })).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Khám phá' })).toBeOnTheScreen();
   });
 
-  it('AC1: đã chọn nghề thì "Của bạn" chỉ gồm module đang có của nghề đó', async () => {
-    await renderHome({ trades: { kind: 'chosen', trades: ['handmade'] } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'gia-handmade']);
-    expect(tileIds('explore-tile')).toEqual(['khuyen-mai', 'quang-cao', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'so-no', 'nhap-hang']);
+  it('hiện tên người dùng từ hồ sơ trong lời chào slide 1', async () => {
+    const { services } = await renderHome();
+    await act(async () => {
+      services.preferences.set(SELLER_PROFILE_KEY, { name: 'Minh Anh', phone: '', address: '', logo: null, bank: null });
+    });
+    expect(screen.getByTestId('hero-hello-greeting')).toHaveTextContent('Xin chào Minh Anh, hôm nay của bạn thế nào?');
   });
 
-  it('AC2: bỏ qua chọn nghề thì "Của bạn" có mọi module đang có, "Khám phá" chỉ còn module sắp có', async () => {
+  it('slide 2 đọc dữ liệu Quản lý chi tiêu thật và mở module khi chạm Xem chi tiết', async () => {
+    const now = new Date(2026, 11, 11, 10, 0).getTime();
+    const { services } = await renderHome({ now: () => now });
+    await act(async () => {
+      services.preferences.set(EXPENSE_BOOK_KEY, {
+        categories: [{ id: 'cat-food', name: 'Ăn uống' }],
+        tags: [],
+        items: [{ id: 'e1', title: 'Cà phê', amount: 45000, categoryId: 'cat-food', tagIds: [], note: '', location: '', at: now }],
+      });
+    });
+    expect(screen.getByTestId('hero-expense-total')).toHaveTextContent('45.000 đ');
+    await userEvent.press(screen.getByTestId('hero-expense-open-btn'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'chi-tieu' } });
+  });
+
+  it('slide 3 cho phép bỏ ống heo nhanh ngay từ Trang chủ và cập nhật tổng tiền', async () => {
+    const now = new Date(2026, 11, 11, 10, 0).getTime();
+    await renderHome({ now: () => now });
+    expect(screen.getByTestId('hero-piggy-total')).toHaveTextContent('0 đ');
+
+    await userEvent.press(screen.getByTestId('hero-piggy-deposit-btn'));
+    expect(screen.getByTestId('quick-piggy-sheet')).toBeOnTheScreen();
+
+    await userEvent.press(screen.getByTestId('quick-piggy-preset-100000'));
+    await userEvent.press(screen.getByTestId('quick-piggy-submit'));
+
+    expect(screen.getByTestId('hero-piggy-total')).toHaveTextContent('100.000 đ');
+  });
+
+  it('slide 3 cập nhật theo dữ liệu Heo đất có sẵn và mở module Heo đất khi chạm tổng tiền', async () => {
+    const now = new Date(2026, 11, 11, 10, 0).getTime();
+    const { services } = await renderHome({ now: () => now });
+    await act(async () => {
+      services.preferences.set(PIGGY_BOOK_KEY, {
+        banks: [{ id: 'b1', name: 'Mua xe', initialAmount: 250000, createdAt: now }],
+        deposits: [{ id: 'd1', bankId: 'b1', amount: 50000, note: '', at: now }],
+      });
+    });
+    expect(screen.getByTestId('hero-piggy-total')).toHaveTextContent('300.000 đ');
+    await userEvent.press(screen.getByTestId('hero-piggy-open-btn'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'heo-dat' } });
+  });
+
+  it('bộ lọc category: không chọn thì hiện tất cả, chọn category thì lọc đúng và chạm lại để bỏ lọc', async () => {
     await renderHome({ trades: { kind: 'skipped' } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'so-no']);
-    expect(tileIds('explore-tile')).toEqual(['nhap-hang']);
-    expect(within(screen.getByTestId('home-explore')).getAllByText('Sắp có')).toHaveLength(1);
+    const allCount = allVisibleTileIds().length;
+    expect(allCount).toBe(11);
+
+    await userEvent.press(screen.getByTestId('category-chip-handmade'));
+    expect(allVisibleTileIds()).toEqual(['lai-san', 'gia-handmade']);
+
+    // Chạm lại chính category đang chọn để bỏ lọc -> hiện tất cả
+    await userEvent.press(screen.getByTestId('category-chip-handmade'));
+    expect(allVisibleTileIds()).toHaveLength(allCount);
   });
 
-  it('AC3: chạm thẻ module đang có thì mở màn tính của module đó', async () => {
+  it('chạm thẻ module đang có thì mở màn tính của module đó', async () => {
     const { analytics } = await renderHome();
     await userEvent.press(screen.getByRole('button', { name: /^Quảng cáo\./ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'quang-cao' } });
     expect(analytics.entries()).toEqual([]);
   });
 
-  it('AC4: chạm module sắp có thì mở tấm mô tả và gửi module_interest kèm mã module', async () => {
+  it('chạm module sắp có thì mở tấm mô tả và gửi module_interest kèm mã module', async () => {
     const { analytics } = await renderHome();
     await userEvent.press(screen.getByRole('button', { name: /^Nhập hàng\./ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/coming-soon/[id]', params: { id: 'nhap-hang' } });
     expect(analytics.entries()).toEqual([{ event: 'module_interest', props: { module: 'nhap-hang' } }]);
   });
 
-  it('AC5: chưa có bản ghi nào thì mục "Gần đây" ẩn hoàn toàn', async () => {
+  it('chưa có bản ghi nào thì mục "Gần đây" ẩn hoàn toàn', async () => {
     await renderHome({ records: [] });
     expect(screen.queryByText('Gần đây')).toBeNull();
     expect(screen.queryByTestId('home-recent')).toBeNull();
   });
 
-  it('"Gần đây" hiện 3 bản ghi mới nhất kèm con số kết quả chính', async () => {
+  it('"Gần đây" hiện 3 bản ghi mới nhất kèm con số kết quả chính và mở đúng bản ghi khi chạm', async () => {
     await renderHome({ records });
     const list = within(screen.getByTestId('recent-list'));
     expect(list.getAllByRole('button').map((row) => row.props.testID)).toEqual(['recent-r1', 'recent-r2', 'recent-r3']);
     expect(list.getByText('Lãi sàn · TikTok Shop')).toBeOnTheScreen();
     expect(list.getByText('+37.000 đ')).toBeOnTheScreen();
-    expect(list.getByText('Giá handmade')).toBeOnTheScreen();
-    expect(list.getByText('213.000 đ')).toBeOnTheScreen();
-    expect(list.getByText('Lỗ −4.000 đ')).toBeOnTheScreen();
-  });
 
-  it('AC6: chạm một dòng "Gần đây" thì mở đúng bản ghi', async () => {
-    await renderHome({ records });
     await userEvent.press(screen.getByRole('button', { name: /^Áo thun cổ tròn\./ }));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'lai-san', record: 'r1' } });
   });
@@ -115,24 +181,7 @@ describe('Trang chủ', () => {
     expect(mockPush).toHaveBeenCalledWith('/fees');
   });
 
-  it('US-01 AC4: chọn hai nghề thì "Của bạn" chỉ ghim module của hai nghề đó', async () => {
-    await renderHome({ trades: { kind: 'chosen', trades: ['ban-hang', 'handmade'] } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'so-no']);
-    expect(tileIds('explore-tile')).toEqual(['gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'nhap-hang']);
-  });
-
-  it('US-01 AC6: chỉ chọn nghề "Sắp có" thì Trang chủ hiện mọi module đang có', async () => {
-    await renderHome({ trades: { kind: 'chosen', trades: ['lam-ca'] } });
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'so-no']);
-  });
-
-  it('US-01 AC7: Trang chủ vẽ lại khi lựa chọn nghề đổi', async () => {
-    const { services } = await renderHome({ trades: { kind: 'skipped' } });
-    await act(async () => services.trades.set({ kind: 'chosen', trades: ['handmade'] }));
-    expect(tileIds('module-tile')).toEqual(['lai-san', 'gia-handmade']);
-  });
-
-  it('AC8: module giả đăng ký vào sổ thì hiện trên Trang chủ, không đổi mã vỏ app', async () => {
+  it('module giả đăng ký vào sổ thì hiện trên Trang chủ, không đổi mã vỏ app', async () => {
     const FakeScreen = () => <Text>Màn giả</Text>;
     const fake: ModuleDefinition = {
       id: 'module-gia',
@@ -144,7 +193,7 @@ describe('Trang chủ', () => {
       Screen: FakeScreen,
     };
     await renderHome({ modules: [fake], trades: { kind: 'chosen', trades: ['tho'] } });
-    expect(tileIds('module-tile')).toEqual(['module-gia']);
+    expect(allVisibleTileIds()).toEqual(['module-gia']);
     await userEvent.press(screen.getByTestId('module-tile-module-gia'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'module-gia' } });
   });

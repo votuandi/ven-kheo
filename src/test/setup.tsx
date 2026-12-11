@@ -32,3 +32,19 @@ jest.mock('@expo/ui/community/segmented-control', () => {
   }
   return { __esModule: true, default: SegmentedControl, SegmentedControl };
 });
+
+jest.mock('expo-blur', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { BlurView: ({ children, ...props }: { children?: React.ReactNode }) => <View {...props}>{children}</View> };
+});
+
+jest.mock('expo-linear-gradient', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return { LinearGradient: ({ children, ...props }: { children?: React.ReactNode }) => <View {...props}>{children}</View> };
+});
+
+jest.mock('react-native-svg', () => {
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const Stub = ({ children, ...props }: { children?: React.ReactNode }) => <View {...props}>{children}</View>;
+  return { __esModule: true, default: Stub, Svg: Stub, Circle: Stub, G: Stub, Path: Stub, Rect: Stub };
+});

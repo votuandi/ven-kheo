@@ -47,7 +47,40 @@
     "feeNotice": "Phí {platform} vừa đổi. Bảng phí cập nhật {date}",
     "loss": "Lỗ {amount}",
     "recentSubtitle": "{module} · {detail}",
-    "feeNoticeHint": "Mở bảng phí"
+    "feeNoticeHint": "Mở bảng phí",
+    "bentoTitle": "Tiện ích",
+    "hero": {
+      "helloGreeting": "Xin chào {name}, hôm nay của bạn thế nào?",
+      "defaultName": "bạn",
+      "helloSub": "Shoe và Sâu sẵn sàng tính nhanh cùng bạn.",
+      "expenseTitle": "Tình hình chi tiêu của bạn",
+      "expenseMonth": "Chi tiêu tháng này",
+      "expenseEmpty": "Chưa có khoản chi tháng này. Chạm để ghi khoản đầu tiên.",
+      "expenseOpen": "Xem chi tiết",
+      "expenseCount": "{count} khoản chi",
+      "piggyQuestion": "Hôm nay bạn tiết kiệm được bao nhiêu?",
+      "piggyTotal": "Đang tiết kiệm",
+      "piggyAction": "Bỏ ống heo",
+      "piggyBanksCount": "{count} heo đất",
+      "piggyEmpty": "Chưa có heo đất nào. Bỏ khoản đầu tiên để bắt đầu.",
+      "piggySheetTitle": "Bỏ ống heo nhanh",
+      "piggySheetBank": "Heo đất",
+      "piggySheetAmount": "Số tiền bỏ vào",
+      "piggySheetNote": "Ghi chú (không bắt buộc)",
+      "piggySheetNotePlaceholder": "Tiền dư hôm nay, tiền thưởng...",
+      "piggySheetSubmit": "Bỏ vào heo",
+      "piggyDefaultBank": "Heo đất chính",
+      "piggySavedNotice": "Đã bỏ tiền vào heo đất."
+    },
+    "categories": {
+      "filterLabel": "Lọc theo nhóm tính năng",
+      "all": "Tất cả",
+      "ban-hang": "Bán hàng",
+      "handmade": "Handmade",
+      "quan-an": "Quán ăn",
+      "tho": "Thợ & dịch vụ",
+      "lam-ca": "Cá nhân & ca"
+    }
   },
   "comingSoon": {
     "notify": "Báo tôi khi có",
