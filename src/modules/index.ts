@@ -4,6 +4,7 @@ import { createModuleRegistry } from '@/core/module-registry';
 
 import { baoGia } from './bao-gia';
 import { chuTro } from './chu-tro';
+import { giaCong } from './gia-cong';
 import { giaHandmade } from './gia-handmade';
 import { giaVonMon } from './gia-von-mon';
 import { khuyenMai } from './khuyen-mai';
@@ -11,4 +12,4 @@ import { laiSan } from './lai-san';
 import { nhapHang } from './nhap-hang';
 import { quangCao } from './quang-cao';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro]);
+export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong]);

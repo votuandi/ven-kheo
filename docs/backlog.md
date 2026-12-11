@@ -63,6 +63,7 @@ Runner xác định task theo tiêu đề dòng checkbox, nên không sửa tiê
 
 ## Bản 2.1 (11 điểm), chưa kích hoạt
 - [ ] [US-18](stories/US-18.md) Giá công freelancer (3)
+  - Ghi chú: module `gia-cong` (nghề thợ, dịch vụ tự do). Giá giờ = (thu nhập mong muốn + chi phí cố định) ÷ (số ngày × giờ tính tiền mỗi ngày), làm tròn đến 1 đ; giá dự án = số giờ × giá giờ, cộng dự phòng, làm tròn đến 10.000 đ gần nhất, kèm dòng "Chưa làm tròn" (AC 3). Giờ tính tiền bằng 0 thì báo nhập lại, không tính (AC 2). Thêm ô "Tên dự án" (mockup không có) để đặt tên hạng mục; bỏ trống thì tên là "Dự án N giờ". "Đưa vào báo giá" mở Báo giá qua tham số điều hướng (`toQuoteLineParams`); Báo giá tạo một báo giá mới có số tự tăng và đúng một hạng mục (đơn vị "dự án", số lượng 1, đơn giá là giá dự án đã làm tròn) rồi mở thay màn danh sách (AC 4); đi qua giới hạn lưu miễn phí của Báo giá. Kiểm bằng test unit và component; android-maestro không chạy (chủ dự án tự kiểm giao diện).
 - [ ] [US-19](stories/US-19.md) Dự toán sửa nhà (8)
 
 ## Bản 3.0 (26 điểm), chưa kích hoạt
