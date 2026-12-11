@@ -86,7 +86,7 @@ describe('So giá đơn vị', () => {
     await type('so-gia-1-amount', '1');
     await press('so-gia-1-unit-l');
     expect(el('so-gia-verdict')).toHaveTextContent('Bằng nhau');
-    expect(el('so-gia-saving')).toHaveTextContent('Mỗi 100 ml đều 4.000 đ. Chọn gói nào cũng được.');
+    expect(el('so-gia-saving')).toHaveTextContent('Mỗi 100 ml đều ≈4.000 đ, chênh dưới 0,05%. Chọn gói nào cũng được.');
     expect(el('so-gia-0-tag')).toHaveTextContent('Gói A · bằng nhau');
   });
 

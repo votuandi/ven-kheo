@@ -1632,7 +1632,7 @@
         "winner": "Gói {letter} rẻ hơn ",
         "winnerOf": "Gói {letter} rẻ nhất, hơn Gói {other} ",
         "equal": "Bằng nhau",
-        "equalHint": "{per} đều {price}. Chọn gói nào cũng được.",
+        "equalHint": "{per} đều ≈{price}, chênh dưới 0,05%. Chọn gói nào cũng được.",
         "saving": "{per} tiết kiệm {amount}.",
         "bigPackHint": "Chỉ đáng mua gói lớn nếu bạn dùng hết trước hạn."
       }

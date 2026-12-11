@@ -151,7 +151,7 @@ function OptionCard({ index, option, units, result, removable, onChange, onRemov
           placeholder={t(`${COPY}.fields.placeholder`)}
           placeholderTextColor={theme.colors.textSecondary}
           selectionColor={theme.colors.primary}
-          style={[styles.input, styles.grow, { color: theme.colors.text, minHeight: theme.size.touchMin }]}
+          style={[theme.type.screenTitle, styles.input, styles.grow, { color: theme.colors.text, minHeight: theme.size.touchMin }]}
         />
         {suffix ? <Text style={[theme.type.bodyStrong, { color: theme.colors.text }]}>{suffix}</Text> : null}
       </View>
@@ -204,7 +204,7 @@ function OptionCard({ index, option, units, result, removable, onChange, onRemov
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{per}</Text>
           <Text
             testID={`${id}-unit-price`}
-            style={[theme.type.rowValue, styles.number, { fontFamily: fontFamilies[600], fontSize: 22, color: win ? theme.colors.tealText : theme.colors.text }]}
+            style={[theme.type.cardValue, { color: win ? theme.colors.tealText : theme.colors.text }]}
             adjustsFontSizeToFit
             numberOfLines={1}
           >
@@ -293,6 +293,6 @@ const styles = StyleSheet.create({
   card: { flexBasis: '46%', flexGrow: 1 },
   field: { borderBottomWidth: StyleSheet.hairlineWidth },
   tag: { overflow: 'hidden' },
-  input: { fontFamily: fontFamilies[700], fontSize: 20, fontVariant: ['tabular-nums'], paddingVertical: 0 },
-  number: { fontVariant: ['tabular-nums'] },
+  // Ô giá và ô lượng cỡ 20 đậm như mockup (theme.type.screenTitle), số cùng độ rộng.
+  input: { fontVariant: ['tabular-nums'], paddingVertical: 0 },
 });
