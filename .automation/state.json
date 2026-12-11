@@ -1,35 +1,8 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 485,
-  "active": {
-    "run_id": "939d92b2-75ba-4cf8-9356-337bd1d33816",
-    "task": {
-      "id": "us-25-598c57cc31",
-      "title": "[US-25](stories/US-25.md) Hụi (8)",
-      "section": "Đợt 4 (25 điểm), chưa kích hoạt",
-      "release": "Đợt 4",
-      "line": 83,
-      "done": false
-    },
-    "base_sha": "bfc5592c24d2e4d375455b879d82dae49851cd42",
-    "branch": "agent/us-25-598c57cc31",
-    "phase": "blocked",
-    "pr_number": null,
-    "head_sha": null,
-    "evidence_version": 2,
-    "pending": [
-      "US-25 Hụi cần rà soát pháp luật và chính sách store trước khi làm (AGENTS.md, rules.md)"
-    ],
-    "definition_of_done": false,
-    "flatform": "android",
-    "mode": "auto",
-    "session_ref": "",
-    "lease": null,
-    "updated_at": 1796977813.166704,
-    "next_action": "Chủ dự án xác nhận đã rà soát pháp luật/chính sách store cho Hụi, hoặc cho bỏ qua US-25",
-    "unresolved_failures": []
-  },
+  "generation": 486,
+  "active": null,
   "history": [
     {
       "run_id": "bb5be304-fc9e-424d-8bb0-84e7a2556815",
@@ -13467,6 +13440,34 @@
         "blocking_findings": []
       },
       "merge_sha": "8fa8ea14a7769430af8f04bf8595c7b490e434a6"
+    },
+    {
+      "run_id": "939d92b2-75ba-4cf8-9356-337bd1d33816",
+      "task": {
+        "id": "us-25-598c57cc31",
+        "title": "[US-25](stories/US-25.md) Hụi (8)",
+        "section": "Đợt 4 (25 điểm), chưa kích hoạt",
+        "release": "Đợt 4",
+        "line": 83,
+        "done": false
+      },
+      "base_sha": "bfc5592c24d2e4d375455b879d82dae49851cd42",
+      "branch": "agent/us-25-598c57cc31",
+      "phase": "deferred",
+      "pr_number": null,
+      "head_sha": null,
+      "evidence_version": 2,
+      "pending": [
+        "US-25 Hụi cần rà soát pháp luật và chính sách store trước khi làm (AGENTS.md, rules.md)"
+      ],
+      "definition_of_done": false,
+      "flatform": "android",
+      "mode": "auto",
+      "session_ref": "",
+      "lease": null,
+      "updated_at": 1796978345.6261508,
+      "next_action": "Owner moved US-25 to the last feature section (PR 46); ask owner again before starting",
+      "unresolved_failures": []
     }
   ],
   "tasks": {
