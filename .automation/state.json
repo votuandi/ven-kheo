@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "repository": "votuandi/ven-kheo",
-  "generation": 508,
+  "generation": 509,
   "active": {
     "run_id": "efa368b8-b4d8-47f4-8bca-169b8dfc1635",
     "task": {
@@ -14,7 +14,7 @@
     },
     "base_sha": "34c8a1d18f1b3214b47d8c50d473b495b36cbff3",
     "branch": "agent/us-28-5dff76952f",
-    "phase": "review",
+    "phase": "ci",
     "pr_number": 49,
     "head_sha": "4d4d263a8f1356cba35feee6ca514b55299770a4",
     "evidence_version": 2,
@@ -25,9 +25,9 @@
     "session_ref": "",
     "lease": {
       "owner": "1ff05f6d-5cd1-40a8-8551-67e126f75f3f",
-      "expires_at": 1796983106.249517
+      "expires_at": 1796983159.965442
     },
-    "updated_at": 1796981306.2495162,
+    "updated_at": 1796981359.965441,
     "unresolved_failures": [],
     "plan": {
       "policy_version": 2,
@@ -382,6 +382,12 @@
           "build_kind": "development"
         }
       ]
+    },
+    "review": {
+      "head_sha": "4d4d263a8f1356cba35feee6ca514b55299770a4",
+      "status": "passed",
+      "kind": "independent",
+      "blocking_findings": []
     }
   },
   "history": [
