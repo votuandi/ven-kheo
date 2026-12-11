@@ -44,5 +44,13 @@
     "sandM3PerM3": 0.48,
     "stoneM3PerM3": 0.9,
     "cementBagKg": 50
+  },
+  "shiftPay": {
+    "_note": "Hệ số mặc định của Lương ca (US-20) theo Bộ luật Lao động 2019, sửa được trên màn tính. Số minh họa, chưa đối chiếu văn bản hiện hành.",
+    "sample": true,
+    "overtimeWeekday": 1.5,
+    "overtimeRestDay": 2.0,
+    "overtimeHoliday": 3.0,
+    "nightExtra": 0.3
   }
 }

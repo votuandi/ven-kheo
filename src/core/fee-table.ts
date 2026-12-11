@@ -45,6 +45,20 @@ export type FeeTable = {
   platforms: readonly [PlatformFees, ...PlatformFees[]];
   /** Định mức vật tư của Dự toán sửa nhà (US-19). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
   construction?: ConstructionNorms;
+  /** Hệ số mặc định của Lương ca (US-20). Bản tải về thiếu hoặc sai mục này thì dùng bản đóng gói sẵn. */
+  shiftPay?: ShiftPayFactors;
+};
+
+/**
+ * Hệ số mặc định của Lương ca (US-20), tỷ lệ dạng thập phân: 1.5 = 150%. `nightExtra` là phần cộng thêm cho giờ
+ * làm đêm. Người dùng sửa được; `sample: true` là số minh họa chưa đối chiếu văn bản pháp luật hiện hành.
+ */
+export type ShiftPayFactors = {
+  sample: boolean;
+  overtimeWeekday: number;
+  overtimeRestDay: number;
+  overtimeHoliday: number;
+  nightExtra: number;
 };
 
 /** Định mức mặc định của Dự toán sửa nhà (US-19). Tỷ lệ dạng thập phân. Người dùng sửa được trên màn tính. */
@@ -144,6 +158,20 @@ export function parseConstructionNorms(value: unknown): ConstructionNorms | unde
   return norms as ConstructionNorms;
 }
 
+const SHIFT_FACTORS = ['overtimeWeekday', 'overtimeRestDay', 'overtimeHoliday', 'nightExtra'] as const;
+
+/** Đọc mục hệ số Lương ca; thiếu hoặc sai một số thì trả `undefined` để app dùng hệ số đóng gói sẵn. */
+export function parseShiftPayFactors(value: unknown): ShiftPayFactors | undefined {
+  if (!isRecord(value)) return undefined;
+  const factors: Partial<Record<(typeof SHIFT_FACTORS)[number], number>> = {};
+  for (const key of SHIFT_FACTORS) {
+    const factor = value[key];
+    if (typeof factor !== 'number' || !Number.isFinite(factor) || factor < 0 || factor > 10) return undefined;
+    factors[key] = factor;
+  }
+  return { sample: value.sample === true, ...(factors as Omit<ShiftPayFactors, 'sample'>) };
+}
+
 /** Kiểm và đọc một bảng phí. Sai cấu trúc thì ném lỗi, không đoán. */
 export function parseFeeTable(value: unknown): FeeTable {
   if (!isRecord(value)) fail('không phải đối tượng');
@@ -156,8 +184,12 @@ export function parseFeeTable(value: unknown): FeeTable {
   if (!first) return fail('platforms');
   const parsed: FeeTable['platforms'] = [first, ...rest];
   if (new Set(parsed.map((p) => p.id)).size !== parsed.length) fail('mã sàn trùng');
+  const table: FeeTable = { version, sample, updatedAt, platforms: parsed };
   const construction = parseConstructionNorms(value.construction);
-  return construction ? { version, sample, updatedAt, platforms: parsed, construction } : { version, sample, updatedAt, platforms: parsed };
+  if (construction) table.construction = construction;
+  const shiftPay = parseShiftPayFactors(value.shiftPay);
+  if (shiftPay) table.shiftPay = shiftPay;
+  return table;
 }
 
 /** Bảng phí đóng gói sẵn, dùng khi mất mạng hoặc chưa tải bản mới. */
@@ -172,6 +204,17 @@ export const bundledConstructionNorms: ConstructionNorms = bundledNorms;
 /** Định mức đang dùng của một bảng phí. */
 export function constructionNormsOf(table: FeeTable): ConstructionNorms {
   return table.construction ?? bundledConstructionNorms;
+}
+
+const bundledShift = bundledFeeTable.shiftPay;
+if (!bundledShift) throw new Error('Bảng phí đóng gói sẵn thiếu hệ số Lương ca');
+
+/** Hệ số Lương ca đóng gói sẵn, dùng khi bản tải về không có mục này. */
+export const bundledShiftPayFactors: ShiftPayFactors = bundledShift;
+
+/** Hệ số Lương ca mặc định của một bảng phí. */
+export function shiftPayFactorsOf(table: FeeTable): ShiftPayFactors {
+  return table.shiftPay ?? bundledShiftPayFactors;
 }
 
 /** `2026-08-03` → `03/08/2026`. Đọc thẳng chuỗi, không qua múi giờ. */

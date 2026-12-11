@@ -1,4 +1,4 @@
-import { bundledConstructionNorms, bundledFeeTable, constructionNormsOf, formatFeeDate, parseFeeTable } from '@/core/fee-table';
+import { bundledConstructionNorms, bundledFeeTable, bundledShiftPayFactors, constructionNormsOf, formatFeeDate, parseFeeTable, shiftPayFactorsOf } from '@/core/fee-table';
 
 describe('bảng phí đóng gói sẵn', () => {
   it('có ba sàn và còn đánh dấu số minh họa', () => {
@@ -93,5 +93,33 @@ describe('định mức Dự toán sửa nhà (US-19)', () => {
     const table = parseFeeTable({ ...valid, construction });
     expect(table.construction).toBeUndefined();
     expect(constructionNormsOf(table)).toEqual(bundledConstructionNorms);
+  });
+});
+
+describe('hệ số Lương ca (US-20)', () => {
+  const valid = {
+    version: 2,
+    sample: true,
+    updatedAt: '2026-12-11',
+    platforms: [{ id: 'shopee', name: 'Shopee', fees: [] }],
+  };
+
+  it('bản đóng gói sẵn có hệ số minh họa theo Bộ luật Lao động 2019 và còn đánh dấu số minh họa', () => {
+    expect(bundledShiftPayFactors).toEqual({ sample: true, overtimeWeekday: 1.5, overtimeRestDay: 2, overtimeHoliday: 3, nightExtra: 0.3 });
+  });
+
+  it('bản tải về có hệ số mới thì dùng hệ số đó', () => {
+    const table = parseFeeTable({ ...valid, shiftPay: { ...bundledShiftPayFactors, nightExtra: 0.35, sample: false } });
+    expect(shiftPayFactorsOf(table)).toMatchObject({ nightExtra: 0.35, sample: false });
+  });
+
+  it.each([
+    ['thiếu mục hệ số', undefined],
+    ['hệ số âm', { ...bundledShiftPayFactors, overtimeWeekday: -1 }],
+    ['thiếu một hệ số', { overtimeWeekday: 1.5 }],
+  ])('%s thì vẫn đọc bảng phí và dùng hệ số đóng gói sẵn', (_, shiftPay) => {
+    const table = parseFeeTable({ ...valid, shiftPay });
+    expect(table.shiftPay).toBeUndefined();
+    expect(shiftPayFactorsOf(table)).toEqual(bundledShiftPayFactors);
   });
 });
