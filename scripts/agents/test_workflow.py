@@ -22,6 +22,7 @@ class FakeGitHub:
         self.state, self.sha, self.merged, self.force_conflict = None, None, False, False
         self.backlog, self.merge_calls = BACKLOG, []
         self.snapshot = good_snapshot()
+        self.large = False
 
     def request(self, method, endpoint, body=None):
         if "/contents/" in endpoint:
@@ -32,10 +33,16 @@ class FakeGitHub:
                 self.sha = str(int(self.sha or 0) + 1)
                 return {"content": {"sha": self.sha}}
             if "backlog.md" in endpoint:
-                return {"content": base64.b64encode(self.backlog.encode()).decode(), "sha": "backlog"}
+                return {"content": base64.b64encode(self.backlog.encode()).decode(), "encoding": "base64", "sha": "backlog"}
             if self.state is None:
                 raise ApiError(404, "not found")
-            return {"content": base64.b64encode(dump(self.state).encode()).decode(), "sha": self.sha}
+            if self.large:
+                # GitHub's contents API returns no content for files over 1 MB.
+                return {"content": "", "encoding": "none", "sha": self.sha}
+            return {"content": base64.b64encode(dump(self.state).encode()).decode(), "encoding": "base64", "sha": self.sha}
+        if "/git/blobs/" in endpoint:
+            assert endpoint.endswith("/" + str(self.sha))
+            return {"content": base64.b64encode(dump(self.state).encode()).decode(), "encoding": "base64"}
         if "/pulls/" in endpoint:
             if method == "PUT" and endpoint.endswith("/merge"):
                 self.merge_calls.append(body)
@@ -102,6 +109,11 @@ class WorkflowTests(unittest.TestCase):
         check = next(c for c in active['verification']['checks'] if c['id'] == 'android-build')
         check.update(status='deferred', defer_reason='platform_not_selected', reason='no host', method='build later', completion_condition='native build passes', deadline='before_release')
         self.assertFalse(evidence_gate(active, CONFIG, self.now)['ready'])
+
+    def test_state_over_contents_api_limit_is_read_through_blob(self):
+        active = self.flow.claim('next', 'owner')
+        self.api.large = True
+        self.assertEqual(self.flow.checkpoint('owner', {})['task'], active['task'])
 
     def test_claim_records_default_and_explicit_flatform(self):
         active = self.flow.claim('next', 'owner')

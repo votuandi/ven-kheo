@@ -269,6 +269,9 @@ class Workflow:
 
     def get_file(self, path, branch):
         value = self.api.request("GET", f"{self.repo}/contents/{path}?ref={quote(branch, safe='')}")
+        if value.get("encoding") != "base64":
+            # The contents API omits files over 1 MB (encoding "none"); the blob API serves up to 100 MB.
+            value = {**self.api.request("GET", f"{self.repo}/git/blobs/{value['sha']}"), "sha": value["sha"]}
         return base64.b64decode(value["content"]).decode("utf-8"), value["sha"]
 
     def read(self):
