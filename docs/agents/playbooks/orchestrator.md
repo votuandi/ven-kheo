@@ -41,6 +41,29 @@ owner: <OWNER>  flatform: android
 findings: <chỉ ở chế độ fix: dán nguyên mục findings của reviewer>
 ```
 
+## Khi chạy trong herdr
+
+Khi `HERDR_ENV=1` (phiên điều phối đang ở trong một pane herdr), worker và reviewer chạy thành phiên riêng trong pane riêng thay cho subagent trong tiến trình, để chủ dự án thấy và attach được từ danh sách agent của herdr. Vòng làm task giữ nguyên; chỉ cách giao việc và nhận kết quả đổi theo bảng dưới. Không có herdr thì dùng subagent như trên.
+
+```bash
+W=.agents/workflow-cache/<task-id>
+H="python3 scripts/agents/herdr_agent.py"
+```
+
+| Bước | Lệnh |
+| --- | --- |
+| 2. Giao worker | Ghi brief vào `$W/worker-brief.txt`, rồi `$H spawn --name vk-worker-<us> --role worker --brief-file $W/worker-brief.txt --result-file $W/worker-result.md` |
+| 3. Đọc kết quả | `$H wait --name vk-worker-<us> --result-file $W/worker-result.md`, chạy nền (worker có thể quá 10 phút); thông báo kết thúc mang kết quả |
+| 4. Review vòng N | `spawn --name vk-review-<us>-rN --role reviewer ... --result-file $W/review-rN.md`, rồi `wait` như trên |
+| 5. Sửa | Ghi brief `fix` vào `$W/fix-rN.txt`, `$H send --name vk-worker-<us> --text-file $W/fix-rN.txt --result-file $W/worker-result-rN.md`, rồi `wait` |
+| 9. Đóng | `$H close --name <tên>` cho reviewer khi có verdict, cho worker khi task kết thúc hoặc dừng |
+
+- `<us>` viết thường, ví dụ `us-24`. Helper chỉ đóng pane có tên bắt đầu bằng `vk-`, tức pane do runner tạo.
+- Agent chạy với `--agent story-worker|story-reviewer --permission-mode auto` (Claude Code); Codex nhận lời dặn đọc `.codex/agents/<vai>.toml`. Thêm `--kind codex` khi phiên điều phối là Codex.
+- `wait` trả mã 0 và nội dung tệp kết quả, hoặc JSON: `blocked_ui` (mã 2: agent đang chờ duyệt hay hỏi; chủ dự án trả lời trong pane đó, điều phối không tự gửi phím), `no_result` (mã 4: agent dừng mà chưa ghi tệp; `send` nhắc ghi tệp một lần, lặp lại thì dừng như bước 3), `timeout` (mã 3).
+- Điều phối vẫn không đọc pane của agent (`agent read`); chỉ đọc tệp kết quả, đúng như quy tắc đọc ở trên.
+- Đặt tiêu đề pane điều phối theo bước đang chạy: `herdr pane report-metadata "$HERDR_PANE_ID" --source venkheo-runner --title "US-24 <tên> · <bước>"`.
+
 ## Lease khi subagent chạy lâu
 
 Lease 30 phút. Worker gia hạn qua mỗi `checkpoint` và `heartbeat` trước lệnh dài. Điều phối chạy `heartbeat --brief` trước khi giao việc, sau khi nhận kết quả, và trước `merge`. Mất lease (lệnh báo không còn lease) thì dừng ghi, chạy `status --brief`, không giành lại khi lease của phiên khác còn hạn.
