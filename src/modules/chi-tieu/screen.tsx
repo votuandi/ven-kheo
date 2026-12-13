@@ -9,7 +9,6 @@ import { Button } from '@/components/button';
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
-import { LiquidGlassView } from '@/components/liquid-glass';
 import { ModuleBackdrop } from '@/components/module-backdrop';
 import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
@@ -257,39 +256,26 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                 }}
               />
             </View>
-            <LiquidGlassView variant="card" radius={theme.radius.button} contentStyle={{ backgroundColor: theme.colors.primaryTint }}>
-              <Pressable
-                testID="chi-tieu-open-taxonomy"
-                accessibilityRole="button"
-                onPress={() => setTaxonomyOpen(true)}
-                style={[
-                  styles.secondaryBtn,
-                  {
-                    paddingHorizontal: theme.space.md,
-                    minHeight: theme.size.primaryButtonHeight,
-                  },
-                ]}
-              >
-                <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>
-                  {t('modules.chi-tieu.actions.manageTaxonomy')}
-                </Text>
-              </Pressable>
-            </LiquidGlassView>
+            <Button
+              testID="chi-tieu-open-taxonomy"
+              variant="outline"
+              label={t('modules.chi-tieu.actions.manageTaxonomy')}
+              onPress={() => setTaxonomyOpen(true)}
+            />
           </View>
 
           {book.categories.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.xs }}>
-              <FilterChip
-                testID="chi-tieu-filter-cat-all"
-                label={t('modules.chi-tieu.filter.allCategories')}
-                selected={filterCat === null}
-                onPress={() => setFilterCat(null)}
-              />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: theme.space.xs + 2, paddingVertical: theme.space.xs }}
+            >
               {book.categories.map((cat) => (
                 <FilterChip
                   key={cat.id}
                   testID={`chi-tieu-filter-cat-${cat.id}`}
                   label={cat.name}
+                  accent="green"
                   selected={filterCat === cat.id}
                   onPress={() => setFilterCat(filterCat === cat.id ? null : cat.id)}
                 />
@@ -298,18 +284,17 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
           ) : null}
 
           {book.tags.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.xs }}>
-              <FilterChip
-                testID="chi-tieu-filter-tag-all"
-                label={t('modules.chi-tieu.filter.allTags')}
-                selected={filterTag === null}
-                onPress={() => setFilterTag(null)}
-              />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: theme.space.xs + 2, paddingVertical: theme.space.xs }}
+            >
               {book.tags.map((tag) => (
                 <FilterChip
                   key={tag.id}
                   testID={`chi-tieu-filter-tag-${tag.id}`}
                   label={tag.name}
+                  accent="gold"
                   selected={filterTag === tag.id}
                   onPress={() => setFilterTag(filterTag === tag.id ? null : tag.id)}
                 />

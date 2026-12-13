@@ -1,14 +1,37 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Platform, Pressable, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fontFamilies, useTheme } from '@/theme';
 
-type Props = { label: string; selected: boolean; onPress: () => void; testID: string };
+export type FilterChipAccent = 'blue' | 'green' | 'gold';
 
-/** Một chip lọc Liquid Glass nổi khối trong suốt: đang chọn đổi sắc xanh dương nổi khối, còn lại kính mờ vát sáng 4 cạnh. */
-export function FilterChip({ label, selected, onPress, testID }: Props) {
+type Props = {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  testID: string;
+  /** Tông màu chủ đề khi chọn (xanh dương, xanh lá, vàng cam đồng tiền) để phân biệt khi có nhiều hàng chip liên tiếp. */
+  accent?: FilterChipAccent;
+};
+
+/** Một chip lọc Liquid Glass nổi khối trong suốt: viền bắt sáng mảnh tự nhiên, không đổ bóng gắt. */
+export function FilterChip({ label, selected, onPress, testID, accent = 'blue' }: Props) {
   const theme = useTheme();
+  const activeBg =
+    accent === 'green'
+      ? theme.colors.freshAccent
+      : accent === 'gold'
+        ? theme.colors.gold
+        : theme.colors.primarySurface;
+  const activeText = accent === 'gold' ? theme.colors.text : theme.colors.onPrimary;
+  const idleSideRim =
+    accent === 'green'
+      ? theme.colors.freshAccentTint
+      : accent === 'gold'
+        ? theme.colors.goldTint
+        : theme.liquidGlass.sideRimColor;
+
   return (
     <Pressable
       testID={testID}
@@ -19,25 +42,25 @@ export function FilterChip({ label, selected, onPress, testID }: Props) {
       style={({ pressed }) => [
         styles.chip,
         {
-          minHeight: theme.size.touchMin,
+          minHeight: theme.size.touchMin - 4,
           paddingHorizontal: theme.space.md + 4,
           borderRadius: theme.radius.pill,
           borderWidth: theme.liquidGlass.rimWidth,
         },
         selected
           ? {
-              backgroundColor: theme.colors.primarySurface,
+              backgroundColor: activeBg,
               borderTopColor: theme.liquidGlass.rimColor,
               borderLeftColor: theme.liquidGlass.sideRimColor,
               borderRightColor: theme.liquidGlass.sideRimColor,
               borderBottomColor: theme.liquidGlass.bottomRimColor,
-              boxShadow: theme.liquidGlass.pillSelectedShadow,
+              boxShadow: theme.liquidGlass.pillShadow,
             }
           : {
               backgroundColor: theme.liquidGlass.pillFill,
               borderTopColor: theme.liquidGlass.rimColor,
-              borderLeftColor: theme.liquidGlass.sideRimColor,
-              borderRightColor: theme.liquidGlass.sideRimColor,
+              borderLeftColor: idleSideRim,
+              borderRightColor: idleSideRim,
               borderBottomColor: theme.liquidGlass.bottomRimColor,
               boxShadow: theme.liquidGlass.pillShadow,
             },
@@ -49,23 +72,20 @@ export function FilterChip({ label, selected, onPress, testID }: Props) {
       ) : null}
       <LinearGradient
         colors={[...theme.liquidGlass.sheenColors]}
-        locations={[0, 0.48, 1]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        colors={[...theme.liquidGlass.topReflectColors]}
+        locations={[0, 0.45, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         pointerEvents="none"
-        style={styles.topReflect}
+        style={StyleSheet.absoluteFill}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.topGleam, { backgroundColor: theme.liquidGlass.rimColor }]}
       />
       <Text
         style={[
           theme.type.notice,
-          { fontFamily: fontFamilies[selected ? 600 : 500], color: selected ? theme.colors.onPrimary : theme.colors.text },
+          { fontFamily: fontFamilies[selected ? 600 : 500], color: selected ? activeText : theme.colors.text },
         ]}
       >
         {label}
@@ -76,6 +96,6 @@ export function FilterChip({ label, selected, onPress, testID }: Props) {
 
 const styles = StyleSheet.create({
   chip: { justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 14 },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.96 }] },
+  topGleam: { position: 'absolute', top: 0, left: 12, right: 12, height: 1, opacity: 0.65 },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });

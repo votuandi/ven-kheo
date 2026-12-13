@@ -15,8 +15,8 @@ export type LiquidGlassSegmentedControlProps = {
   accessibilityLabel?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
-  /** Chế độ tông nút đang chọn: mặc định xanh dương chủ đạo, hoặc vàng cam đồng tiền. */
-  accent?: 'primary' | 'gold';
+  /** Chế độ tông nút đang chọn: xanh dương (mặc định), xanh lá hoặc vàng cam đồng tiền. */
+  accent?: 'primary' | 'green' | 'gold';
   /** Giữ tương thích drop-in với @expo/ui SegmentedControl. */
   appearance?: 'light' | 'dark';
   tintColor?: string;
@@ -27,7 +27,7 @@ export type LiquidGlassSegmentedControlProps = {
 
 /**
  * Thanh chọn phân đoạn / radio group Liquid Glass trong suốt nổi khối 3D (tham khảo luna-calendar):
- * vỏ kính mờ vát sáng 4 cạnh, mục đang chọn nổi khối có ánh kính phản chiếu và chữ đậm sắc nét.
+ * vỏ kính mờ vát sáng 4 cạnh, mục đang chọn nổi khối tự nhiên với đường viền bắt sáng mảnh phía trên.
  * Giữ tương thích hoàn toàn props `values` / `selectedIndex` / `onChange` / `onValueChange`.
  */
 export function LiquidGlassSegmentedControl({
@@ -42,7 +42,12 @@ export function LiquidGlassSegmentedControl({
   accent = 'primary',
 }: LiquidGlassSegmentedControlProps) {
   const theme = useTheme();
-  const activeBg = accent === 'gold' ? theme.colors.gold : theme.colors.primarySurface;
+  const activeBg =
+    accent === 'gold'
+      ? theme.colors.gold
+      : accent === 'green'
+        ? theme.colors.freshAccent
+        : theme.colors.primarySurface;
   const activeText = accent === 'gold' ? theme.colors.text : theme.colors.onPrimary;
 
   return (
@@ -79,8 +84,8 @@ export function LiquidGlassSegmentedControl({
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
           locations={[0, 0.48, 1]}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
@@ -105,7 +110,7 @@ export function LiquidGlassSegmentedControl({
                   styles.segment,
                   {
                     borderRadius: theme.radius.pill,
-                    opacity: disabled ? 0.45 : pressed ? 0.84 : 1,
+                    opacity: disabled ? 0.45 : pressed ? 0.86 : 1,
                     transform: [{ scale: pressed && !disabled ? 0.97 : 1 }],
                   },
                 ]}
@@ -124,23 +129,17 @@ export function LiquidGlassSegmentedControl({
                         borderLeftColor: theme.liquidGlass.sideRimColor,
                         borderRightColor: theme.liquidGlass.sideRimColor,
                         borderBottomColor: theme.liquidGlass.bottomRimColor,
-                        boxShadow: theme.liquidGlass.pillSelectedShadow,
                       },
                     ]}
                   >
                     <LinearGradient
                       colors={[...theme.liquidGlass.sheenColors]}
-                      locations={[0, 0.5, 1]}
-                      start={{ x: 0.1, y: 0 }}
-                      end={{ x: 0.9, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                    <LinearGradient
-                      colors={[...theme.liquidGlass.topReflectColors]}
+                      locations={[0, 0.45, 1]}
                       start={{ x: 0.5, y: 0 }}
                       end={{ x: 0.5, y: 1 }}
-                      style={styles.activeReflect}
+                      style={StyleSheet.absoluteFill}
                     />
+                    <View style={[styles.activeTopGleam, { backgroundColor: theme.liquidGlass.rimColor }]} />
                   </View>
                 ) : null}
                 <Text
@@ -199,11 +198,12 @@ const styles = StyleSheet.create({
   activePill: {
     overflow: 'hidden',
   },
-  activeReflect: {
+  activeTopGleam: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
-    height: 14,
+    left: 12,
+    right: 12,
+    height: 1,
+    opacity: 0.65,
   },
 });

@@ -115,6 +115,7 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
         <SegmentedControl
           testID="lai-vay-kind"
           accessibilityLabel={t(`${COPY}.kindPicker`)}
+          accent={state.b ? 'green' : 'primary'}
           values={loanKinds.map((k) => t(`${COPY}.kinds.${k}`))}
           selectedIndex={loanKinds.indexOf(form.kind)}
           onChange={(event) => {

@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Platform, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme, type Theme } from '@/theme';
 
@@ -33,7 +33,7 @@ function variantStyle(theme: Theme, variant: ButtonVariant) {
           borderLeftColor: theme.liquidGlass.sideRimColor,
           borderRightColor: theme.liquidGlass.sideRimColor,
           borderBottomColor: theme.liquidGlass.bottomRimColor,
-          boxShadow: theme.elevation.raised,
+          boxShadow: theme.liquidGlass.pillSelectedShadow,
         },
         text: { ...theme.type.buttonLarge, color: theme.colors.onPrimary },
         ripple: theme.colors.primaryDeep,
@@ -115,18 +115,15 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
       ) : null}
       <LinearGradient
         colors={[...theme.liquidGlass.sheenColors]}
-        locations={[0, 0.48, 1]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
-      <LinearGradient
-        colors={[...theme.liquidGlass.topReflectColors]}
+        locations={[0, 0.45, 1]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
         pointerEvents="none"
-        style={styles.topReflect}
+        style={StyleSheet.absoluteFill}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.topEdgeGleam, { backgroundColor: theme.liquidGlass.rimColor }]}
       />
       <Text style={[v.text, styles.label]} numberOfLines={1}>
         {label}
@@ -137,8 +134,8 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
 
 const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' },
-  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 16 },
+  topEdgeGleam: { position: 'absolute', top: 0, left: 14, right: 14, height: 1, opacity: 0.65 },
   label: { textAlign: 'center' },
-  pressed: { opacity: 0.86, transform: [{ scale: 0.97 }] },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
   disabled: { opacity: 0.5 },
 });
