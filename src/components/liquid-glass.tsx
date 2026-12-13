@@ -48,7 +48,12 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
           ? theme.liquidGlass.pillShadow
           : theme.liquidGlass.cardShadow;
 
-  const baseFill = variant === 'dock' ? theme.tabBar.dockFill : theme.liquidGlass.cardFill;
+  const baseFill =
+    variant === 'dock'
+      ? theme.tabBar.dockFill
+      : variant === 'pill'
+        ? theme.liquidGlass.pillFill
+        : theme.liquidGlass.cardFill;
 
   return (
     <View

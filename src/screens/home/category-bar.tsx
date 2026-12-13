@@ -1,5 +1,3 @@
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
@@ -25,42 +23,23 @@ type Props = {
 };
 
 /**
- * Layer 2 — Dải nút phân loại tính năng nằm đè lên Layer 1 với nền kính mờ phía sau.
- * Không có nút "Tất cả": mặc định không chọn gì (hiện tất cả), chạm một nhóm để lọc,
- * chạm lại chính nhóm đó để bỏ chọn và hiện lại tất cả.
+ * Layer 2 — Các nút phân loại trong suốt nổi khối phong cách Clear Liquid Glass iOS 27,
+ * nổi trực tiếp trên Layer 1 (không có dải nền mờ bọc phía sau).
+ * Mặc định không chọn nhóm nào (hiện tất cả); chạm lại nhóm đang chọn để bỏ lọc.
  */
 export function CategoryBar({ selected, onSelect }: Props) {
   const theme = useTheme();
 
   return (
-    <View
-      testID="home-category-bar"
-      style={[
-        styles.band,
-        {
-          backgroundColor: theme.liquidGlass.categoryBandFill,
-          borderTopColor: theme.liquidGlass.rimColor,
-          borderTopWidth: StyleSheet.hairlineWidth,
-        },
-      ]}
-    >
-      <BlurView intensity={theme.liquidGlass.blurPill} tint="light" style={StyleSheet.absoluteFill} />
-      <LinearGradient
-        colors={[theme.colors.glassSpecularTop, theme.colors.glassSpecularMid, theme.colors.glassSpecularBottom]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        pointerEvents="none"
-        style={StyleSheet.absoluteFill}
-      />
-
+    <View testID="home-category-bar" pointerEvents="box-none">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityLabel={t('home.categories.filterLabel')}
         contentContainerStyle={{
           paddingHorizontal: theme.space.screenX,
-          gap: theme.space.sm,
-          paddingVertical: theme.space.sm + 2,
+          gap: theme.space.sm + 2,
+          paddingVertical: theme.space.sm,
         }}
       >
         {tradeIds.map((tradeId) => {
@@ -76,7 +55,7 @@ export function CategoryBar({ selected, onSelect }: Props) {
               accessibilityState={{ selected: active }}
               accessibilityLabel={label}
               onPress={() => onSelect(active ? null : tradeId)}
-              style={({ pressed }) => [pressed ? { opacity: 0.86, transform: [{ scale: 0.97 }] } : null]}
+              style={({ pressed }) => [pressed ? { opacity: 0.86, transform: [{ scale: 0.96 }] } : null]}
             >
               {active ? (
                 <View
@@ -86,9 +65,9 @@ export function CategoryBar({ selected, onSelect }: Props) {
                       borderRadius: theme.radius.pill,
                       backgroundColor: theme.colors.primary,
                       borderColor: theme.liquidGlass.rimColor,
-                      borderWidth: 1.25,
-                      minHeight: theme.size.touchMin - 4,
-                      paddingHorizontal: theme.space.md + 2,
+                      borderWidth: 1.5,
+                      minHeight: theme.size.touchMin - 2,
+                      paddingHorizontal: theme.space.md + 4,
                       gap: theme.space.xs + 2,
                       boxShadow: theme.elevation.raised,
                     },
@@ -107,8 +86,8 @@ export function CategoryBar({ selected, onSelect }: Props) {
                   contentStyle={[
                     styles.chipInner,
                     {
-                      minHeight: theme.size.touchMin - 4,
-                      paddingHorizontal: theme.space.md + 2,
+                      minHeight: theme.size.touchMin - 2,
+                      paddingHorizontal: theme.space.md + 4,
                       gap: theme.space.xs + 2,
                     },
                   ]}
@@ -130,9 +109,6 @@ export function CategoryBar({ selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  band: {
-    overflow: 'hidden',
-  },
   chipInner: {
     flexDirection: 'row',
     alignItems: 'center',

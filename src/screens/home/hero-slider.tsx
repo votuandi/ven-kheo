@@ -118,35 +118,26 @@ export function HeroSlider({
         onMomentumScrollEnd={handleScrollEnd}
         testID="home-hero-pager"
       >
-        {/* SLIDE 1: HELLO + SHOE & SÂU (FULL-WIDTH) */}
+        {/* SLIDE 1: HELLO + SHOE (CẦM ĐỒNG TIỀN) & SÂU (CẦM MÁY TÍNH) FULL-BLEED */}
         <View testID="hero-slide-hello" style={{ width: slideWidth, height: heroHeight }}>
-          <LinearGradient
-            colors={[...theme.gradients.helloHero]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.heroInner}
-          >
+          <View style={styles.heroInner}>
+            <Image
+              source={HERO_HELLO}
+              resizeMode="cover"
+              style={{
+                position: 'absolute',
+                top: -28,
+                left: 0,
+                width: slideWidth,
+                height: heroHeight + 28,
+              }}
+            />
             <View
-              style={[
-                styles.topHeader,
-                { paddingHorizontal: theme.space.screenX, paddingTop: topInset },
-              ]}
+              style={{
+                paddingHorizontal: theme.space.screenX,
+                paddingTop: topInset + theme.space.sm,
+              }}
             >
-              <LiquidGlassView
-                variant="pill"
-                contentStyle={[
-                  styles.brandPill,
-                  { paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 1, gap: theme.space.xs + 2 },
-                ]}
-              >
-                <View style={[styles.freshDot, { backgroundColor: theme.colors.freshAccent }]} />
-                <Text testID="app-title" style={[theme.type.brand, { color: theme.colors.freshAccent }]}>
-                  {t('app.name')}
-                </Text>
-              </LiquidGlassView>
-            </View>
-
-            <View style={{ paddingHorizontal: theme.space.screenX, gap: theme.space.xs, marginTop: theme.space.md }}>
               <Text
                 accessibilityRole="header"
                 testID="hero-hello-greeting"
@@ -154,15 +145,8 @@ export function HeroSlider({
               >
                 {t('home.hero.helloGreeting', { name: displayName })}
               </Text>
-              <Text style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-                {t('home.hero.helloSub')}
-              </Text>
             </View>
-
-            <View style={[styles.helloArtStage, { marginTop: theme.space.sm }]}>
-              <Image source={HERO_HELLO} resizeMode="cover" style={styles.helloArt} />
-            </View>
-          </LinearGradient>
+          </View>
         </View>
 
         {/* SLIDE 2: DASHBOARD QUẢN LÝ CHI TIÊU + SÂU (FULL-WIDTH) */}
@@ -416,11 +400,6 @@ export function HeroSlider({
 const styles = StyleSheet.create({
   container: { width: '100%', position: 'relative' },
   heroInner: { flex: 1 },
-  topHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brandPill: { flexDirection: 'row', alignItems: 'center' },
-  freshDot: { width: 8, height: 8, borderRadius: 4 },
-  helloArtStage: { flex: 1, overflow: 'hidden' },
-  helloArt: { width: '100%', height: '100%' },
   expenseHeader: { flexDirection: 'row', alignItems: 'center' },
   mascotAvatarWrap: { width: 68, height: 68, borderRadius: 22, borderWidth: 2, overflow: 'hidden' },
   mascotAvatar: { width: '100%', height: '100%' },

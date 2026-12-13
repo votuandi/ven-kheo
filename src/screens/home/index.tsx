@@ -165,7 +165,7 @@ export function Home() {
             ]}
           >
             <LinearGradient
-              colors={[...theme.gradients.canvas]}
+              colors={[...theme.gradients.helloHero]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               pointerEvents="none"
@@ -196,18 +196,20 @@ export function Home() {
             ) : null}
 
             {filteredModules !== null ? (
-              section(
-                t('home.bentoTitle'),
-                'home-bento',
-                <BentoGrid items={filteredModules} onOpen={openModule} testIDPrefix="module-tile" />,
-              )
+              <View
+                testID="home-bento"
+                style={{ marginTop: theme.space.md, paddingHorizontal: theme.space.screenX }}
+              >
+                <BentoGrid items={filteredModules} onOpen={openModule} testIDPrefix="module-tile" />
+              </View>
             ) : (
               <>
-                {section(
-                  t('home.bentoTitle'),
-                  'home-bento',
-                  <BentoGrid items={yours} onOpen={openModule} testIDPrefix="module-tile" />,
-                )}
+                <View
+                  testID="home-bento"
+                  style={{ marginTop: theme.space.md, paddingHorizontal: theme.space.screenX }}
+                >
+                  <BentoGrid items={yours} onOpen={openModule} testIDPrefix="module-tile" />
+                </View>
                 {explore.length > 0
                   ? section(
                       t('home.explore'),

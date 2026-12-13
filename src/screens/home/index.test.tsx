@@ -62,7 +62,8 @@ describe('Trang chủ Liquid Glass', () => {
     expect(screen.getByTestId('hero-expense-donut')).toBeOnTheScreen();
     expect(screen.getByTestId('hero-piggy-question')).toHaveTextContent('Hôm nay bạn tiết kiệm được bao nhiêu?');
     expect(screen.getByTestId('hero-piggy-deposit-btn')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: 'Tiện ích' })).toBeOnTheScreen();
+    expect(screen.queryByRole('header', { name: 'Tiện ích' })).toBeNull();
+    expect(screen.queryByTestId('app-title')).toBeNull();
     expect(screen.getByRole('header', { name: 'Gần đây' })).toBeOnTheScreen();
   });
 
