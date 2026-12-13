@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/core/i18n';
@@ -18,15 +18,39 @@ type Props = {
 
 /**
  * Tấm trượt Liquid Glass từ đáy màn cho thao tác ngắn (đặt tên, chọn thao tác trên bản ghi).
- * Bàn phím đẩy tấm lên để ô nhập luôn thấy được.
+ * Bàn phím đẩy tấm lên và co chiều cao tối đa theo vùng trống còn lại để ô nhập luôn thấy rõ
+ * trên cả iOS lẫn Android (kể cả Modal trong suốt edge-to-edge).
  */
 export function Sheet({ visible, onClose, title, children, testID }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    if (!visible || Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates?.height ?? 0);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [visible]);
+
+  const activeKeyboardHeight = visible && Platform.OS === 'android' ? keyboardHeight : 0;
+  const topClearance = Math.max(insets.top, theme.space.lg) + theme.space.md;
+  const maxPanelHeight = Math.max(240, windowHeight - activeKeyboardHeight - topClearance);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={[styles.root, activeKeyboardHeight > 0 ? { paddingBottom: activeKeyboardHeight } : null]}
+      >
         <Pressable
           testID={testID ? `${testID}-backdrop` : undefined}
           accessibilityRole="button"
@@ -40,6 +64,7 @@ export function Sheet({ visible, onClose, title, children, testID }: Props) {
           style={[
             styles.panel,
             {
+              maxHeight: maxPanelHeight,
               backgroundColor: theme.liquidGlass.sheetFill,
               borderTopLeftRadius: theme.radius.resultPanelTop,
               borderTopRightRadius: theme.radius.resultPanelTop,
@@ -51,7 +76,7 @@ export function Sheet({ visible, onClose, title, children, testID }: Props) {
               borderRightColor: theme.liquidGlass.sideRimColor,
               paddingHorizontal: theme.space.screenX,
               paddingTop: theme.space.sm,
-              paddingBottom: Math.max(theme.space.xl, insets.bottom + theme.space.md),
+              paddingBottom: activeKeyboardHeight > 0 ? theme.space.md : Math.max(theme.space.xl, insets.bottom + theme.space.md),
               gap: theme.space.md,
               boxShadow: theme.liquidGlass.sheetShadow,
             },
