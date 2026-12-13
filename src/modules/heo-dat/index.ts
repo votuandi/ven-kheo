@@ -9,6 +9,7 @@ export const heoDat: ModuleDefinition = {
   title: 'modules.heo-dat.title',
   summary: 'modules.heo-dat.summary',
   icon: { ios: 'banknote', android: 'savings' },
+  tone: 'gold',
   trades: ['lam-ca'],
   status: 'available',
   Screen: HeoDatScreen,

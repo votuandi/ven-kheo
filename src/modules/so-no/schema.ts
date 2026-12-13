@@ -28,6 +28,8 @@ export type Entry = {
   note: string;
   /** Ngày ghi, mili giây. */
   at: number;
+  /** Mốc ngày giờ hẹn thông báo nhắc đòi nợ / nhắc trả nợ (mili giây), nếu có. */
+  reminderAt?: number;
 };
 
 export type Book = { people: readonly Person[]; entries: readonly Entry[] };

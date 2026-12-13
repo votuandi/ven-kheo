@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -6,6 +7,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -42,6 +45,7 @@ export function GiaCongScreen({ recordId }: ModuleScreenProps) {
   const state: GiaCongState = { texts, projectName };
   const result = computeGiaCong(texts);
   const phase = phaseOf(texts, result);
+  const mascotMood: MascotMood = phase === 'invalid-hours' ? 'negative' : phase === 'ready' ? 'positive' : 'default';
   const inputsKey = JSON.stringify(toRecordInputs(state));
   const [savedKey, setSavedKey] = useState(() => (opened ? JSON.stringify(toRecordInputs(opened.state)) : null));
 
@@ -93,13 +97,21 @@ export function GiaCongScreen({ recordId }: ModuleScreenProps) {
     : undefined;
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="shoe"
+          motion="wave"
+          mood={mascotMood}
+          title={t('modules.gia-cong.title')}
+          subtitle={t('modules.gia-cong.summary')}
+        />
         <GroupLabel>{t('modules.gia-cong.month.label')}</GroupLabel>
         <GlassCard separated testID="gia-cong-month">
           {MONTH_FIELDS.map(row)}
@@ -184,17 +196,41 @@ function ResultBlock({ phase, result, texts, bottomInset, saved, onSave, onQuote
     <View
       testID="gia-cong-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.panel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {phase === 'ready' && hourlyRate !== null ? (
         <>
           <View style={{ gap: theme.space.xxs }}>
@@ -248,15 +284,37 @@ function Tile({ label, value, note, tone, testID }: TileProps) {
       testID={testID}
       style={[
         styles.grow,
+        styles.tile,
         {
           backgroundColor: gold ? theme.colors.gold : theme.glass.onPrimaryFill,
           borderRadius: theme.radius.card,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          borderBottomColor: theme.liquidGlass.bottomRimColor,
           paddingHorizontal: theme.space.cardX,
           paddingVertical: theme.space.md,
           gap: theme.space.xxs,
+          boxShadow: theme.liquidGlass.pillShadow,
         },
       ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.48, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       <Text style={[theme.type.caption, { color: soft }]}>{label}</Text>
       <Text
         testID={`${testID}-value`}
@@ -277,6 +335,9 @@ function Tile({ label, value, note, tone, testID }: TileProps) {
 
 const styles = StyleSheet.create({
   grow: { flex: 1 },
+  panel: { overflow: 'hidden', position: 'relative' },
+  tile: { overflow: 'hidden', position: 'relative' },
+  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 18 },
   row: { flexDirection: 'row', alignItems: 'center' },
   stretch: { alignItems: 'stretch' },
   number: { fontVariant: ['tabular-nums'] },

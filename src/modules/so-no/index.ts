@@ -9,6 +9,7 @@ export const soNo: ModuleDefinition = {
   title: 'modules.so-no.title',
   summary: 'modules.so-no.summary',
   icon: { ios: 'book.closed', android: 'menu_book' },
+  tone: 'green',
   trades: ['ban-hang', 'quan-an'],
   status: 'available',
   Screen: SoNoScreen,

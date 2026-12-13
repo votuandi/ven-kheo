@@ -128,4 +128,41 @@ describe('Quản lý chi tiêu', () => {
     expect(byId('chi-tieu-period-label')).toHaveTextContent('2025');
     expect(byId('chi-tieu-dash-total')).toHaveTextContent('1.000.000 đ');
   });
+
+  it('bộ lọc nhóm và tag: không có nút Mọi nhóm/Mọi tag, mặc định không chọn (hiện tất cả), chạm lại để bỏ chọn', async () => {
+    const seeded: ExpenseBook = {
+      categories: [
+        { id: 'c1', name: 'Ăn uống' },
+        { id: 'c2', name: 'Đi lại' },
+      ],
+      tags: [{ id: 't1', name: 'Cần thiết' }],
+      items: [
+        { id: 'i1', title: 'Ăn sáng', amount: 50000, categoryId: 'c1', tagIds: ['t1'], note: '', location: '', at: NOW },
+        { id: 'i2', title: 'Đổ xăng', amount: 100000, categoryId: 'c2', tagIds: [], note: '', location: '', at: NOW - 1000 },
+      ],
+    };
+
+    await open(seeded);
+    expect(screen.queryByTestId('chi-tieu-filter-cat-all')).toBeNull();
+    expect(screen.queryByTestId('chi-tieu-filter-tag-all')).toBeNull();
+    expect(byId('chi-tieu-item-i1')).toBeTruthy();
+    expect(byId('chi-tieu-item-i2')).toBeTruthy();
+
+    await userEvent.press(byId('chi-tieu-filter-cat-c1'));
+    expect(byId('chi-tieu-item-i1')).toBeTruthy();
+    expect(screen.queryByTestId('chi-tieu-item-i2')).toBeNull();
+
+    // Chạm lại nhóm đang chọn để bỏ lọc -> hiện lại tất cả
+    await userEvent.press(byId('chi-tieu-filter-cat-c1'));
+    expect(byId('chi-tieu-item-i1')).toBeTruthy();
+    expect(byId('chi-tieu-item-i2')).toBeTruthy();
+
+    await userEvent.press(byId('chi-tieu-filter-tag-t1'));
+    expect(byId('chi-tieu-item-i1')).toBeTruthy();
+    expect(screen.queryByTestId('chi-tieu-item-i2')).toBeNull();
+
+    // Chạm lại tag đang chọn để bỏ lọc -> hiện lại tất cả
+    await userEvent.press(byId('chi-tieu-filter-tag-t1'));
+    expect(byId('chi-tieu-item-i2')).toBeTruthy();
+  });
 });

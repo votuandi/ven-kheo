@@ -1,10 +1,12 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { t } from '@/core/i18n';
 import { formatDecimalTyping, formatMoney, formatMoneyInput, formatPercent, parseDecimalInput, QUANTITY_INPUT } from '@/core/money';
 import { useServices } from '@/core/services';
@@ -48,14 +50,24 @@ export function SoGiaScreen() {
   const add = () => setState((prev) => (prev.options.length >= MAX_OPTIONS ? prev : { ...prev, options: [...prev.options, emptyOption(prev.dimension)] }));
   const remove = (index: number) => setState((prev) => ({ ...prev, options: prev.options.filter((_, i) => i !== index) }));
 
+  const mascotMood: MascotMood = result.cheaperIndex !== null ? 'positive' : 'default';
+
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="sau"
+          motion="wave"
+          mood={mascotMood}
+          title={t(`${COPY}.title`)}
+          subtitle={t(`${COPY}.summary`)}
+        />
         <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t(`${COPY}.intro`)}</Text>
         <SegmentedControl
           testID="so-gia-dimension"
@@ -95,9 +107,11 @@ export function SoGiaScreen() {
               {
                 minHeight: theme.size.touchMin + 4,
                 borderRadius: theme.radius.button,
+                backgroundColor: theme.liquidGlass.pillFill,
                 borderWidth: 1.5,
                 borderStyle: 'dashed',
                 borderColor: theme.colors.primaryTint,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -244,11 +258,17 @@ function ResultBlock({ result, state, bottomInset }: ResultProps) {
         backgroundColor: theme.colors.primarySurface,
         borderTopLeftRadius: theme.radius.resultPanelTop,
         borderTopRightRadius: theme.radius.resultPanelTop,
+        borderTopWidth: theme.liquidGlass.rimWidth,
+        borderLeftWidth: theme.liquidGlass.rimWidth,
+        borderRightWidth: theme.liquidGlass.rimWidth,
+        borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+        borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+        borderRightColor: theme.liquidGlass.pillSelectedBorder,
         paddingHorizontal: theme.space.xl,
         paddingTop: theme.space.lg + 2,
         paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
         gap: theme.space.sm + 2,
-        boxShadow: theme.elevation.raised,
+        boxShadow: theme.liquidGlass.heroShadow,
       }}
     >
       <Text style={[theme.type.resultLabel, muted]}>{t(`${COPY}.result.label`)}</Text>

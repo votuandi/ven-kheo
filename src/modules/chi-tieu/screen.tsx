@@ -1,6 +1,6 @@
 // Màn chính Quản lý chi tiêu: chuyển đổi giữa danh sách Khoản chi (lọc nhóm/tag, thêm/sửa/xóa)
 // và Dashboard thống kê, so sánh, đối chiếu (ngày, tuần, tháng, quý, năm).
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +8,9 @@ import { Button } from '@/components/button';
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
@@ -148,11 +151,20 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
     t('modules.chi-tieu.uncategorized'),
   );
 
+  const mascotMood: MascotMood =
+    monthSummary.previousTotal > 0 && monthSummary.delta > 0
+      ? 'negative'
+      : monthSummary.count > 0
+        ? 'positive'
+        : 'default';
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <View style={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.sm }}>
         <SegmentedControl
           testID="chi-tieu-tabs"
+          accent="green"
           values={[t('modules.chi-tieu.tabs.list'), t('modules.chi-tieu.tabs.dashboard')]}
           selectedIndex={tabs.indexOf(tab)}
           onChange={(event) => {
@@ -183,32 +195,31 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
             gap: theme.space.lg,
           }}
         >
-          <View
-            style={[
-              styles.summaryCard,
-              {
-                backgroundColor: theme.colors.primarySurface,
-                borderRadius: theme.radius.card,
-                padding: theme.space.lg,
-                gap: theme.space.xs,
-              },
-            ]}
-          >
-            <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>
+          <ModuleMascotBanner
+            mascot="sau"
+            motion="calc"
+            mood={mascotMood}
+            title={t('modules.chi-tieu.title')}
+            subtitle={t('modules.chi-tieu.summary')}
+          />
+
+          <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
+            <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>
               {t('modules.chi-tieu.list.monthTotalLabel', { month: monthSummary.label })}
             </Text>
-            <Text testID="chi-tieu-month-total" style={[theme.type.display, { color: theme.colors.onPrimary }]}>
+            <Text testID="chi-tieu-month-total" style={[theme.type.display, { color: theme.colors.tealText }]}>
               {formatMoney(monthSummary.total)}
             </Text>
-            <Text style={[theme.type.caption, { color: theme.colors.onPrimaryMuted }]}>
+            <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
               {t('modules.chi-tieu.list.monthSummary', { count: monthSummary.count })}
             </Text>
-          </View>
+          </LiquidGlassView>
 
           <View style={[styles.actionRow, { gap: theme.space.sm }]}>
             <View style={styles.grow}>
               <Button
                 testID="chi-tieu-add-expense"
+                tone="green"
                 label={t('modules.chi-tieu.actions.addExpense')}
                 onPress={() => {
                   setEditing(null);
@@ -216,39 +227,26 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                 }}
               />
             </View>
-            <Pressable
+            <Button
               testID="chi-tieu-open-taxonomy"
-              accessibilityRole="button"
+              variant="outline"
+              label={t('modules.chi-tieu.actions.manageTaxonomy')}
               onPress={() => setTaxonomyOpen(true)}
-              style={[
-                styles.secondaryBtn,
-                {
-                  backgroundColor: theme.colors.primaryTint,
-                  borderRadius: theme.radius.button,
-                  paddingHorizontal: theme.space.md,
-                  minHeight: theme.size.primaryButtonHeight,
-                },
-              ]}
-            >
-              <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>
-                {t('modules.chi-tieu.actions.manageTaxonomy')}
-              </Text>
-            </Pressable>
+            />
           </View>
 
           {book.categories.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.xs }}>
-              <FilterChip
-                testID="chi-tieu-filter-cat-all"
-                label={t('modules.chi-tieu.filter.allCategories')}
-                selected={filterCat === null}
-                onPress={() => setFilterCat(null)}
-              />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: theme.space.xs + 2, paddingVertical: theme.space.xs }}
+            >
               {book.categories.map((cat) => (
                 <FilterChip
                   key={cat.id}
                   testID={`chi-tieu-filter-cat-${cat.id}`}
                   label={cat.name}
+                  accent="green"
                   selected={filterCat === cat.id}
                   onPress={() => setFilterCat(filterCat === cat.id ? null : cat.id)}
                 />
@@ -257,18 +255,17 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
           ) : null}
 
           {book.tags.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.xs }}>
-              <FilterChip
-                testID="chi-tieu-filter-tag-all"
-                label={t('modules.chi-tieu.filter.allTags')}
-                selected={filterTag === null}
-                onPress={() => setFilterTag(null)}
-              />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: theme.space.xs + 2, paddingVertical: theme.space.xs }}
+            >
               {book.tags.map((tag) => (
                 <FilterChip
                   key={tag.id}
                   testID={`chi-tieu-filter-tag-${tag.id}`}
                   label={tag.name}
+                  accent="gold"
                   selected={filterTag === tag.id}
                   onPress={() => setFilterTag(filterTag === tag.id ? null : tag.id)}
                 />
@@ -332,6 +329,8 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                                   {
                                     backgroundColor: theme.colors.tealTint,
                                     borderRadius: theme.radius.pill,
+                                    borderWidth: StyleSheet.hairlineWidth,
+                                    borderColor: theme.liquidGlass.rimColor,
                                     paddingHorizontal: theme.space.sm,
                                     paddingVertical: theme.space.xxs,
                                   },
@@ -399,7 +398,14 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  summaryCard: {},
+  summaryCard: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
   actionRow: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
   secondaryBtn: { alignItems: 'center', justifyContent: 'center' },

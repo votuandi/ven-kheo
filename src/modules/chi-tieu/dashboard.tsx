@@ -1,9 +1,11 @@
 // Dashboard thống kê, so sánh và đối chiếu chi tiêu: hàng ngày, hàng tuần, hằng tháng, hằng quý, hằng năm.
+import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { t, type TranslationKey } from '@/core/i18n';
 import { formatMoney, formatSignedMoney } from '@/core/money';
 import { useTheme } from '@/theme';
@@ -81,6 +83,7 @@ export function DashboardView({
           <FilterChip
             key={item}
             testID={`chi-tieu-period-${item}`}
+            accent="green"
             label={t(PERIOD_LABEL_KEYS[item])}
             selected={period === item}
             onPress={() => onChangePeriod(item)}
@@ -89,54 +92,75 @@ export function DashboardView({
       </ScrollView>
 
       <View style={[styles.navRow, { gap: theme.space.sm }]}>
-        <Pressable
-          testID="chi-tieu-period-prev"
-          accessibilityRole="button"
-          onPress={() => onChangeAnchor(shiftPeriod(period, anchorAt, -1))}
-          style={[
-            styles.navBtn,
-            {
-              backgroundColor: theme.colors.primaryTint,
-              borderRadius: theme.radius.pill,
-              minHeight: theme.size.touchMin,
-              paddingHorizontal: theme.space.md,
-            },
-          ]}
-        >
-          <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.dashboard.prev')}</Text>
-        </Pressable>
+        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.freshAccentTint }}>
+          <Pressable
+            testID="chi-tieu-period-prev"
+            accessibilityRole="button"
+            onPress={() => onChangeAnchor(shiftPeriod(period, anchorAt, -1))}
+            style={[
+              styles.navBtn,
+              {
+                minHeight: theme.size.touchMin,
+                paddingHorizontal: theme.space.md,
+              },
+            ]}
+          >
+            <Text style={[theme.type.badge, { color: theme.colors.tealText }]}>{t('modules.chi-tieu.dashboard.prev')}</Text>
+          </Pressable>
+        </LiquidGlassView>
         <Text testID="chi-tieu-period-label" style={[theme.type.bodyStrong, styles.navLabel, { color: theme.colors.text }]}>
           {summary.label}
         </Text>
-        <Pressable
-          testID="chi-tieu-period-next"
-          accessibilityRole="button"
-          onPress={() => onChangeAnchor(shiftPeriod(period, anchorAt, 1))}
-          style={[
-            styles.navBtn,
-            {
-              backgroundColor: theme.colors.primaryTint,
-              borderRadius: theme.radius.pill,
-              minHeight: theme.size.touchMin,
-              paddingHorizontal: theme.space.md,
-            },
-          ]}
-        >
-          <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.dashboard.next')}</Text>
-        </Pressable>
+        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.freshAccentTint }}>
+          <Pressable
+            testID="chi-tieu-period-next"
+            accessibilityRole="button"
+            onPress={() => onChangeAnchor(shiftPeriod(period, anchorAt, 1))}
+            style={[
+              styles.navBtn,
+              {
+                minHeight: theme.size.touchMin,
+                paddingHorizontal: theme.space.md,
+              },
+            ]}
+          >
+            <Text style={[theme.type.badge, { color: theme.colors.tealText }]}>{t('modules.chi-tieu.dashboard.next')}</Text>
+          </Pressable>
+        </LiquidGlassView>
       </View>
 
       <View
         style={[
           styles.heroCard,
           {
-            backgroundColor: theme.colors.primarySurface,
+            backgroundColor: theme.colors.greenSurface,
             borderRadius: theme.radius.card,
+            borderWidth: theme.liquidGlass.rimWidth,
+            borderTopColor: theme.liquidGlass.rimColor,
+            borderLeftColor: theme.liquidGlass.sideRimColor,
+            borderRightColor: theme.liquidGlass.sideRimColor,
+            borderBottomColor: theme.liquidGlass.bottomRimColor,
             padding: theme.space.lg,
             gap: theme.space.xs,
+            boxShadow: theme.liquidGlass.heroShadow,
           },
         ]}
       >
+        <LinearGradient
+          colors={[...theme.liquidGlass.sheenColors]}
+          locations={[0, 0.45, 1]}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          colors={[...theme.liquidGlass.topReflectColors]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          pointerEvents="none"
+          style={styles.topReflect}
+        />
         <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>
           {t('modules.chi-tieu.dashboard.totalLabel', { period: summary.label })}
         </Text>
@@ -298,7 +322,14 @@ const styles = StyleSheet.create({
   navRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   navBtn: { alignItems: 'center', justifyContent: 'center' },
   navLabel: { flex: 1, textAlign: 'center' },
-  heroCard: {},
+  heroCard: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap' },
   chartRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   barCol: { flex: 1, alignItems: 'center' },

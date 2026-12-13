@@ -10,6 +10,7 @@ export const nhapHang: ModuleDefinition = {
   title: 'modules.nhap-hang.title',
   summary: 'modules.nhap-hang.summary',
   icon: { ios: 'shippingbox', android: 'inventory_2' },
+  tone: 'gold',
   trades: ['ban-hang'],
   status: 'available',
   Screen: NhapHangScreen,

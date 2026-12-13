@@ -1,5 +1,5 @@
 // Các tấm trượt của Quản lý chi tiêu: tạo/sửa khoản chi và quản lý nhóm chi tiêu + tags.
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
@@ -115,6 +115,7 @@ function ExpenseFields({
   onSubmit: (form: ExpenseForm) => TranslationKey | null;
 }) {
   const theme = useTheme();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [title, setTitle] = useState(editing?.title ?? '');
   const [amountText, setAmountText] = useState(editing ? formatNumber(editing.amount) : '');
   const [categoryId, setCategoryId] = useState(editing?.categoryId ?? (categories[0]?.id ?? ''));
@@ -176,8 +177,17 @@ function ExpenseFields({
     );
   };
 
+  const scrollToBottom = () => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
+  };
+
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={styles.sheetScroll} contentContainerStyle={{ gap: theme.space.md }}>
+    <ScrollView
+      ref={scrollRef}
+      keyboardShouldPersistTaps="handled"
+      style={styles.sheetScroll}
+      contentContainerStyle={{ gap: theme.space.md, paddingBottom: theme.space.sm }}
+    >
       <GlassCard separated>
         <TextField
           testID="chi-tieu-form-title"
@@ -225,6 +235,7 @@ function ExpenseFields({
               key={cat.id}
               testID={`chi-tieu-form-cat-${cat.id}`}
               label={cat.name}
+              accent="green"
               selected={categoryId === cat.id}
               onPress={() => setCategoryId(categoryId === cat.id ? '' : cat.id)}
             />
@@ -235,6 +246,7 @@ function ExpenseFields({
             testID="chi-tieu-quick-cat-input"
             value={quickCat}
             onChangeText={setQuickCat}
+            onFocus={scrollToBottom}
             placeholder={t('modules.chi-tieu.form.quickCatPlaceholder')}
             placeholderTextColor={theme.colors.textSecondary}
             selectionColor={theme.colors.primary}
@@ -244,7 +256,8 @@ function ExpenseFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -260,8 +273,11 @@ function ExpenseFields({
               {
                 backgroundColor: theme.colors.primaryTint,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -278,6 +294,7 @@ function ExpenseFields({
               key={tag.id}
               testID={`chi-tieu-form-tag-${tag.id}`}
               label={tag.name}
+              accent="gold"
               selected={tagIds.includes(tag.id)}
               onPress={() => toggleTag(tag.id)}
             />
@@ -288,6 +305,7 @@ function ExpenseFields({
             testID="chi-tieu-quick-tag-input"
             value={quickTag}
             onChangeText={setQuickTag}
+            onFocus={scrollToBottom}
             placeholder={t('modules.chi-tieu.form.quickTagPlaceholder')}
             placeholderTextColor={theme.colors.textSecondary}
             selectionColor={theme.colors.primary}
@@ -297,7 +315,8 @@ function ExpenseFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -313,8 +332,11 @@ function ExpenseFields({
               {
                 backgroundColor: theme.colors.primaryTint,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -328,7 +350,7 @@ function ExpenseFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="chi-tieu-form-save" label={t('modules.chi-tieu.form.save')} onPress={submit} />
+      <Button testID="chi-tieu-form-save" tone="green" label={t('modules.chi-tieu.form.save')} onPress={submit} />
     </ScrollView>
   );
 }
@@ -387,8 +409,13 @@ function TaxonomyFields({
   onClose: () => void;
 }) {
   const theme = useTheme();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [catName, setCatName] = useState('');
   const [tagName, setTagName] = useState('');
+
+  const scrollToBottom = () => {
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 140);
+  };
 
   const addCat = () => {
     if (onAddCategory(catName)) setCatName('');
@@ -398,7 +425,12 @@ function TaxonomyFields({
   };
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={styles.sheetScroll} contentContainerStyle={{ gap: theme.space.lg }}>
+    <ScrollView
+      ref={scrollRef}
+      keyboardShouldPersistTaps="handled"
+      style={styles.sheetScroll}
+      contentContainerStyle={{ gap: theme.space.lg, paddingBottom: theme.space.sm }}
+    >
       <View style={{ gap: theme.space.sm }}>
         <GroupLabel>{t('modules.chi-tieu.taxonomy.categoriesTitle')}</GroupLabel>
         <View style={[styles.inlineAdd, { gap: theme.space.sm }]}>
@@ -415,7 +447,8 @@ function TaxonomyFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -431,8 +464,11 @@ function TaxonomyFields({
               {
                 backgroundColor: theme.colors.primary,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -467,6 +503,7 @@ function TaxonomyFields({
             testID="chi-tieu-tax-tag-input"
             value={tagName}
             onChangeText={setTagName}
+            onFocus={scrollToBottom}
             placeholder={t('modules.chi-tieu.taxonomy.tagPlaceholder')}
             placeholderTextColor={theme.colors.textSecondary}
             selectionColor={theme.colors.primary}
@@ -476,7 +513,8 @@ function TaxonomyFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -492,8 +530,11 @@ function TaxonomyFields({
               {
                 backgroundColor: theme.colors.primary,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -521,13 +562,13 @@ function TaxonomyFields({
         )}
       </View>
 
-      <Button testID="chi-tieu-taxonomy-done" label={t('modules.chi-tieu.actions.done')} onPress={onClose} />
+      <Button testID="chi-tieu-taxonomy-done" tone="green" label={t('modules.chi-tieu.actions.done')} onPress={onClose} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  sheetScroll: { maxHeight: 560 },
+  sheetScroll: { flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grow: { flex: 1 },
   right: { textAlign: 'right' },

@@ -44,8 +44,8 @@ async function setup(trades: TradeSelection) {
 
 describe('Nghề của tôi', () => {
   it('điền sẵn nghề đang chọn', async () => {
-    await setup({ kind: 'chosen', trades: ['handmade'] });
-    expect(screen.getByTestId('trade-handmade')).toBeChecked();
+    await setup({ kind: 'chosen', trades: ['quan-an'] });
+    expect(screen.getByTestId('trade-quan-an')).toBeChecked();
     expect(screen.getByTestId('trade-ban-hang')).not.toBeChecked();
   });
 
@@ -54,18 +54,18 @@ describe('Nghề của tôi', () => {
     expect(tileIds()).toEqual(['so-no', 'lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade']);
 
     await user.press(screen.getByTestId('trade-ban-hang'));
-    await user.press(screen.getByTestId('trade-handmade'));
+    await user.press(screen.getByTestId('trade-quan-an'));
     await user.press(screen.getByTestId('trades-save'));
 
-    expect(services.trades.get()).toEqual({ kind: 'chosen', trades: ['handmade'] });
-    expect(tileIds()).toEqual(['lai-san', 'gia-handmade']);
+    expect(services.trades.get()).toEqual({ kind: 'chosen', trades: ['quan-an'] });
+    expect(tileIds()).toEqual(['so-no', 'gia-von-mon']);
     expect(services.records.list().map((r) => r.id)).toEqual(['r1', 'r2']);
     expect(mockBack).toHaveBeenCalled();
   });
 
   it('bỏ hết nghề thì không lưu được; "Hiện mọi công cụ" ghim mọi module đang có', async () => {
-    const { user, services } = await setup({ kind: 'chosen', trades: ['handmade'] });
-    await user.press(screen.getByTestId('trade-handmade'));
+    const { user, services } = await setup({ kind: 'chosen', trades: ['quan-an'] });
+    await user.press(screen.getByTestId('trade-quan-an'));
     expect(screen.getByTestId('trades-save')).toBeDisabled();
     await user.press(screen.getByTestId('trades-show-all'));
     expect(services.trades.get()).toEqual({ kind: 'skipped' });

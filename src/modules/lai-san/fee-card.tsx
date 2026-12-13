@@ -40,8 +40,9 @@ export function FeeCard({ platformName, updatedAt, rows, amounts, editing, onTog
   const theme = useTheme();
 
   return (
-    <GlassCard testID="lai-san-fees" style={{ paddingVertical: theme.space.md, gap: theme.space.sm }}>
-      <View style={styles.header}>
+    <GlassCard testID="lai-san-fees">
+      <View style={{ paddingVertical: theme.space.md, gap: theme.space.sm }}>
+        <View style={styles.header}>
         <Text accessibilityRole="header" style={[theme.type.groupLabel, styles.grow, { color: theme.colors.textSecondary }]}>
           {t('modules.lai-san.fees.title', { platform: platformName })}
         </Text>
@@ -82,6 +83,7 @@ export function FeeCard({ platformName, updatedAt, rows, amounts, editing, onTog
             {t('modules.lai-san.fees.openTable')}
           </Text>
         </Pressable>
+      </View>
       </View>
     </GlassCard>
   );
@@ -153,6 +155,8 @@ function FeeLineRow({ row, amount, editing, onChange, onRestore }: RowProps) {
                 fontFamily: fontFamilies[600],
                 color: theme.colors.goldText,
                 backgroundColor: theme.colors.goldTint,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 borderRadius: theme.radius.pill,
                 paddingHorizontal: theme.space.sm,
                 paddingVertical: theme.space.xxs,

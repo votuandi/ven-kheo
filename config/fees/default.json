@@ -54,13 +54,14 @@
     "nightExtra": 0.3
   },
   "salaryTax": {
-    "_note": "Tham số Lương gross/net (US-21): mức đóng bảo hiểm bắt buộc của người lao động và công ty (BHXH, BHYT, BHTN), mức trần lương đóng, giảm trừ gia cảnh và biểu thuế thu nhập cá nhân theo tháng. Giả định minh họa, CHƯA đối chiếu văn bản hiện hành (sample: true); không phát hành khi chưa xác minh. Mức trần BHXH, BHYT giả định 20 lần lương cơ sở 2.340.000 đ; mức trần BHTN giả định 20 lần lương tối thiểu vùng I 4.960.000 đ.",
-    "sample": true,
+    "_note": "Tham số Lương gross/net (US-21) cập nhật theo Nghị định 293/2025/NĐ-CP và mức giảm trừ gia cảnh kỳ tính thuế 2026 (hiệu lực 01/01/2026): lương tối thiểu vùng I là 5.310.000 đ/tháng (mức sàn đóng BHXH tối thiểu), trần BHTN 20 lần lương tối thiểu vùng I = 106.200.000 đ, trần BHXH/BHYT 20 lần mức tham chiếu 2.340.000 đ = 46.800.000 đ, giảm trừ bản thân 15.500.000 đ và người phụ thuộc 6.200.000 đ.",
+    "sample": false,
     "effectiveFrom": "2026-01-01",
+    "minimumInsuranceBase": 5310000,
     "insurance": [
       { "code": "social", "employeeRate": 0.08, "employerRate": 0.175, "cap": 46800000 },
       { "code": "health", "employeeRate": 0.015, "employerRate": 0.03, "cap": 46800000 },
-      { "code": "unemployment", "employeeRate": 0.01, "employerRate": 0.01, "cap": 99200000 }
+      { "code": "unemployment", "employeeRate": 0.01, "employerRate": 0.01, "cap": 106200000 }
     ],
     "personalDeduction": 15500000,
     "dependantDeduction": 6200000,

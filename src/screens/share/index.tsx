@@ -1,10 +1,11 @@
 import { SymbolView } from 'expo-symbols';
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { ShareCard } from '@/components/share-card';
 import { t } from '@/core/i18n';
 import { paywallHref } from '@/core/paywall';
@@ -107,13 +108,12 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
                 <Text style={optionTitle}>{t('share.hideCost')}</Text>
                 <Text style={optionHint}>{t('share.hideCostHint')}</Text>
               </View>
-              <Switch
+              <LiquidGlassSwitch
                 testID="share-hide-cost"
                 accessibilityLabel={t('share.hideCost')}
                 value={hidingCost}
                 onValueChange={setHidingCost}
-                trackColor={{ false: theme.glass.onPrimaryBorderColor, true: theme.colors.gold }}
-                thumbColor={theme.colors.onPrimary}
+                accent="gold"
               />
             </View>
           ) : null}
@@ -123,13 +123,12 @@ export function ShareScreen({ content }: { content: ShareContent | null }) {
                 <Text style={optionTitle}>{t('share.removeLogo')}</Text>
                 <Text style={optionHint}>{t('share.removeLogoHint')}</Text>
               </View>
-              <Switch
+              <LiquidGlassSwitch
                 testID="share-remove-logo"
                 accessibilityLabel={t('share.removeLogo')}
                 value={removingLogo}
                 onValueChange={setRemovingLogo}
-                trackColor={{ false: theme.glass.onPrimaryBorderColor, true: theme.colors.gold }}
-                thumbColor={theme.colors.onPrimary}
+                accent="gold"
               />
             </View>
           ) : (

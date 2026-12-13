@@ -18,12 +18,12 @@ describe('lựa chọn nghề', () => {
     const storage = createMemoryKeyValueStore();
     const first = createPreferenceStore(storage);
     await first.load();
-    createTradeStore(first).set({ kind: 'chosen', trades: ['ban-hang', 'handmade'] });
+    createTradeStore(first).set({ kind: 'chosen', trades: ['ban-hang', 'quan-an'] });
     await first.flush();
 
     const reopened = createPreferenceStore(storage);
     await reopened.load();
-    expect(createTradeStore(reopened).get()).toEqual({ kind: 'chosen', trades: ['ban-hang', 'handmade'] });
+    expect(createTradeStore(reopened).get()).toEqual({ kind: 'chosen', trades: ['ban-hang', 'quan-an'] });
   });
 
   it('AC2: bỏ qua cũng được nhớ', async () => {
@@ -45,8 +45,10 @@ describe('lựa chọn nghề', () => {
     expect(store.get()).toBe(store.get());
   });
 
-  it('bỏ mã nghề lạ và dữ liệu hỏng', () => {
+  it('bỏ mã nghề lạ, quy đổi handmade cũ về ban-hang và bỏ dữ liệu hỏng', () => {
     expect(parseTradeSelection({ kind: 'chosen', trades: ['ban-hang', 'la', 3] })).toEqual({ kind: 'chosen', trades: ['ban-hang'] });
+    expect(parseTradeSelection({ kind: 'chosen', trades: ['handmade'] })).toEqual({ kind: 'chosen', trades: ['ban-hang'] });
+    expect(parseTradeSelection({ kind: 'chosen', trades: ['ban-hang', 'handmade'] })).toEqual({ kind: 'chosen', trades: ['ban-hang'] });
     expect(parseTradeSelection({ kind: 'chosen', trades: ['la'] })).toBeNull();
     expect(parseTradeSelection('skipped')).toBeNull();
     expect(parseTradeSelection(undefined)).toBeNull();

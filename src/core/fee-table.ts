@@ -74,6 +74,8 @@ export type SalaryTaxParams = {
   sample: boolean;
   /** Ngày bộ tham số có hiệu lực, `YYYY-MM-DD`. */
   effectiveFrom: string;
+  /** Mức lương đóng BHXH tối thiểu (mặc định lương tối thiểu vùng I từ 01/01/2026: 5.310.000 đ). */
+  minimumInsuranceBase: number;
   insurance: readonly { code: string; employeeRate: number; employerRate: number; cap: number }[];
   personalDeduction: number;
   dependantDeduction: number;
@@ -211,8 +213,9 @@ function isRate(value: unknown): value is number {
 /** Đọc mục tham số Lương gross/net; sai một chỗ thì trả `undefined` để app dùng bộ đóng gói sẵn. */
 export function parseSalaryTaxParams(value: unknown): SalaryTaxParams | undefined {
   if (!isRecord(value)) return undefined;
-  const { effectiveFrom, insurance, personalDeduction, dependantDeduction, brackets } = value;
+  const { effectiveFrom, insurance, personalDeduction, dependantDeduction, brackets, minimumInsuranceBase } = value;
   if (!isIsoDate(effectiveFrom) || !isMoneyAmount(personalDeduction) || !isMoneyAmount(dependantDeduction)) return undefined;
+  const minBase = isMoneyAmount(minimumInsuranceBase) && minimumInsuranceBase > 0 ? minimumInsuranceBase : 5310000;
   if (!Array.isArray(insurance) || insurance.length === 0 || !Array.isArray(brackets) || brackets.length === 0) return undefined;
   const parts: SalaryTaxParams['insurance'][number][] = [];
   for (const part of insurance) {
@@ -233,7 +236,7 @@ export function parseSalaryTaxParams(value: unknown): SalaryTaxParams | undefine
     steps.push({ upTo, rate: step.rate });
     if (upTo !== null) lower = upTo;
   }
-  return { sample: value.sample === true, effectiveFrom, insurance: parts, personalDeduction, dependantDeduction, brackets: steps };
+  return { sample: value.sample === true, effectiveFrom, minimumInsuranceBase: minBase, insurance: parts, personalDeduction, dependantDeduction, brackets: steps };
 }
 
 /** Đọc mục thông số Tài xế công nghệ; thiếu hoặc sai một số thì trả `undefined` để app dùng bản đóng gói sẵn. */

@@ -13,8 +13,8 @@ export const eventKinds = ['wedding', 'firstBirthday', 'housewarming'] as const;
 /** Đám cưới, thôi nôi, tân gia. */
 export type EventKind = (typeof eventKinds)[number];
 
-/** Một sự kiện của mình, nơi nhận phong bì. */
-export type GiftEvent = { id: string; kind: EventKind; at: number };
+/** Một sự kiện của mình, nơi nhận phong bì. `name` là tên sự kiện tự nhập (nếu có); không có thì lấy theo `kind`. */
+export type GiftEvent = { id: string; kind: EventKind; name?: string; at: number };
 
 export const tabs = ['received', 'given'] as const;
 /** `received`: người khác mừng mình. `given`: mình đi mừng người khác. */

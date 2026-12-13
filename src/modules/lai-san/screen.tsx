@@ -1,10 +1,13 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
@@ -16,13 +19,15 @@ import type { ModuleScreenProps } from '@/core/module-registry';
 import { formatMoney, formatMoneyInput, formatPercent, formatSignedMoney, parseMoneyOrZero } from '@/core/money';
 import type { RecordDraft } from '@/core/records';
 import { toShareParams } from '@/core/share';
-import { useFeeState, useServices } from '@/core/services';
+import { useFeeState, usePreference, useServices } from '@/core/services';
 import { fontFamilies, useTheme } from '@/theme';
 
 import { adsHandoff } from './ads';
 import type { LaiSanCosts, LaiSanResult } from './calc';
 import { FeeCard } from './fee-card';
 import type { FeeOverrides, FeeRow } from './fees';
+import { PlatformManagerSheet } from './platform-sheet';
+import { deletePlatform, PLATFORMS_KEY, resolvePlatforms, upsertPlatform } from './platforms';
 import { promoHandoff } from './promo';
 import { ReverseSheet } from './reverse-sheet';
 import { laiSanShare } from './share';
@@ -36,10 +41,13 @@ type FeeChangeNotice = { before: number; after: number };
 export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
   const theme = useTheme();
   const router = useRouter();
-  const { analytics, records } = useServices();
+  const { analytics, preferences, records } = useServices();
   const gateSave = useSaveGate();
   // Bản mới tải về ở nền thì màn vẽ lại với mức mới; mức người dùng đã sửa giữ nguyên (US-10, AC 2, AC 7).
-  const { table } = useFeeState();
+  const { table: baseTable } = useFeeState();
+  const customPlatformsRaw = usePreference(PLATFORMS_KEY);
+  const platforms = resolvePlatforms(customPlatformsRaw, baseTable.platforms);
+  const table = { ...baseTable, platforms };
   // Mở lại bản ghi: số đã nhập, sàn và mức phí đã sửa như lúc lưu; kết quả tính lại bằng bảng phí hiện hành (US-08, AC 2).
   const [opened] = useState(() => {
     const record = recordId ? records.get(recordId) : undefined;
@@ -71,6 +79,7 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
   const [feeNotice, setFeeNotice] = useState(() => opened?.notice ?? null);
   const [saving, setSaving] = useState(false);
   const [reversing, setReversing] = useState(false);
+  const [managingPlatforms, setManagingPlatforms] = useState(false);
 
   // Tính lại ngay trong lần vẽ khi một ô đổi, không cần nút Tính (AC 3). Ô bỏ trống tính là 0 (AC 2).
   const { platform, rows, result } = computeLaiSan(table, { platformId, texts, overrides: overrides[platformId] ?? {} });
@@ -149,7 +158,8 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
 
   return (
     // Bàn phím đẩy khối kết quả lên, để con số luôn thấy được khi đang nhập.
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
@@ -161,20 +171,37 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
           gap: theme.space.md,
         }}
       >
-        {feeNotice ? <FeeChangedNotice notice={feeNotice} /> : null}
-        <SegmentedControl
-          testID="lai-san-platform"
-          accessibilityLabel={t('modules.lai-san.platformPicker')}
-          values={table.platforms.map((p) => p.name)}
-          selectedIndex={table.platforms.findIndex((p) => p.id === platform.id)}
-          onChange={(event) => {
-            const next = table.platforms[event.nativeEvent.selectedSegmentIndex];
-            if (next) setPlatformId(next.id);
-          }}
-          tintColor={theme.colors.onPrimary}
-          appearance="light"
-          style={{ minHeight: theme.size.touchMin }}
+        <ModuleMascotBanner
+          mascot="both"
+          motion="cheer"
+          mood={hasResult ? (result.profit < 0 ? 'negative' : 'positive') : 'default'}
+          title={t('modules.lai-san.title')}
+          subtitle={t('modules.lai-san.summary')}
+          badge={platform.name}
         />
+        {feeNotice ? <FeeChangedNotice notice={feeNotice} /> : null}
+        <View style={{ gap: theme.space.xs }}>
+          <SegmentedControl
+            testID="lai-san-platform"
+            accent="green"
+            accessibilityLabel={t('modules.lai-san.platformPicker')}
+            values={table.platforms.map((p) => p.name)}
+            selectedIndex={Math.max(0, table.platforms.findIndex((p) => p.id === platform.id))}
+            onChange={(event) => {
+              const next = table.platforms[event.nativeEvent.selectedSegmentIndex];
+              if (next) setPlatformId(next.id);
+            }}
+            style={{ minHeight: theme.size.touchMin }}
+          />
+          <Pressable
+            testID="lai-san-manage-platforms"
+            accessibilityRole="button"
+            onPress={() => setManagingPlatforms(true)}
+            style={styles.manageBtn}
+          >
+            <Text style={[theme.type.caption, { color: theme.colors.link }]}>{t('modules.lai-san.platforms.manage')}</Text>
+          </Pressable>
+        </View>
         <GlassCard separated testID="lai-san-inputs">
           {FIELDS.map((field) => (
             <MoneyInputRow
@@ -281,6 +308,29 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
           setReversing(false);
         }}
       />
+      <PlatformManagerSheet
+        visible={managingPlatforms}
+        platforms={table.platforms}
+        updatedAt={table.updatedAt}
+        hasCustom={Array.isArray(customPlatformsRaw)}
+        onUpsert={(nextPlatform) => {
+          const nextList = upsertPlatform(table.platforms, nextPlatform);
+          preferences.set(PLATFORMS_KEY, nextList);
+          setPlatformId(nextPlatform.id);
+        }}
+        onDelete={(id) => {
+          const nextList = deletePlatform(table.platforms, id);
+          if (!nextList) return false;
+          preferences.set(PLATFORMS_KEY, nextList);
+          if (platformId === id && nextList[0]) setPlatformId(nextList[0].id);
+          return true;
+        }}
+        onReset={() => {
+          preferences.set(PLATFORMS_KEY, null);
+          setPlatformId(baseTable.platforms[0].id);
+        }}
+        onClose={() => setManagingPlatforms(false)}
+      />
       <NameSheet
         testID="save-sheet"
         visible={saving}
@@ -307,22 +357,23 @@ function FeeChangedNotice({ notice }: { notice: FeeChangeNotice }) {
   const theme = useTheme();
   const delta = notice.after - notice.before;
   return (
-    <View
-      testID="lai-san-fee-changed"
-      accessibilityRole="alert"
-      style={{ backgroundColor: theme.colors.goldTint, borderRadius: theme.radius.button, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}
-    >
-      <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>{t('modules.lai-san.feeChanged.title')}</Text>
-      <Text testID="lai-san-fee-changed-delta" style={[theme.type.notice, { color: theme.colors.goldText }]}>
-        {delta === 0
-          ? t('modules.lai-san.feeChanged.same')
-          : t('modules.lai-san.feeChanged.delta', {
-              delta: formatSignedMoney(delta),
-              before: formatSignedMoney(notice.before),
-              after: formatSignedMoney(notice.after),
-            })}
-      </Text>
-    </View>
+    <LiquidGlassView testID="lai-san-fee-changed" variant="card" radius={theme.radius.button}>
+      <View
+        accessibilityRole="alert"
+        style={{ backgroundColor: theme.colors.goldTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}
+      >
+        <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>{t('modules.lai-san.feeChanged.title')}</Text>
+        <Text testID="lai-san-fee-changed-delta" style={[theme.type.notice, { color: theme.colors.goldText }]}>
+          {delta === 0
+            ? t('modules.lai-san.feeChanged.same')
+            : t('modules.lai-san.feeChanged.delta', {
+                delta: formatSignedMoney(delta),
+                before: formatSignedMoney(notice.before),
+                after: formatSignedMoney(notice.after),
+              })}
+        </Text>
+      </View>
+    </LiquidGlassView>
   );
 }
 
@@ -345,6 +396,7 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines, acti
     return (
       <ResultPanel
         testID="lai-san-result"
+        accent="green"
         label={t('modules.lai-san.result.profit')}
         message={t('modules.lai-san.result.needPrice')}
         actions={actions}
@@ -357,6 +409,7 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines, acti
     <ResultPanel
       testID="lai-san-result"
       tone={result.isLoss ? 'negative' : 'default'}
+      accent="green"
       label={t(result.isLoss ? 'modules.lai-san.result.loss' : 'modules.lai-san.result.profit')}
       value={formatSignedMoney(result.profit)}
       secondary={{ label: t('modules.lai-san.result.margin'), value: margin }}
@@ -416,6 +469,7 @@ function Lines({ result, rows, texts }: { result: LaiSanResult; rows: readonly F
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  manageBtn: { alignSelf: 'flex-end', paddingVertical: 2, paddingHorizontal: 4 },
   line: { flexDirection: 'row', alignItems: 'center' },
   number: { fontVariant: ['tabular-nums'] },
 });

@@ -77,9 +77,10 @@ async function type(name: string, amount: string) {
 
 afterEach(() => jest.useRealTimers());
 
-describe('Sổ mừng cưới', () => {
+describe('Sổ hiếu hỷ', () => {
   it('tab Đã nhận của sự kiện mới nhất: tổng 4.300.000 đ, 5 phong bì, nhiều tiền trước', async () => {
     await open(BOOK);
+    expect(screen.getByText('Sổ hiếu hỷ')).toBeOnTheScreen();
     expect(byId('mung-cuoi-event')).toHaveTextContent(/Đám cưới 08\/11\/2026/);
     expect(byId('mung-cuoi-total')).toHaveTextContent('4.300.000 đ');
     expect(byId('mung-cuoi-count')).toHaveTextContent('5 phong bì');
@@ -216,6 +217,16 @@ describe('Sổ mừng cưới', () => {
     await userEvent.press(byId('mung-cuoi-event-h'));
     expect(byId('mung-cuoi-event')).toHaveTextContent(/Tân gia 02\/03\/2024/);
     expect(rowIds()).toEqual(['mung-cuoi-row-7']);
+  });
+
+  it('tạo sự kiện với tên tự nhập', async () => {
+    const { saved } = await open(BOOK);
+    await userEvent.press(byId('mung-cuoi-event'));
+    await fireEvent.changeText(byId('mung-cuoi-event-name'), 'Đám giỗ ông nội');
+    await fireEvent.changeText(byId('mung-cuoi-event-date'), '15/08/2027');
+    await userEvent.press(byId('mung-cuoi-event-create'));
+    expect(saved().events.at(-1)).toMatchObject({ name: 'Đám giỗ ông nội', at: day(2027, 8, 15) });
+    expect(byId('mung-cuoi-event')).toHaveTextContent(/Đám giỗ ông nội 15\/08\/2027/);
   });
 
   it('xuất CSV mở bảng chia sẻ với cả sổ', async () => {

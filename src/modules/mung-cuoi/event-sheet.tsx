@@ -20,7 +20,7 @@ type Props = {
   selectedId: string | null;
   now: number;
   onSelect: (eventId: string) => void;
-  onCreate: (kind: EventKind, at: number) => void;
+  onCreate: (kind: EventKind, at: number, name?: string) => void;
   onClose: () => void;
 };
 
@@ -35,6 +35,7 @@ export function EventSheet({ visible, events, selectedId, now, onSelect, onCreat
 function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props, 'visible' | 'onClose'>) {
   const theme = useTheme();
   const [kind, setKind] = useState<EventKind>('wedding');
+  const [name, setName] = useState('');
   const [date, setDate] = useState(() => dateLabel(now));
   const [bad, setBad] = useState(false);
   const sorted = [...events].sort((a, b) => b.at - a.at);
@@ -45,25 +46,54 @@ function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props
       setBad(true);
       return;
     }
-    onCreate(kind, at);
+    const trimmed = name.trim();
+    const matchedKind = eventKinds.find((item) => eventKindLabel(item) === trimmed);
+    onCreate(matchedKind ?? kind, at, trimmed !== '' && !matchedKind ? trimmed : undefined);
   };
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 560 }} contentContainerStyle={{ gap: theme.space.md }}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={{ gap: theme.space.md, paddingBottom: theme.space.sm }}>
       {sorted.length > 0 ? (
         <View style={[styles.wrap, { gap: theme.space.sm }]}>
           {sorted.map((event) => (
-            <FilterChip key={event.id} testID={`mung-cuoi-event-${event.id}`} label={eventLabel(event)} selected={event.id === selectedId} onPress={() => onSelect(event.id)} />
+            <FilterChip key={event.id} testID={`mung-cuoi-event-${event.id}`} accent="gold" label={eventLabel(event)} selected={event.id === selectedId} onPress={() => onSelect(event.id)} />
           ))}
         </View>
       ) : null}
       <GroupLabel>{t('modules.mung-cuoi.eventSheet.newTitle')}</GroupLabel>
       <View accessibilityRole="radiogroup" accessibilityLabel={t('modules.mung-cuoi.eventSheet.kind')} style={[styles.wrap, { gap: theme.space.sm }]}>
-        {eventKinds.map((item) => (
-          <FilterChip key={item} testID={`mung-cuoi-kind-${item}`} label={eventKindLabel(item)} selected={item === kind} onPress={() => setKind(item)} />
-        ))}
+        {eventKinds.map((item) => {
+          const chipLabel = eventKindLabel(item);
+          const isSelected = name.trim() === '' ? item === kind : name.trim() === chipLabel;
+          return (
+            <FilterChip
+              key={item}
+              testID={`mung-cuoi-kind-${item}`}
+              accent="gold"
+              label={chipLabel}
+              selected={isSelected}
+              onPress={() => {
+                setKind(item);
+                setName(chipLabel);
+              }}
+            />
+          );
+        })}
       </View>
-      <GlassCard>
+      <GlassCard separated>
+        <View style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.md }]}>
+          <Text style={[theme.type.body, { color: theme.colors.textTertiary }]}>{t('modules.mung-cuoi.eventSheet.name')}</Text>
+          <TextInput
+            testID="mung-cuoi-event-name"
+            accessibilityLabel={t('modules.mung-cuoi.eventSheet.name')}
+            value={name}
+            onChangeText={setName}
+            placeholder={t('modules.mung-cuoi.eventSheet.namePlaceholder')}
+            placeholderTextColor={theme.colors.textSecondary}
+            selectionColor={theme.colors.primary}
+            style={[theme.type.body, styles.grow, styles.right, { color: theme.colors.text, minHeight: theme.size.touchMin }]}
+          />
+        </View>
         <View style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.md }]}>
           <Text style={[theme.type.body, { color: theme.colors.textTertiary }]}>{t('modules.mung-cuoi.eventSheet.date')}</Text>
           <TextInput
@@ -87,12 +117,13 @@ function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props
           {t('modules.mung-cuoi.eventSheet.badDate')}
         </Text>
       ) : null}
-      <Button testID="mung-cuoi-event-create" label={t('modules.mung-cuoi.eventSheet.create')} onPress={create} />
+      <Button testID="mung-cuoi-event-create" tone="gold" label={t('modules.mung-cuoi.eventSheet.create')} onPress={create} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexShrink: 1 },
   grow: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   right: { textAlign: 'right' },

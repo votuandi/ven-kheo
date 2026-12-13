@@ -5,6 +5,8 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { t, type TranslationKey } from '@/core/i18n';
 import { formatMoney, formatMoneyInput, parseMoney } from '@/core/money';
@@ -69,7 +71,8 @@ export function SlipView({ month, expected, onDone }: { month: string; expected:
   );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         testID="luong-ca-slip"
         style={styles.grow}
@@ -120,14 +123,18 @@ export function SlipView({ month, expected, onDone }: { month: string; expected:
             )}
           </GlassCard>
         ) : (
-          <Text testID="luong-ca-slip-need" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-            {t('modules.luong-ca.slip.needEntry')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+            <Text testID="luong-ca-slip-need" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+              {t('modules.luong-ca.slip.needEntry')}
+            </Text>
+          </LiquidGlassView>
         )}
         {entered && diffLines.length === 0 ? (
-          <Text testID="luong-ca-slip-match" style={[theme.type.notice, { color: theme.colors.tealText }]}>
-            {t('modules.luong-ca.slip.allMatch')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ backgroundColor: theme.colors.tealTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+            <Text testID="luong-ca-slip-match" style={[theme.type.notice, { color: theme.colors.tealText }]}>
+              {t('modules.luong-ca.slip.allMatch')}
+            </Text>
+          </LiquidGlassView>
         ) : null}
 
         <Button testID="luong-ca-slip-done" label={t('modules.luong-ca.slip.done')} onPress={onDone} />

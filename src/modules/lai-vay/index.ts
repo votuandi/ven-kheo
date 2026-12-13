@@ -11,6 +11,7 @@ export const laiVay: ModuleDefinition = {
   title: 'modules.lai-vay.title',
   summary: 'modules.lai-vay.summary',
   icon: { ios: 'percent', android: 'percent' },
+  tone: 'gold',
   trades: ['lam-ca'],
   status: 'available',
   Screen: LaiVayScreen,

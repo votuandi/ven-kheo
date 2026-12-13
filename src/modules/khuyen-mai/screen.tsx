@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -6,6 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -148,15 +151,24 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
   };
 
   const typeIndex = DISCOUNT_TYPES.findIndex((item) => item.type === type);
+  const mascotMood: MascotMood = !hasResult ? 'default' : result.isLoss ? 'negative' : result.profitAfter > 0 ? 'positive' : 'default';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="sau"
+          motion="calc"
+          mood={mascotMood}
+          title={t('modules.khuyen-mai.title')}
+          subtitle={t('modules.khuyen-mai.summary')}
+        />
         {opened && !editingCosts ? (
           <SourceCard source={opened.source} price={price} onEdit={() => setEditingCosts(true)} />
         ) : (
@@ -183,6 +195,7 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
         ) : null}
         <SegmentedControl
           testID="khuyen-mai-type"
+          accent="gold"
           accessibilityLabel={t('modules.khuyen-mai.typePicker')}
           values={DISCOUNT_TYPES.map((item) => t(item.label))}
           selectedIndex={typeIndex}
@@ -214,9 +227,11 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
             <Outlook result={result} />
           </>
         ) : (
-          <Text testID="khuyen-mai-need-price" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-            {t('modules.khuyen-mai.needPrice')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+            <Text testID="khuyen-mai-need-price" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+              {t('modules.khuyen-mai.needPrice')}
+            </Text>
+          </LiquidGlassView>
         )}
       </ScrollView>
       {hasResult ? (
@@ -311,11 +326,10 @@ function DiscountInput({ type, discount, onPercent, onAmount, onX, onY, hint }: 
   const theme = useTheme();
   const box = {
     borderColor: theme.colors.primary,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderRadius: theme.radius.card,
     paddingHorizontal: theme.space.lg,
     paddingVertical: theme.space.md,
-    backgroundColor: theme.glass.solidFill,
     gap: theme.space.sm,
   };
   const big = [theme.type.screenTitleLarge, styles.number, { color: theme.colors.text, minWidth: 90, textAlign: 'right' as const, paddingVertical: 0 }];
@@ -340,7 +354,7 @@ function DiscountInput({ type, discount, onPercent, onAmount, onX, onY, hint }: 
   );
 
   return (
-    <View testID="khuyen-mai-discount" style={box}>
+    <LiquidGlassView testID="khuyen-mai-discount" variant="card" contentStyle={box}>
       {type === 'percent' ? field('khuyen-mai-discount-percent', t('modules.khuyen-mai.discount.label'), discount.percent, onPercent, t('modules.khuyen-mai.discount.unitPercent'), true) : null}
       {type === 'amount' ? field('khuyen-mai-discount-amount', t('modules.khuyen-mai.discount.label'), discount.amount, onAmount, t('modules.khuyen-mai.discount.unitMoney'), false) : null}
       {type === 'buyXgetY' ? (
@@ -354,7 +368,7 @@ function DiscountInput({ type, discount, onPercent, onAmount, onX, onY, hint }: 
           {hint}
         </Text>
       ) : null}
-    </View>
+    </LiquidGlassView>
   );
 }
 
@@ -371,12 +385,11 @@ function Compare({ result, type }: { result: KhuyenMaiResult; type: DiscountType
   const profitColor = result.isLoss ? theme.colors.negative : theme.colors.tealText;
 
   return (
-    <GlassCard testID="khuyen-mai-compare">
-      <View style={{ paddingVertical: theme.space.md, gap: theme.space.sm }}>
+    <LiquidGlassView variant="hero" tone="gold" testID="khuyen-mai-compare" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.sm }}>
         <View style={styles.row}>
           <View style={styles.labelCell} />
           <Text style={[header, { color: theme.colors.textSecondary }]}>{t('modules.khuyen-mai.compare.before')}</Text>
-          <Text style={[header, { color: theme.colors.link }]}>{t('modules.khuyen-mai.compare.after')}</Text>
+          <Text style={[header, { color: theme.colors.goldText }]}>{t('modules.khuyen-mai.compare.after')}</Text>
         </View>
         <View style={styles.row}>
           <Text style={label}>{t(bundle ? 'modules.khuyen-mai.compare.orderRevenue' : 'modules.khuyen-mai.compare.price')}</Text>
@@ -396,8 +409,7 @@ function Compare({ result, type }: { result: KhuyenMaiResult; type: DiscountType
           <Text testID="khuyen-mai-margin-before" style={before}>{margin(result.marginBeforePercent)}</Text>
           <Text testID="khuyen-mai-margin-after" style={after}>{margin(result.marginAfterPercent)}</Text>
         </View>
-      </View>
-    </GlassCard>
+    </LiquidGlassView>
   );
 }
 
@@ -473,18 +485,20 @@ function Outlook({ result }: { result: KhuyenMaiResult }) {
   else if (result.orderMultiplier === null) text = t('modules.khuyen-mai.noProfit');
   else text = t('modules.khuyen-mai.multiplier', { times: formatDecimal(result.orderMultiplier) });
   return (
-    <View
+    <LiquidGlassView
       testID="khuyen-mai-outlook"
-      accessibilityLiveRegion="polite"
-      style={{
+      variant="card"
+      radius={theme.radius.button}
+      contentStyle={{
         backgroundColor: negative ? theme.colors.negative : theme.colors.goldTint,
-        borderRadius: theme.radius.button,
         paddingHorizontal: theme.space.cardX,
         paddingVertical: theme.space.md,
       }}
     >
-      <Text style={[theme.type.notice, { color: negative ? theme.colors.onPrimary : theme.colors.goldText }]}>{text}</Text>
-    </View>
+      <View accessibilityLiveRegion="polite">
+        <Text style={[theme.type.notice, { color: negative ? theme.colors.onPrimary : theme.colors.goldText }]}>{text}</Text>
+      </View>
+    </LiquidGlassView>
   );
 }
 

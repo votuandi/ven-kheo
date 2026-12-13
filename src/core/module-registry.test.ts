@@ -12,40 +12,40 @@ function comingSoon(id: string, trades: ModuleDefinition['trades']): ModuleDefin
 }
 
 const registry = createModuleRegistry([
-  available('lai-san', ['ban-hang', 'handmade']),
+  available('lai-san', ['ban-hang', 'quan-an']),
   available('quang-cao', ['ban-hang']),
-  available('gia-handmade', ['handmade']),
-  comingSoon('gia-von-mon', ['quan-an']),
+  available('gia-von-mon', ['quan-an']),
+  comingSoon('luong-ca', ['lam-ca']),
 ]);
 const ids = (list: readonly ModuleDefinition[]) => list.map((m) => m.id);
 
 describe('homeSections', () => {
   it('AC1: "Của bạn" chỉ gồm module đang có của nghề đã chọn', () => {
-    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['handmade'] });
-    expect(ids(yours)).toEqual(['lai-san', 'gia-handmade']);
-    expect(ids(explore)).toEqual(['quang-cao', 'gia-von-mon']);
+    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['quan-an'] });
+    expect(ids(yours)).toEqual(['lai-san', 'gia-von-mon']);
+    expect(ids(explore)).toEqual(['quang-cao', 'luong-ca']);
   });
 
   it('AC1: module sắp có của nghề đã chọn không vào "Của bạn"', () => {
-    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['ban-hang', 'quan-an'] });
+    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['ban-hang', 'lam-ca'] });
     expect(ids(yours)).toEqual(['lai-san', 'quang-cao']);
-    expect(ids(explore)).toEqual(['gia-handmade', 'gia-von-mon']);
+    expect(ids(explore)).toEqual(['gia-von-mon', 'luong-ca']);
   });
 
   it('AC2: bỏ qua chọn nghề thì "Của bạn" có mọi module đang có, "Khám phá" chỉ còn module sắp có', () => {
     const { yours, explore } = homeSections(registry, { kind: 'skipped' });
-    expect(ids(yours)).toEqual(['lai-san', 'quang-cao', 'gia-handmade']);
-    expect(ids(explore)).toEqual(['gia-von-mon']);
+    expect(ids(yours)).toEqual(['lai-san', 'quang-cao', 'gia-von-mon']);
+    expect(ids(explore)).toEqual(['luong-ca']);
   });
 
   it('chỉ chọn nghề chưa có module thì hiện mọi module đang có', () => {
-    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['quan-an'] });
-    expect(ids(yours)).toEqual(['lai-san', 'quang-cao', 'gia-handmade']);
-    expect(ids(explore)).toEqual(['gia-von-mon']);
+    const { yours, explore } = homeSections(registry, { kind: 'chosen', trades: ['lam-ca'] });
+    expect(ids(yours)).toEqual(['lai-san', 'quang-cao', 'gia-von-mon']);
+    expect(ids(explore)).toEqual(['luong-ca']);
   });
 
   it('bất biến: mọi module xuất hiện đúng một lần trên Trang chủ', () => {
-    for (const trades of [[], ['ban-hang'], ['handmade'], ['quan-an'], ['tho', 'lam-ca']] as const) {
+    for (const trades of [[], ['ban-hang'], ['quan-an'], ['tho', 'lam-ca']] as const) {
       const { yours, explore } = homeSections(registry, { kind: 'chosen', trades });
       expect([...ids(yours), ...ids(explore)].sort()).toEqual(ids(registry.all).sort());
     }

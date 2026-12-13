@@ -1,9 +1,10 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t } from '@/core/i18n';
@@ -65,12 +66,11 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
       <Text style={[theme.type.body, { color: theme.colors.textSecondary }]}>{t('modules.lai-san.reverse.intro')}</Text>
       <SegmentedControl
         testID="reverse-mode"
+        accent="green"
         accessibilityLabel={t('modules.lai-san.reverse.modePicker')}
         values={MODES.map((m) => t(m === 'margin' ? 'modules.lai-san.reverse.byMargin' : 'modules.lai-san.reverse.byProfit'))}
         selectedIndex={MODES.indexOf(mode)}
         onChange={(event) => setMode(MODES[event.nativeEvent.selectedSegmentIndex] ?? 'margin')}
-        tintColor={theme.colors.onPrimary}
-        appearance="light"
         style={{ minHeight: theme.size.touchMin }}
       />
       {mode === 'margin' ? (
@@ -92,9 +92,13 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
                     {
                       minHeight: theme.size.touchMin,
                       borderRadius: theme.radius.pill,
-                      borderWidth: 1,
-                      borderColor: selected ? theme.colors.primarySurface : theme.colors.primaryTint,
-                      backgroundColor: selected ? theme.colors.primarySurface : undefined,
+                      borderWidth: theme.liquidGlass.rimWidth,
+                      borderTopColor: selected ? theme.liquidGlass.pillSelectedTopBorder : theme.liquidGlass.rimColor,
+                      borderLeftColor: selected ? theme.liquidGlass.pillSelectedBorder : theme.liquidGlass.sideRimColor,
+                      borderRightColor: selected ? theme.liquidGlass.pillSelectedBorder : theme.liquidGlass.sideRimColor,
+                      borderBottomColor: selected ? theme.liquidGlass.pillSelectedBottomBorder : theme.liquidGlass.bottomRimColor,
+                      backgroundColor: selected ? theme.colors.greenSurface : theme.liquidGlass.pillFill,
+                      boxShadow: selected ? theme.liquidGlass.pillSelectedShadow : theme.liquidGlass.pillShadow,
                     },
                   ]}
                 >
@@ -118,7 +122,7 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
           />
         </GlassCard>
       )}
-      <View style={{ gap: theme.space.sm }}>
+      <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.sm }}>
         <View style={styles.row}>
           <Text style={[theme.type.feeLine, styles.grow, muted]}>{t('modules.lai-san.reverse.fixedCost')}</Text>
           <Text testID="reverse-fixed-cost" style={[theme.type.feeAmount, { color: theme.colors.text }]}>
@@ -131,13 +135,18 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
             {formatPercent(basis.percentFees)}
           </Text>
         </View>
-      </View>
+      </LiquidGlassView>
       <View
         testID="reverse-result"
         accessibilityLiveRegion="polite"
         style={{
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.greenSurface,
           borderRadius: theme.radius.card,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          borderBottomColor: theme.liquidGlass.bottomRimColor,
           paddingHorizontal: theme.space.lg,
           paddingVertical: theme.space.lg,
           gap: theme.space.xs,
@@ -221,39 +230,40 @@ function MarginInput({ value, onChangeText }: { value: string; onChangeText: (te
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const label = t('modules.lai-san.reverse.targetMargin');
   return (
-    <Pressable
-      accessible={false}
-      onPress={() => input.current?.focus()}
-      style={[
-        styles.row,
-        {
-          minHeight: theme.size.rowMinHeight,
-          gap: theme.space.md,
-          paddingHorizontal: theme.space.lg,
-          paddingVertical: theme.space.md,
-          borderRadius: theme.radius.card,
-          borderWidth: 2,
-          borderColor: theme.colors.primary,
-          backgroundColor: theme.glass.solidFill,
-        },
-      ]}
-    >
-      <Text style={[theme.type.rowTitle, styles.grow, { color: theme.colors.text }]}>{label}</Text>
-      <TextInput
-        ref={input}
-        testID="reverse-margin"
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={(text) => onChangeText(formatRateTyping(text))}
-        keyboardType="decimal-pad"
-        inputMode="decimal"
-        placeholder="0"
-        placeholderTextColor={theme.colors.textTertiary}
-        selectionColor={theme.colors.primary}
-        style={[theme.type.screenTitle, styles.number, styles.input, { color: theme.colors.text }]}
-      />
-      <Text style={[theme.type.screenTitle, { color: theme.colors.text }]}>{t('modules.lai-san.fees.unitPercent')}</Text>
-    </Pressable>
+    <LiquidGlassView variant="card">
+      <Pressable
+        accessible={false}
+        onPress={() => input.current?.focus()}
+        style={[
+          styles.row,
+          {
+            minHeight: theme.size.rowMinHeight,
+            gap: theme.space.md,
+            paddingHorizontal: theme.space.lg,
+            paddingVertical: theme.space.md,
+            borderRadius: theme.radius.card,
+            borderWidth: 2,
+            borderColor: theme.colors.primary,
+          },
+        ]}
+      >
+        <Text style={[theme.type.rowTitle, styles.grow, { color: theme.colors.text }]}>{label}</Text>
+        <TextInput
+          ref={input}
+          testID="reverse-margin"
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={(text) => onChangeText(formatRateTyping(text))}
+          keyboardType="decimal-pad"
+          inputMode="decimal"
+          placeholder="0"
+          placeholderTextColor={theme.colors.textTertiary}
+          selectionColor={theme.colors.primary}
+          style={[theme.type.screenTitle, styles.number, styles.input, { color: theme.colors.text }]}
+        />
+        <Text style={[theme.type.screenTitle, { color: theme.colors.text }]}>{t('modules.lai-san.fees.unitPercent')}</Text>
+      </Pressable>
+    </LiquidGlassView>
   );
 }
 

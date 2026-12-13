@@ -1,11 +1,13 @@
 // Lương và hệ số của Lương ca (US-20): thiết lập lần đầu, và sửa từ tháng đang xem trở đi (AC 4).
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { t, type TranslationKey } from '@/core/i18n';
 import { formatDecimal, formatMoney, formatMoneyInput, formatPercent, parseDecimalInput, parseMoney, QUANTITY_INPUT } from '@/core/money';
@@ -100,7 +102,8 @@ export function TermsView({ month, current, defaults, firstRun, onSave, onCancel
   const changed = FACTOR_KEYS.some((key) => terms.factors[key] !== defaults[key]);
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         testID="luong-ca-terms"
         style={styles.grow}
@@ -169,9 +172,11 @@ export function TermsView({ month, current, defaults, firstRun, onSave, onCancel
           />
         </GlassCard>
         {form.mode === 'monthly' && rate !== null && terms.salary > 0 ? (
-          <Text testID="luong-ca-hourly-preview" style={[theme.type.notice, { color: theme.colors.tealText }]}>
-            {t('modules.luong-ca.terms.hourlyPreview', { rate: formatMoney(rate) })}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ backgroundColor: theme.colors.tealTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm + 2 }}>
+            <Text testID="luong-ca-hourly-preview" style={[theme.type.notice, { color: theme.colors.tealText }]}>
+              {t('modules.luong-ca.terms.hourlyPreview', { rate: formatMoney(rate) })}
+            </Text>
+          </LiquidGlassView>
         ) : null}
 
         <GroupLabel>{t('modules.luong-ca.terms.factorsGroup')}</GroupLabel>
@@ -202,9 +207,11 @@ export function TermsView({ month, current, defaults, firstRun, onSave, onCancel
         <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.luong-ca.terms.factorsNote')}</Text>
 
         {!ready ? (
-          <Text testID="luong-ca-terms-need" style={[theme.type.caption, { color: theme.colors.goldText }]}>
-            {t('modules.luong-ca.terms.needSalary')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ backgroundColor: theme.colors.goldTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm + 2 }}>
+            <Text testID="luong-ca-terms-need" style={[theme.type.caption, { color: theme.colors.goldText }]}>
+              {t('modules.luong-ca.terms.needSalary')}
+            </Text>
+          </LiquidGlassView>
         ) : null}
         <Button testID="luong-ca-terms-save" label={t('modules.luong-ca.terms.save')} disabled={!ready} onPress={() => onSave(terms)} />
         {!firstRun ? <Button testID="luong-ca-terms-cancel" variant="outline" label={t('modules.luong-ca.terms.cancel')} onPress={onCancel} /> : null}

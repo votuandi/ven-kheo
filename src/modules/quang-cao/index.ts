@@ -9,6 +9,7 @@ export const quangCao: ModuleDefinition = {
   title: 'modules.quang-cao.title',
   summary: 'modules.quang-cao.summary',
   icon: { ios: 'megaphone', android: 'campaign' },
+  tone: 'blue',
   trades: ['ban-hang'],
   status: 'available',
   Screen: QuangCaoScreen,

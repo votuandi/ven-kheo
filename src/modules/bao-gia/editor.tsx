@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { QrCode } from '@/components/qr-code';
 import { documentView, toDocumentParams } from '@/core/document';
@@ -19,11 +22,10 @@ import { formatShareDate } from '@/core/share';
 import { useTheme } from '@/theme';
 
 import { lineAmount } from './calc';
-import { addFromPriceList, computeQuote, editLine, formatQuoteNumber, readCustomers, readPriceList, removeLine, setStatus, updatePriceItem, upsertCustomer, validUntil } from './quote';
+import { addFromPriceList, computeQuote, editLine, formatQuoteNumber, readCustomers, readPriceList, removeLine, setStatus, subtractFromPriceList, updatePriceItem, upsertCustomer, validUntil } from './quote';
 import { draftOf, quoteDocument, quoteOfRecord, quoteTitle, receiptDocument } from './record';
 import { CUSTOMERS_KEY, MODULE_ID, PRICE_LIST_KEY, quoteStatuses, type Customer, type PriceItem, type Quote } from './schema';
 import { CustomerSheet, LineSheet, PriceListSheet, type LineChange } from './sheets';
-import { mergeTemplate, type TemplateId } from './templates';
 
 type SheetState = { kind: 'customer' } | { kind: 'prices' } | { kind: 'line'; index: number } | null;
 
@@ -39,8 +41,11 @@ export function QuoteEditor({ recordId }: { recordId: string }) {
   const [record] = useState(() => records.get(recordId));
   if (!record || record.moduleId !== MODULE_ID) {
     return (
-      <View style={[styles.grow, { backgroundColor: theme.colors.background, padding: theme.space.screenX }]}>
-        <Text style={[theme.type.body, { color: theme.colors.text }]}>{t('modules.bao-gia.notFound')}</Text>
+      <View style={[styles.grow, { backgroundColor: theme.colors.freshStart, padding: theme.space.screenX }]}>
+        <ModuleBackdrop variant="fresh" />
+        <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.lg }}>
+          <Text style={[theme.type.body, { color: theme.colors.text }]}>{t('modules.bao-gia.notFound')}</Text>
+        </LiquidGlassView>
       </View>
     );
   }
@@ -93,14 +98,13 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
   };
 
   const pickPrice = (item: PriceItem) => apply((prev) => ({ ...prev, lines: addFromPriceList(prev.lines, item) }));
+  const subtractPrice = (item: PriceItem) => apply((prev) => ({ ...prev, lines: subtractFromPriceList(prev.lines, item) }));
 
   const addPrice = (fields: Omit<PriceItem, 'id'>) => {
     const item: PriceItem = { id: newId('g', now()), ...fields };
     preferences.set(PRICE_LIST_KEY, [...readPriceList(preferences.get(PRICE_LIST_KEY)), item]);
     pickPrice(item);
   };
-
-  const applyTemplate = (id: TemplateId) => preferences.set(PRICE_LIST_KEY, mergeTemplate(readPriceList(preferences.get(PRICE_LIST_KEY)), id));
 
   const editing = sheet?.kind === 'line' ? (quote.lines[sheet.index] ?? null) : null;
   const finishLine = ({ quantity, unitPrice, updateList }: LineChange) => {
@@ -151,7 +155,8 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
   const rowStyle = [styles.row, { minHeight: theme.size.touchMin, gap: theme.space.md, paddingVertical: theme.space.xs }];
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         testID="bao-gia-editor"
         style={styles.grow}
@@ -159,14 +164,22 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
-        <View>
+        <ModuleMascotBanner
+          mascot="both"
+          motion="tally"
+          mood={quote.status === 'paid' || quote.status === 'accepted' ? 'positive' : 'default'}
+          title={t('modules.bao-gia.title')}
+          subtitle={t('modules.bao-gia.summary')}
+          badge={t(`modules.bao-gia.status.${quote.status}`)}
+        />
+        <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}>
           <Text testID="bao-gia-meta" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
             {t('modules.bao-gia.meta', { number: formatQuoteNumber(quote.number), date: formatShareDate(quote.issuedAt) })}
           </Text>
           <Text testID="bao-gia-title" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
             {quoteTitle(quote)}
           </Text>
-        </View>
+        </LiquidGlassView>
 
         <View style={{ gap: theme.space.sm }}>
           <GroupLabel>{t('modules.bao-gia.status.label')}</GroupLabel>
@@ -281,6 +294,12 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
           backgroundColor: theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: theme.liquidGlass.rimWidth,
+          borderRightWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
           paddingHorizontal: theme.space.xl,
           paddingTop: theme.space.lg + 2,
           paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md),
@@ -340,7 +359,7 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
         items={priceList}
         lines={quote.lines}
         onPick={pickPrice}
-        onTemplate={applyTemplate}
+        onSubtract={subtractPrice}
         onAddNew={addPrice}
         onClose={() => setSheet(null)}
       />

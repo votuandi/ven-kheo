@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MaterialSheet } from '@/components/material-sheet';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -138,15 +140,30 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
   };
 
   const minutes = texts.laborMinutes === '' ? '0' : texts.laborMinutes;
+  const mascotMood: MascotMood = !hasResult
+    ? 'default'
+    : result.retailProfit < 0
+      ? 'negative'
+      : result.retailProfit > 0
+        ? 'positive'
+        : 'default';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="warm" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="both"
+          motion="wave"
+          mood={mascotMood}
+          title={t('modules.gia-handmade.title')}
+          subtitle={t('modules.gia-handmade.summary')}
+        />
         <GlassCard separated testID="gia-handmade-materials">
           <View style={[styles.row, { paddingTop: theme.space.md, paddingBottom: theme.space.sm - 2 }]}>
             <Text accessibilityRole="header" style={[theme.type.groupLabel, styles.root, { color: theme.colors.textSecondary }]}>
@@ -331,11 +348,17 @@ function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onShare,
         backgroundColor: theme.colors.primarySurface,
         borderTopLeftRadius: theme.radius.resultPanelTop,
         borderTopRightRadius: theme.radius.resultPanelTop,
+        borderTopWidth: theme.liquidGlass.rimWidth,
+        borderLeftWidth: theme.liquidGlass.rimWidth,
+        borderRightWidth: theme.liquidGlass.rimWidth,
+        borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+        borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+        borderRightColor: theme.liquidGlass.pillSelectedBorder,
         paddingHorizontal: theme.space.xl,
         paddingTop: theme.space.lg + 2,
         paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
         gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
+        boxShadow: theme.liquidGlass.heroShadow,
       }}
     >
       {hasResult ? (
@@ -400,6 +423,12 @@ function PriceTile({ label, price, profit, margin, tone, testID }: PriceTileProp
         {
           backgroundColor: gold ? theme.colors.gold : theme.glass.onPrimaryFill,
           borderRadius: theme.radius.card,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.glass.onPrimaryBorderColor,
+          borderRightColor: theme.glass.onPrimaryBorderColor,
+          borderBottomColor: gold ? theme.liquidGlass.bottomRimColor : theme.glass.onPrimaryBorderColor,
+          ...(gold ? { boxShadow: theme.liquidGlass.pillShadow } : null),
           paddingHorizontal: theme.space.cardX,
           paddingVertical: theme.space.md,
           gap: theme.space.xxs,

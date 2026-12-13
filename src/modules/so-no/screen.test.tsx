@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { documentTotal, fromDocumentParams } from '@/core/document';
 import { createMemoryEntitlements } from '@/core/entitlements';
+import { createMemoryReminders } from '@/core/reminders';
 import { makeServices } from '@/test/services';
 
 import { readBook } from './ledger';
@@ -40,7 +41,8 @@ afterEach(() => {
 });
 
 async function open({ book, paid = false }: { book?: Book; paid?: boolean } = {}) {
-  const built = makeServices({ entitlements: createMemoryEntitlements(paid ? ['all'] : []), now: () => NOW });
+  const reminders = createMemoryReminders();
+  const built = makeServices({ entitlements: createMemoryEntitlements(paid ? ['all'] : []), reminders, now: () => NOW });
   const { preferences } = built.services;
   if (book) preferences.set(BOOK_KEY, book);
   const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -49,7 +51,7 @@ async function open({ book, paid = false }: { book?: Book; paid?: boolean } = {}
     </SafeAreaProvider>
   );
   await render(<SoNoScreen />, { wrapper: Wrapper });
-  return { ...built, saved: () => readBook(preferences.get(BOOK_KEY)) };
+  return { ...built, reminders, saved: () => readBook(preferences.get(BOOK_KEY)) };
 }
 
 const byId = (testID: string) => screen.getByTestId(testID);
@@ -201,5 +203,48 @@ describe('Sổ nợ', () => {
     await record('debt', 'Chú Bảy', '10000');
     expect(mockPush).not.toHaveBeenCalled();
     expect(saved().people).toHaveLength(4);
+  });
+
+  it('hẹn nhắc đòi nợ và nhắc trả nợ theo ngày giờ cho từng khoản nợ và hủy được lịch nhắc', async () => {
+    const { saved, reminders } = await open({ book: BOOK, paid: true });
+    // Khách nợ tôi: hẹn nhắc đòi nợ cho khoản nợ id=1 của Chị Lan
+    await userEvent.press(byId('so-no-person-lan'));
+    await userEvent.press(byId('so-no-schedule-1'));
+    await fireEvent.changeText(byId('so-no-schedule-date'), '15/12/2026');
+    await fireEvent.changeText(byId('so-no-schedule-time'), '09:30');
+    await userEvent.press(byId('so-no-schedule-save'));
+
+    const expectedAt = new Date(2026, 11, 15, 9, 30, 0, 0).getTime();
+    expect(saved().entries.find((e) => e.id === '1')?.reminderAt).toBe(expectedAt);
+    expect(reminders.scheduledAt.get('so-no:1')).toMatchObject({
+      at: expectedAt,
+      title: 'Nhắc đòi nợ · Chị Lan',
+    });
+    expect(byId('so-no-reminder-badge-1')).toHaveTextContent('Nhắc 15/12 · 09:30');
+
+    // Hủy lịch nhắc
+    await userEvent.press(byId('so-no-schedule-1'));
+    await userEvent.press(byId('so-no-schedule-cancel'));
+    expect(saved().entries.find((e) => e.id === '1')?.reminderAt).toBeUndefined();
+    expect(reminders.scheduledAt.has('so-no:1')).toBe(false);
+
+    // Chuyển sang "Tôi nợ": ghi nợ mới kèm bật hẹn nhắc trả nợ ngay trong form
+    await userEvent.press(byId('so-no-detail-back'));
+    await userEvent.press(screen.getByRole('tab', { name: 'Tôi nợ' }));
+    await userEvent.press(byId('so-no-add-debt'));
+    await fireEvent.changeText(byId('so-no-entry-name'), 'Mối gạo');
+    await fireEvent.changeText(byId('so-no-entry-amount'), '500000');
+    await userEvent.press(byId('so-no-entry-remind-toggle'));
+    await fireEvent.changeText(byId('so-no-entry-remind-date'), '18/12/2026');
+    await fireEvent.changeText(byId('so-no-entry-remind-time'), '18:00');
+    await userEvent.press(byId('so-no-entry-save'));
+
+    const payAt = new Date(2026, 11, 18, 18, 0, 0, 0).getTime();
+    const created = saved().entries.find((e) => e.amount === 500000);
+    expect(created?.reminderAt).toBe(payAt);
+    expect(reminders.scheduledAt.get(`so-no:${created!.id}`)).toMatchObject({
+      at: payAt,
+      title: 'Nhắc trả nợ · Mối gạo',
+    });
   });
 });

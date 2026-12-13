@@ -9,6 +9,7 @@ export const luongCa: ModuleDefinition = {
   title: 'modules.luong-ca.title',
   summary: 'modules.luong-ca.summary',
   icon: { ios: 'calendar.badge.clock', android: 'calendar_month' },
+  tone: 'blue',
   trades: ['lam-ca'],
   status: 'available',
   Screen: LuongCaScreen,

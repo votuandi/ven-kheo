@@ -21,7 +21,24 @@ describe('Lương gross/net: bản ghi', () => {
   });
 
   it('bản ghi hỏng thì về giá trị an toàn', () => {
-    expect(fromRecordInputs({ direction: 'x', amount: -5, dependants: 99 })).toEqual({ direction: 'grossToNet', amount: '', dependants: 20 });
+    expect(fromRecordInputs({ direction: 'x', amount: -5, dependants: 99 })).toEqual({
+      direction: 'grossToNet',
+      amount: '',
+      dependants: 20,
+      insuranceMode: 'full',
+      insuranceBase: '',
+    });
+  });
+
+  it('tính đúng theo mức đóng BHXH tối thiểu và tự nhập', () => {
+    const minResult = computeLuong({ direction: 'grossToNet', amount: '20.000.000', dependants: 0, insuranceMode: 'minimum', insuranceBase: '' }, bundledFeeTable)!;
+    // 5.310.000 × (8% + 1.5% + 1%) = 424.800 + 79.650 + 53.100 = 557.550 đ
+    expect(minResult.insuranceBase).toBe(5310000);
+    expect(minResult.insurance).toBe(557550);
+
+    const customResult = computeLuong({ direction: 'grossToNet', amount: '20.000.000', dependants: 0, insuranceMode: 'custom', insuranceBase: '10.000.000' }, bundledFeeTable)!;
+    expect(customResult.insuranceBase).toBe(10000000);
+    expect(customResult.insurance).toBe(1050000);
   });
 
   it('gợi ý thêm người phụ thuộc chỉ khi đang chịu thuế', () => {

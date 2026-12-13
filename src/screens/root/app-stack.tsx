@@ -29,7 +29,15 @@ export function AppStack() {
       {/* Trang chủ và mọi màn khác chỉ mở được sau khi qua màn Chọn nghề (US-01, AC 1 và 2). */}
       <Stack.Protected guard={onboarded}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="module/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen
+          name="module/[id]"
+          options={{
+            headerShown: true,
+            title: '',
+            headerStyle: { backgroundColor: theme.colors.freshStart },
+            contentStyle: { backgroundColor: theme.colors.freshStart },
+          }}
+        />
         <Stack.Screen name="fees" options={{ headerShown: true, title: t('fees.title') }} />
         <Stack.Screen name="trades" options={{ headerShown: true, title: t('tradePicker.title') }} />
         <Stack.Screen

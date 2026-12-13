@@ -1,11 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -101,23 +104,40 @@ export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
   };
 
   const showDetails = hasResult && !result.lossBeforeAds;
+  const mascotMood: MascotMood = !hasResult
+    ? 'default'
+    : result.lossBeforeAds || result.status === 'LOSS'
+      ? 'negative'
+      : result.status === 'PROFIT' || result.status === 'PROFIT_AT_TARGET' || result.status === 'PROFIT_BELOW_TARGET'
+        ? 'positive'
+        : 'default';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="shoe"
+          motion="coin"
+          mood={mascotMood}
+          title={t('modules.quang-cao.title')}
+          subtitle={t('modules.quang-cao.summary')}
+        />
         <GlassCard separated testID="quang-cao-base">
           {row('price', 'primary')}
           {row('profitBeforeAds', 'primary', opened?.sourceName ? t('modules.quang-cao.source', { name: opened.sourceName }) : undefined)}
         </GlassCard>
         {!hasResult ? (
-          <Text testID="quang-cao-need-inputs" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-            {t('modules.quang-cao.needInputs')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+            <Text testID="quang-cao-need-inputs" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+              {t('modules.quang-cao.needInputs')}
+            </Text>
+          </LiquidGlassView>
         ) : null}
         {hasResult && result.lossBeforeAds ? (
           <Notice testID="quang-cao-loss-before-ads" text={t('modules.quang-cao.lossBeforeAds')} />
@@ -222,34 +242,46 @@ export function QuangCaoScreen({ recordId, params }: ModuleScreenProps) {
 function BreakEven({ result }: { result: QuangCaoResult }) {
   const theme = useTheme();
   if (result.breakEvenRoas === null) return null;
-  const tile = { flex: 1, borderRadius: theme.radius.tile + 2, padding: theme.space.lg, gap: theme.space.xs };
+  const tileRadius = theme.radius.tile + 2;
+  const tileContent = { padding: theme.space.lg, gap: theme.space.xs };
   return (
     <View style={[styles.row, styles.stretch, { gap: theme.space.sm + 2 }]}>
-      <View testID="quang-cao-break-even" style={[tile, { backgroundColor: theme.colors.primarySurface, boxShadow: theme.elevation.raised }]}>
+      <View
+        testID="quang-cao-break-even"
+        style={[
+          styles.root,
+          tileContent,
+          {
+            borderRadius: tileRadius,
+            backgroundColor: theme.colors.primarySurface,
+            borderWidth: theme.liquidGlass.rimWidth,
+            borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+            borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+            borderRightColor: theme.liquidGlass.pillSelectedBorder,
+            borderBottomColor: theme.liquidGlass.pillSelectedBottomBorder,
+            boxShadow: theme.liquidGlass.pillSelectedShadow,
+          },
+        ]}
+      >
         <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>{t('modules.quang-cao.breakEven.label')}</Text>
         <Text testID="quang-cao-break-even-roas" style={[theme.type.display, styles.number, { color: theme.colors.onPrimary }]} adjustsFontSizeToFit numberOfLines={1}>
           {formatRatio(result.breakEvenRoas)}
         </Text>
         <Text style={[theme.type.tileSummary, { color: theme.colors.onPrimaryMuted }]}>{t('modules.quang-cao.breakEven.hint')}</Text>
       </View>
-      <View
+      <LiquidGlassView
         testID="quang-cao-max-spend"
-        style={[
-          tile,
-          {
-            backgroundColor: Platform.OS === 'android' ? theme.glass.solidFill : theme.glass.fill,
-            borderColor: theme.glass.borderColor,
-            borderWidth: theme.glass.borderWidth,
-            boxShadow: theme.elevation.card,
-          },
-        ]}
+        variant="card"
+        radius={tileRadius}
+        style={styles.root}
+        contentStyle={tileContent}
       >
         <Text style={[theme.type.resultLabel, { color: theme.colors.textSecondary }]}>{t('modules.quang-cao.maxSpend.label')}</Text>
         <Text testID="quang-cao-max-spend-value" style={[theme.type.screenTitleLarge, styles.number, styles.tall, { color: theme.colors.text }]} adjustsFontSizeToFit numberOfLines={1}>
           {formatMoney(result.maxSpendPerOrder)}
         </Text>
         <Text style={[theme.type.tileSummary, { color: theme.colors.textSecondary }]}>{t('modules.quang-cao.maxSpend.hint')}</Text>
-      </View>
+      </LiquidGlassView>
     </View>
   );
 }
@@ -279,11 +311,23 @@ function Campaign({ result, status }: { result: QuangCaoResult; status: Campaign
       </Text>
     </View>
   );
-  return (
+  const content = (
     <View
       testID="quang-cao-campaign-result"
       accessibilityLiveRegion="polite"
-      style={{ backgroundColor: background, borderRadius: theme.radius.card, padding: theme.space.lg - 2, gap: theme.space.sm }}
+      style={{
+        backgroundColor: background,
+        padding: theme.space.lg - 2,
+        gap: theme.space.sm,
+        ...(loss
+          ? {
+              borderRadius: theme.radius.card,
+              borderWidth: theme.liquidGlass.rimWidth,
+              borderColor: theme.glass.onPrimaryBorderColor,
+              boxShadow: theme.liquidGlass.cardShadow,
+            }
+          : null),
+      }}
     >
       <Text testID="quang-cao-status" style={[theme.type.bodyStrong, { color }]}>
         {t(STATUS_KEYS[status])}
@@ -300,6 +344,8 @@ function Campaign({ result, status }: { result: QuangCaoResult; status: Campaign
         : null}
     </View>
   );
+  if (loss) return content;
+  return <LiquidGlassView variant="card">{content}</LiquidGlassView>;
 }
 
 /** Dòng báo không có kết quả (AC 6, AC 7): nền đỏ, nói cách sửa. */
@@ -309,7 +355,15 @@ function Notice({ text, testID }: { text: string; testID: string }) {
     <View
       testID={testID}
       accessibilityLiveRegion="polite"
-      style={{ backgroundColor: theme.colors.negative, borderRadius: theme.radius.button, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}
+      style={{
+        backgroundColor: theme.colors.negative,
+        borderRadius: theme.radius.button,
+        borderWidth: theme.liquidGlass.rimWidth,
+        borderColor: theme.glass.onPrimaryBorderColor,
+        boxShadow: theme.liquidGlass.cardShadow,
+        paddingHorizontal: theme.space.cardX,
+        paddingVertical: theme.space.md,
+      }}
     >
       <Text style={[theme.type.notice, { color: theme.colors.onPrimary }]}>{text}</Text>
     </View>

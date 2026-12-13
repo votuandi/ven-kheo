@@ -17,6 +17,8 @@ import type { TradeId, TradeSelection } from '@/core/trades';
 export type ModuleScreenProps = { recordId?: string; params?: RouteParams };
 
 export type ModuleIcon = { ios: SFSymbol; android: AndroidSymbol };
+/** Tông màu chủ đạo của tiện ích (xanh dương, xanh lá hoặc vàng cam) dùng cho icon và thẻ chính. */
+export type ModuleTone = 'blue' | 'green' | 'gold';
 
 type ModuleBase = {
   /** Mã module: chữ thường, gạch nối, trùng tên thư mục. Dùng trong route, bản ghi và đo lường. */
@@ -26,6 +28,8 @@ type ModuleBase = {
   /** Mô tả một dòng. */
   summary: TranslationKey;
   icon: ModuleIcon;
+  /** Tông màu chủ đạo của tiện ích; mặc định là xanh dương. */
+  tone?: ModuleTone;
   /** Các nghề có dùng module này. */
   trades: readonly TradeId[];
 };

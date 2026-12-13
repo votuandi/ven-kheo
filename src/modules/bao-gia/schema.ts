@@ -5,6 +5,8 @@ export const MODULE_ID = 'bao-gia';
 
 /** Khóa cài đặt: bảng giá dịch vụ của người dùng. */
 export const PRICE_LIST_KEY = 'bao-gia.priceList';
+/** Khóa cài đặt: nhóm hạng mục của bảng giá. */
+export const PRICE_CATEGORIES_KEY = 'bao-gia.priceCategories';
 /** Khóa cài đặt: danh bạ khách. */
 export const CUSTOMERS_KEY = 'bao-gia.customers';
 /** Khóa cài đặt: số báo giá lớn nhất đã cấp. Chỉ tăng, không giảm khi xóa báo giá (AC 3). */
@@ -13,8 +15,11 @@ export const COUNTER_KEY = 'bao-gia.lastNumber';
 export const quoteStatuses = ['draft', 'sent', 'accepted', 'paid'] as const;
 export type QuoteStatus = (typeof quoteStatuses)[number];
 
+/** Một nhóm hạng mục trong bảng giá của tôi (ví dụ: Điện lạnh, Sơn sửa nhà, Điện nước). */
+export type PriceCategory = { id: string; name: string };
+
 /** Một hạng mục trong bảng giá của tôi. */
-export type PriceItem = { id: string; name: string; unit: string; unitPrice: number };
+export type PriceItem = { id: string; name: string; unit: string; unitPrice: number; categoryId?: string | null };
 
 export type Customer = { id: string; name: string; phone: string; address: string };
 

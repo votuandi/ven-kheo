@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { t } from '@/core/i18n';
 import { formatMoney } from '@/core/money';
 import { useTheme } from '@/theme';
@@ -79,18 +80,18 @@ export function ProfileView({ person, profile, onBack, onRelation, onRemove }: P
       </GlassCard>
 
       <View style={[styles.row, { gap: theme.space.md }]}>
-        <View style={styles.grow}>
+        <LiquidGlassView variant="card" style={styles.grow} contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.mung-cuoi.profile.receivedTotal')}</Text>
           <Text testID="mung-cuoi-profile-received" style={[theme.type.rowValue, { color: theme.colors.text }]}>
             {formatMoney(profile.receivedTotal)}
           </Text>
-        </View>
-        <View style={styles.grow}>
+        </LiquidGlassView>
+        <LiquidGlassView variant="card" style={styles.grow} contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.mung-cuoi.profile.givenTotal')}</Text>
           <Text testID="mung-cuoi-profile-given" style={[theme.type.rowValue, { color: theme.colors.text }]}>
             {formatMoney(profile.givenTotal)}
           </Text>
-        </View>
+        </LiquidGlassView>
       </View>
 
       <GroupLabel>{t('modules.mung-cuoi.profile.received')}</GroupLabel>

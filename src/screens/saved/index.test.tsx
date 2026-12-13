@@ -142,11 +142,11 @@ describe('Đã lưu', () => {
   });
 
   it('AC 8: chưa có bản ghi thì hiện hướng dẫn và nút mở module đầu tiên của nghề', async () => {
-    await setup({ records: [], trades: { kind: 'chosen', trades: ['handmade'] } });
+    await setup({ records: [], trades: { kind: 'chosen', trades: ['ban-hang'] } });
     expect(screen.getByText('Chưa có sản phẩm nào được lưu. Tính thử một sản phẩm rồi chạm Lưu.')).toBeOnTheScreen();
     expect(screen.queryByLabelText('Tìm bản ghi')).toBeNull();
-    await userEvent.press(screen.getByRole('button', { name: 'Mở Lãi sàn' }));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'lai-san' } });
+    await userEvent.press(screen.getByRole('button', { name: 'Mở Quản lý chi tiêu' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'chi-tieu' } });
   });
 });
 

@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -144,15 +147,24 @@ export function DuToanScreen({ recordId }: ModuleScreenProps) {
   const [sizeGroup, ...materialGroups] = JOB_GROUPS[kind];
   const estimate = items.map((item) => ({ item, outcome: computeItem(item) }));
   const estimateTotal = estimate.reduce((sum, entry) => sum + entry.outcome.cost, 0);
+  const mascotMood: MascotMood = ready || estimate.length > 0 ? 'positive' : 'default';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="sau"
+          motion="calc"
+          mood={mascotMood}
+          title={t('modules.du-toan.title')}
+          subtitle={t('modules.du-toan.summary')}
+        />
         <SegmentedControl
           testID="du-toan-kind"
           accessibilityLabel={t('modules.du-toan.jobPicker')}
@@ -176,9 +188,11 @@ export function DuToanScreen({ recordId }: ModuleScreenProps) {
           </>
         ) : null}
         {outcome.openingsInvalid ? (
-          <Text testID="du-toan-openings-error" accessibilityRole="alert" style={[theme.type.caption, { color: theme.colors.negative }]}>
-            {t('modules.du-toan.openingsTooLarge')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ backgroundColor: theme.colors.piggyCoralTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm + 2 }}>
+            <Text testID="du-toan-openings-error" accessibilityRole="alert" style={[theme.type.caption, { color: theme.colors.negative }]}>
+              {t('modules.du-toan.openingsTooLarge')}
+            </Text>
+          </LiquidGlassView>
         ) : null}
         {materialGroups.map((group) => (
           <View key={group.label} style={{ gap: theme.space.sm }}>
@@ -347,11 +361,17 @@ function ResultBlock({ outcome, item, bottomInset, saved, onSave, onAdd, onQuote
         backgroundColor: theme.colors.primarySurface,
         borderTopLeftRadius: theme.radius.resultPanelTop,
         borderTopRightRadius: theme.radius.resultPanelTop,
+        borderTopWidth: theme.liquidGlass.rimWidth,
+        borderLeftWidth: theme.liquidGlass.rimWidth,
+        borderRightWidth: theme.liquidGlass.rimWidth,
+        borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+        borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+        borderRightColor: theme.liquidGlass.pillSelectedBorder,
         paddingHorizontal: theme.space.xl,
         paddingTop: theme.space.lg + 2,
         paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
         gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
+        boxShadow: theme.liquidGlass.heroShadow,
       }}
     >
       {shown ? (

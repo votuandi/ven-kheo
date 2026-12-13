@@ -9,6 +9,7 @@ export const taiXe: ModuleDefinition = {
   title: 'modules.tai-xe.title',
   summary: 'modules.tai-xe.summary',
   icon: { ios: 'car.fill', android: 'local_taxi' },
+  tone: 'green',
   trades: ['lam-ca'],
   status: 'available',
   Screen: TaiXeScreen,

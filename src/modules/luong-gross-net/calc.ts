@@ -21,6 +21,8 @@ export type SalaryParams = {
 
 export type SalaryBreakdown = {
   gross: number;
+  /** Mức lương thực tế dùng để tính bảo hiểm (theo mức đóng đã chọn). */
+  insuranceBase: number;
   /** Bảo hiểm người lao động đóng. */
   insurance: number;
   /** Tổng tỷ lệ người lao động đóng, khi chưa chạm trần. */
@@ -67,19 +69,21 @@ function progressiveTax(taxable: number, brackets: readonly TaxBracket[]): { tax
   return { tax: roundMoney(exact), bracket, rate };
 }
 
-type GrossInput = { gross: number; dependants: number; params: SalaryParams };
+type GrossInput = { gross: number; dependants: number; params: SalaryParams; insuranceBase?: number };
 
 /** Từ lương gross ra từng dòng khấu trừ và lương nhận. */
-export function calcGrossToNet({ gross, dependants, params }: GrossInput): SalaryBreakdown {
+export function calcGrossToNet({ gross, dependants, params, insuranceBase }: GrossInput): SalaryBreakdown {
   assertAmount(gross, 'Lương gross');
   assertAmount(dependants, 'Số người phụ thuộc');
+  if (insuranceBase !== undefined) assertAmount(insuranceBase, 'Mức đóng bảo hiểm');
+  const rawBase = insuranceBase ?? gross;
   let insurance = 0;
   let employerInsurance = 0;
   let insuranceRate = 0;
   let insuranceCapped = false;
   for (const part of params.insurance) {
-    const base = Math.min(gross, part.cap);
-    if (gross > part.cap) insuranceCapped = true;
+    const base = Math.min(rawBase, part.cap);
+    if (rawBase > part.cap) insuranceCapped = true;
     insurance += roundMoney(base * part.employeeRate);
     employerInsurance += roundMoney(base * part.employerRate);
     insuranceRate += part.employeeRate;
@@ -90,6 +94,7 @@ export function calcGrossToNet({ gross, dependants, params }: GrossInput): Salar
   const { tax, bracket, rate } = progressiveTax(taxableIncome, params.brackets);
   return {
     gross,
+    insuranceBase: rawBase,
     insurance,
     // Cộng tỷ lệ thập phân có thể lệch ở chữ số cuối (0.08 + 0.015 + 0.01).
     insuranceRate: Math.round(insuranceRate * 1e6) / 1e6,
@@ -107,15 +112,15 @@ export function calcGrossToNet({ gross, dependants, params }: GrossInput): Salar
   };
 }
 
-type NetInput = { net: number; dependants: number; params: SalaryParams };
+type NetInput = { net: number; dependants: number; params: SalaryParams; insuranceBase?: number };
 
 /**
  * Từ lương net ra gross: mức gross nhỏ nhất cho lương nhận không thấp hơn `net`. Lương nhận tăng theo gross nên
  * tìm nhị phân trên số nguyên đồng; kết quả tính xuôi lại lệch `net` chỉ vài đồng do làm tròn (AC 2).
  */
-export function calcNetToGross({ net, dependants, params }: NetInput): SalaryBreakdown {
+export function calcNetToGross({ net, dependants, params, insuranceBase }: NetInput): SalaryBreakdown {
   assertAmount(net, 'Lương net');
-  const at = (gross: number) => calcGrossToNet({ gross, dependants, params });
+  const at = (gross: number) => calcGrossToNet({ gross, dependants, params, insuranceBase });
   let high = Math.max(1, net);
   while (at(high).net < net) {
     if (high > Number.MAX_SAFE_INTEGER / 2) throw new RangeError(`Không tìm được lương gross cho ${net}`);

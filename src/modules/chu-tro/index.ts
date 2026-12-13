@@ -9,6 +9,7 @@ export const chuTro: ModuleDefinition = {
   title: 'modules.chu-tro.title',
   summary: 'modules.chu-tro.summary',
   icon: { ios: 'house', android: 'home_work' },
+  tone: 'blue',
   trades: ['tho'],
   status: 'available',
   Screen: ChuTroScreen,

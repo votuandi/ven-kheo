@@ -120,17 +120,19 @@ describe('Trang chủ Liquid Glass', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'heo-dat' } });
   });
 
-  it('bộ lọc category: không có nút Tất cả, mặc định không chọn gì và hiện tất cả, chạm lại để bỏ chọn', async () => {
+  it('bộ lọc category: không có nút Tất cả và không có Handmade, mặc định hiện tất cả, chạm Bán hàng có cả Giá handmade', async () => {
     await renderHome({ trades: { kind: 'skipped' } });
     expect(screen.queryByTestId('category-chip-all')).toBeNull();
+    expect(screen.queryByTestId('category-chip-handmade')).toBeNull();
     const allCount = allVisibleTileIds().length;
     expect(allCount).toBe(11);
 
-    await userEvent.press(screen.getByTestId('category-chip-handmade'));
-    expect(allVisibleTileIds()).toEqual(['lai-san', 'gia-handmade']);
+    await userEvent.press(screen.getByTestId('category-chip-ban-hang'));
+    expect(allVisibleTileIds()).toContain('lai-san');
+    expect(allVisibleTileIds()).toContain('gia-handmade');
 
     // Chạm lại chính category đang chọn để bỏ lọc -> hiện tất cả
-    await userEvent.press(screen.getByTestId('category-chip-handmade'));
+    await userEvent.press(screen.getByTestId('category-chip-ban-hang'));
     expect(allVisibleTileIds()).toHaveLength(allCount);
   });
 

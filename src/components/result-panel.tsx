@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,8 @@ type Props = {
   message?: string;
   /** `negative`: kết quả lỗ, nền đổi sang màu cảnh báo. Lỗ còn phải có chữ và dấu trừ, không chỉ màu. */
   tone?: 'default' | 'negative';
+  /** Tông màu chủ đạo của tiện ích khi `tone` là `default` (xanh dương, xanh lá hoặc vàng cam). */
+  accent?: 'blue' | 'green' | 'gold';
   /** Chạm phần số và tóm tắt, ví dụ để mở từng dòng cộng trừ. */
   onPress?: () => void;
   /** Đang mở phần `details`; báo cho trình đọc màn hình. */
@@ -36,6 +39,7 @@ export function ResultPanel({
   value,
   message,
   tone = 'default',
+  accent: _accent = 'blue',
   onPress,
   expanded,
   details,
@@ -91,6 +95,12 @@ export function ResultPanel({
           backgroundColor: tone === 'negative' ? theme.colors.negative : theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
           paddingHorizontal: theme.space.xl,
           paddingTop: theme.space.xl,
           paddingBottom: Math.max(theme.space.xxl, insets.bottom + theme.space.md),
@@ -99,6 +109,21 @@ export function ResultPanel({
         },
       ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {onPress && hasValue ? (
         <Pressable
           testID={testID ? `${testID}-toggle` : undefined}
@@ -123,7 +148,14 @@ export function ResultPanel({
 }
 
 const styles = StyleSheet.create({
-  panel: { marginTop: 'auto' },
+  panel: { marginTop: 'auto', overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
   headline: { flexDirection: 'row', alignItems: 'flex-end' },
   main: { flexGrow: 1, flexShrink: 1 },
   side: { alignItems: 'flex-end' },

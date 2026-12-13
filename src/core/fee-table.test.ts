@@ -132,8 +132,14 @@ describe('tham số Lương gross/net (US-21)', () => {
     platforms: [{ id: 'shopee', name: 'Shopee', fees: [] }],
   };
 
-  it('bản đóng gói sẵn có ngày hiệu lực và còn đánh dấu số minh họa', () => {
-    expect(bundledSalaryTaxParams).toMatchObject({ sample: true, effectiveFrom: '2026-01-01', personalDeduction: 15500000, dependantDeduction: 6200000 });
+  it('bản đóng gói sẵn có ngày hiệu lực và mức đóng BHXH tối thiểu vùng I 2026', () => {
+    expect(bundledSalaryTaxParams).toMatchObject({
+      sample: false,
+      effectiveFrom: '2026-01-01',
+      minimumInsuranceBase: 5310000,
+      personalDeduction: 15500000,
+      dependantDeduction: 6200000,
+    });
     expect(bundledSalaryTaxParams.insurance.reduce((sum, part) => sum + part.employeeRate, 0)).toBeCloseTo(0.105, 10);
     expect(bundledSalaryTaxParams.brackets.at(-1)?.upTo).toBeNull();
   });

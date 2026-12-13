@@ -70,10 +70,10 @@ describe('Lương gross/net: gross ra net', () => {
   it('AC3: lương vượt mức trần thì bảo hiểm dừng ở mức trần và nói rõ', async () => {
     await setup();
     await type('luong-gross-net-amount', '200000000');
-    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−5.438.000 đ');
+    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−5.508.000 đ');
     expect(byId('luong-gross-net-insurance-caption')).toHaveTextContent('Đã dừng ở mức trần đóng bảo hiểm');
     await type('luong-gross-net-amount', '300000000');
-    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−5.438.000 đ');
+    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−5.508.000 đ');
   });
 
   it('AC4: hiện ngày hiệu lực của bộ tham số đang dùng, đổi theo bản tải về', async () => {
@@ -83,9 +83,16 @@ describe('Lương gross/net: gross ra net', () => {
     expect(byId('luong-gross-net-effective')).toHaveTextContent('Bộ tham số áp dụng từ 01/07/2027. Kết quả chỉ để tham khảo.');
   });
 
-  it('bộ tham số còn là số minh họa thì nói rõ', async () => {
+  it('chọn mức đóng BHXH tối thiểu (5.310.000 đ) hoặc tự nhập thì tính bảo hiểm theo mức đã chọn', async () => {
     await setup();
-    expect(byId('luong-gross-net-effective')).toHaveTextContent('số minh họa, chưa đối chiếu văn bản hiện hành', { exact: false });
+    await type('luong-gross-net-amount', '20000000');
+    await userEvent.press(screen.getByRole('tab', { name: 'Tối thiểu' }));
+    expect(byId('luong-gross-net-insurance-min-hint')).toHaveTextContent(/5\.310\.000 đ/);
+    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−557.550 đ');
+
+    await userEvent.press(screen.getByRole('tab', { name: 'Tự nhập' }));
+    await type('luong-gross-net-insurance-base', '10000000');
+    expect(byId('luong-gross-net-insurance-value')).toHaveTextContent('−1.050.000 đ');
   });
 });
 
@@ -134,5 +141,13 @@ describe('Lương gross/net: lưu và chia sẻ', () => {
     const content = fromShareParams(call.params);
     expect(content?.headline).toMatchObject({ label: 'Lương thực nhận', value: '17.780.000 đ' });
     expect(content?.lines.map((line) => line.value)).toEqual(['20.000.000 đ', '−2.100.000 đ', '−120.000 đ', '24.300.000 đ']);
+  });
+
+  it('tấm Lưu phép tính hiển thị nhãn "Tên phép tính" thay vì "Tên sản phẩm"', async () => {
+    await setup();
+    await type('luong-gross-net-amount', '20000000');
+    await userEvent.press(byId('luong-gross-net-save'));
+    expect(screen.getByText('Tên phép tính')).toBeOnTheScreen();
+    expect(screen.queryByText('Tên sản phẩm')).toBeNull();
   });
 });

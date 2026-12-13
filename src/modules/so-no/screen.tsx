@@ -1,6 +1,6 @@
 // Màn Sổ nợ (US-26): tổng đang nợ, danh sách người xếp theo số tiền, ghi nợ, ghi trả, nhắc nợ; mở một người
 // thấy lịch sử ghi và xóa dòng có hoàn tác.
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +8,9 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'rea
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
 import { toDocumentParams } from '@/core/document';
 import { t, type TranslationKey } from '@/core/i18n';
@@ -25,6 +28,7 @@ import {
   balanceOfPerson,
   directionTotal,
   entriesOf,
+  entryReminderId,
   findPerson,
   openPeople,
   personCaption,
@@ -33,22 +37,24 @@ import {
   reminderMessage,
   removeEntry,
   restoreEntry,
+  setEntryReminder,
   todayEntries,
 } from './ledger';
-import { BOOK_KEY, directions, MODULE_ID, UNDO_MS, type Book, type Direction, type Entry } from './schema';
-import { EntrySheet, RemindSheet, type EntryForm, type EntryRequest } from './sheets';
+import { BOOK_KEY, directions, MODULE_ID, UNDO_MS, type Book, type Direction, type Entry, type Person } from './schema';
+import { EntrySheet, RemindSheet, ScheduleReminderSheet, type EntryForm, type EntryRequest } from './sheets';
 
 const newId = (prefix: string, time: number) => `${prefix}-${time.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 export function SoNoScreen(_props: ModuleScreenProps) {
   const theme = useTheme();
   const router = useRouter();
-  const { preferences, entitlements, paywall, analytics, now } = useServices();
+  const { preferences, entitlements, paywall, analytics, reminders, notices, now } = useServices();
   const book = readBook(usePreference(BOOK_KEY));
   const [direction, setDirection] = useState<Direction>('owedToMe');
   const [detail, setDetail] = useState<string | null>(null);
   const [entry, setEntry] = useState<EntryRequest | null>(null);
   const [remind, setRemind] = useState<string | null>(null);
+  const [scheduleTarget, setScheduleTarget] = useState<{ person: Person; entry: Entry } | null>(null);
   const [undo, setUndo] = useState<{ entry: Entry; index: number } | null>(null);
 
   // Hoàn tác xóa trong 5 giây (AC 4).
@@ -62,6 +68,28 @@ export function SoNoScreen(_props: ModuleScreenProps) {
   const save = (change: (prev: Book) => Book) => preferences.set(BOOK_KEY, change(current()));
   const limit = entitlements.recordLimit(MODULE_ID);
 
+  const scheduleNotification = async (person: Person, targetEntry: Entry, at: number, notifySaved = false) => {
+    const isPay = person.direction === 'iOwe';
+    const note = targetEntry.note.trim();
+    const title = t(isPay ? 'modules.so-no.schedule.notifPayTitle' : 'modules.so-no.schedule.notifCollectTitle', { name: person.name });
+    const body = note
+      ? t(isPay ? 'modules.so-no.schedule.notifPayBodyNote' : 'modules.so-no.schedule.notifCollectBodyNote', {
+          name: person.name,
+          amount: formatMoney(targetEntry.amount),
+          note,
+        })
+      : t(isPay ? 'modules.so-no.schedule.notifPayBody' : 'modules.so-no.schedule.notifCollectBody', {
+          name: person.name,
+          amount: formatMoney(targetEntry.amount),
+        });
+    const outcome = await reminders.scheduleAt(entryReminderId(targetEntry.id), { at, title, body });
+    if (outcome === 'denied') {
+      notices.show('modules.so-no.schedule.deniedNotice');
+    } else if (notifySaved) {
+      notices.show('modules.so-no.schedule.savedNotice');
+    }
+  };
+
   const submit = (form: EntryForm): TranslationKey | null => {
     const book = current();
     const existing = findPerson(book, direction, form.name);
@@ -69,8 +97,20 @@ export function SoNoScreen(_props: ModuleScreenProps) {
     const person = existing ?? { id: newId('p', now()), name: form.name, direction };
     const balance = existing ? balanceOfPerson(book, existing.id) : 0;
     const write = () => {
-      save((prev) => addEntry(prev, { id: newId('e', now()), personId: person.id, kind: form.kind, amount: form.amount, note: form.note, at: form.at }, person));
+      const created: Entry = {
+        id: newId('e', now()),
+        personId: person.id,
+        kind: form.kind,
+        amount: form.amount,
+        note: form.note,
+        at: form.at,
+        ...(form.reminderAt !== undefined ? { reminderAt: form.reminderAt } : {}),
+      };
+      save((prev) => addEntry(prev, created, person));
       analytics.track('record_saved', { module: MODULE_ID });
+      if (form.reminderAt !== undefined) {
+        void scheduleNotification(person, created, form.reminderAt, true);
+      }
       setEntry(null);
     };
     // Bản miễn phí ghi tối đa 3 người đang có nợ (AC 5): người mới, hay người đã trả hết được ghi lại, chiếm thêm một chỗ.
@@ -111,6 +151,9 @@ export function SoNoScreen(_props: ModuleScreenProps) {
     if (index < 0) return;
     const go = () => {
       save((prev) => removeEntry(prev, line.id));
+      if (line.reminderAt !== undefined) {
+        void reminders.cancel(entryReminderId(line.id));
+      }
       setUndo({ entry: line, index });
     };
     const before = balanceOfPerson(book, line.personId);
@@ -144,12 +187,15 @@ export function SoNoScreen(_props: ModuleScreenProps) {
   const people = openPeople(book, direction);
   const total = directionTotal(book, direction);
   const today = todayEntries(book, direction, now());
+  const hasPeopleInDirection = book.people.some((person) => person.direction === direction);
+  const mascotMood: MascotMood = total.total > 0 ? 'negative' : hasPeopleInDirection ? 'positive' : 'default';
   const suggestions = book.people
     .filter((person) => person.direction === direction && (entry?.kind !== 'payment' || balanceOfPerson(book, person.id) > 0))
     .map((person) => person.name);
 
   return (
-    <View style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="warm" />
       {detailPerson ? (
         <DetailView
           person={detailPerson}
@@ -157,6 +203,7 @@ export function SoNoScreen(_props: ModuleScreenProps) {
           onBack={() => setDetail(null)}
           onAdd={(kind) => setEntry({ kind, name: detailPerson.name })}
           onRemind={() => setRemind(detailPerson.id)}
+          onScheduleReminder={(targetEntry) => setScheduleTarget({ person: detailPerson, entry: targetEntry })}
           onRemove={removeLine}
         />
       ) : (
@@ -167,8 +214,19 @@ export function SoNoScreen(_props: ModuleScreenProps) {
           contentContainerStyle={{ paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
         >
           <View style={{ paddingHorizontal: theme.space.screenX }}>
+            <ModuleMascotBanner
+              mascot="shoe"
+              motion="coin"
+              mood={mascotMood}
+              title={t('modules.so-no.title')}
+              subtitle={t('modules.so-no.summary')}
+            />
+          </View>
+
+          <View style={{ paddingHorizontal: theme.space.screenX }}>
             <SegmentedControl
               testID="so-no-direction"
+              accent="green"
               accessibilityLabel={t('modules.so-no.directionLabel')}
               values={directions.map((item) => t(`modules.so-no.direction.${item}`))}
               selectedIndex={directions.indexOf(direction)}
@@ -181,14 +239,23 @@ export function SoNoScreen(_props: ModuleScreenProps) {
             />
           </View>
 
-          <View testID="so-no-summary" style={[styles.summary, { paddingHorizontal: theme.space.screenX, gap: theme.space.md }]}>
-            <View style={styles.grow}>
-              <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t(`modules.so-no.total.${direction}`)}</Text>
-              <Text testID="so-no-total" style={[theme.type.display, { color: theme.colors.text, fontVariant: ['tabular-nums'] }]}>
-                {formatMoney(total.total)}
+          <View style={{ paddingHorizontal: theme.space.screenX }}>
+            <LiquidGlassView
+              testID="so-no-summary"
+              variant="hero"
+              tone="green"
+              contentStyle={[styles.summary, { paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md, gap: theme.space.md }]}
+            >
+              <View style={styles.grow}>
+                <Text style={[theme.type.caption, { color: theme.colors.tealText }]}>{t(`modules.so-no.total.${direction}`)}</Text>
+                <Text testID="so-no-total" style={[theme.type.display, { color: theme.colors.tealText, fontVariant: ['tabular-nums'] }]}>
+                  {formatMoney(total.total)}
+                </Text>
+              </View>
+              <Text style={[theme.type.caption, { color: theme.colors.textSecondary, paddingBottom: theme.space.xs }]}>
+                {t('modules.so-no.people', { count: total.count })}
               </Text>
-            </View>
-            <Text style={[theme.type.caption, { color: theme.colors.textSecondary, paddingBottom: theme.space.sm }]}>{t('modules.so-no.people', { count: total.count })}</Text>
+            </LiquidGlassView>
           </View>
 
           <View style={{ paddingHorizontal: theme.space.screenX, gap: theme.space.sm }}>
@@ -223,7 +290,18 @@ export function SoNoScreen(_props: ModuleScreenProps) {
                       onPress={() => setRemind(person.id)}
                       style={[
                         styles.center,
-                        { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.md, borderRadius: theme.radius.pill, backgroundColor: theme.colors.goldTint },
+                        {
+                          minHeight: theme.size.touchMin,
+                          paddingHorizontal: theme.space.md,
+                          borderRadius: theme.radius.pill,
+                          backgroundColor: theme.colors.goldTint,
+                          borderWidth: theme.liquidGlass.rimWidth,
+                          borderTopColor: theme.liquidGlass.rimColor,
+                          borderLeftColor: theme.liquidGlass.sideRimColor,
+                          borderRightColor: theme.liquidGlass.sideRimColor,
+                          borderBottomColor: theme.liquidGlass.bottomRimColor,
+                          boxShadow: theme.liquidGlass.pillShadow,
+                        },
                       ]}
                     >
                       <Text style={[theme.type.compactTitle, { color: theme.colors.goldText }]}>{t('modules.so-no.remindButton')}</Text>
@@ -266,8 +344,22 @@ export function SoNoScreen(_props: ModuleScreenProps) {
       )}
 
       {detailPerson ? null : (
-        <View style={[styles.row, { paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.lg, gap: theme.space.sm }]}>
-          <Button testID="so-no-add-debt" label={t('modules.so-no.addDebt')} onPress={() => setEntry({ kind: 'debt', name: '' })} style={styles.grow} />
+        <View
+          style={[
+            styles.row,
+            {
+              paddingHorizontal: theme.space.screenX,
+              paddingTop: theme.space.sm,
+              paddingBottom: theme.space.lg,
+              gap: theme.space.sm,
+              backgroundColor: theme.liquidGlass.cardFill,
+              borderTopWidth: theme.liquidGlass.rimWidth,
+              borderTopColor: theme.liquidGlass.rimColor,
+              boxShadow: theme.liquidGlass.sheetShadow,
+            },
+          ]}
+        >
+          <Button testID="so-no-add-debt" tone="green" label={t('modules.so-no.addDebt')} onPress={() => setEntry({ kind: 'debt', name: '' })} style={styles.grow} />
           <Button testID="so-no-add-payment" variant="outline" label={t('modules.so-no.addPayment')} onPress={() => setEntry({ kind: 'payment', name: '' })} style={styles.grow} />
         </View>
       )}
@@ -278,12 +370,35 @@ export function SoNoScreen(_props: ModuleScreenProps) {
           message={t('modules.so-no.detail.deleted', { amount: formatMoney(undo.entry.amount) })}
           onUndo={() => {
             save((prev) => restoreEntry(prev, undo.entry, undo.index));
+            const restoredPerson = current().people.find((p) => p.id === undo.entry.personId);
+            if (restoredPerson && undo.entry.reminderAt && undo.entry.reminderAt > now()) {
+              void scheduleNotification(restoredPerson, undo.entry, undo.entry.reminderAt);
+            }
             setUndo(null);
           }}
         />
       ) : null}
 
-      <EntrySheet request={entry} suggestions={suggestions} now={now()} onSubmit={submit} onClose={() => setEntry(null)} />
+      <EntrySheet request={entry} direction={direction} suggestions={suggestions} now={now()} onSubmit={submit} onClose={() => setEntry(null)} />
+      <ScheduleReminderSheet
+        target={scheduleTarget}
+        now={now()}
+        onSave={(targetEntry, reminderAt) => {
+          const person = scheduleTarget?.person;
+          save((prev) => setEntryReminder(prev, targetEntry.id, reminderAt));
+          if (person) {
+            void scheduleNotification(person, targetEntry, reminderAt, true);
+          }
+          setScheduleTarget(null);
+        }}
+        onCancelReminder={(targetEntry) => {
+          save((prev) => setEntryReminder(prev, targetEntry.id, undefined));
+          void reminders.cancel(entryReminderId(targetEntry.id));
+          notices.show('modules.so-no.schedule.canceledNotice');
+          setScheduleTarget(null);
+        }}
+        onClose={() => setScheduleTarget(null)}
+      />
       <RemindSheet
         name={remindPerson?.name ?? null}
         message={remindPerson ? reminderMessage(remindPerson.name, remindBalance) : ''}

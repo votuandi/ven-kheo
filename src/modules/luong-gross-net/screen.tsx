@@ -1,4 +1,5 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -20,7 +23,7 @@ import { useTheme } from '@/theme';
 
 import type { SalaryBreakdown } from './calc';
 import { computeLuong, draftOf, effectiveDateOf, fromRecordInputs, toRecordInputs, withOneMoreDependant } from './record';
-import { directions, EMPTY_STATE, MAX_DEPENDANTS, MODULE_ID, type Direction, type LuongState } from './schema';
+import { directions, EMPTY_STATE, insuranceModes, MAX_DEPENDANTS, MODULE_ID, type Direction, type InsuranceMode, type LuongState } from './schema';
 import { luongShare } from './share';
 
 const COPY = 'modules.luong-gross-net';
@@ -75,15 +78,24 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
   const muted = { color: theme.colors.textSecondary };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="both"
+          motion="calc"
+          mood={result ? 'positive' : 'default'}
+          title={t('modules.luong-gross-net.title')}
+          subtitle={t('modules.luong-gross-net.summary')}
+        />
         <SegmentedControl
           testID="luong-gross-net-direction"
+          accent="green"
           accessibilityLabel={t(`${COPY}.directionPicker`)}
           values={directions.map((d) => t(`${COPY}.directions.${d}`))}
           selectedIndex={directions.indexOf(state.direction)}
@@ -112,6 +124,36 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
             </Text>
             <StepButton testID="luong-gross-net-dependants-plus" label={t(`${COPY}.fields.moreDependants`)} sign="+" disabled={state.dependants >= MAX_DEPENDANTS} onPress={() => setDependants(state.dependants + 1)} />
           </View>
+          <View style={{ paddingVertical: theme.space.sm, gap: theme.space.xs }}>
+            <Text style={[theme.type.body, { color: theme.colors.text }]}>{t(`${COPY}.fields.insuranceMode`)}</Text>
+            <SegmentedControl
+              testID="luong-gross-net-insurance-mode"
+              accessibilityLabel={t(`${COPY}.fields.insuranceMode`)}
+              accent="green"
+              values={insuranceModes.map((m) => t(`${COPY}.insuranceModes.${m}`))}
+              selectedIndex={insuranceModes.indexOf(state.insuranceMode ?? 'full')}
+              onChange={(event) => {
+                const next: InsuranceMode | undefined = insuranceModes[event.nativeEvent.selectedSegmentIndex];
+                if (next) setState((prev) => ({ ...prev, insuranceMode: next }));
+              }}
+              style={{ minHeight: theme.size.touchMin }}
+            />
+            {state.insuranceMode === 'minimum' ? (
+              <Text testID="luong-gross-net-insurance-min-hint" style={[theme.type.caption, muted]}>
+                {t(`${COPY}.fields.insuranceMinHint`, { amount: formatMoney(params.minimumInsuranceBase) })}
+              </Text>
+            ) : null}
+          </View>
+          {state.insuranceMode === 'custom' ? (
+            <MoneyInputRow
+              testID="luong-gross-net-insurance-base"
+              label={t(`${COPY}.fields.insuranceBase`)}
+              caption={t(`${COPY}.fields.insuranceBaseHint`, { min: formatMoney(params.minimumInsuranceBase) })}
+              value={state.insuranceBase ?? ''}
+              onChangeText={(insuranceBase) => setState((prev) => ({ ...prev, insuranceBase }))}
+              placeholder={t(`${COPY}.fields.placeholder`)}
+            />
+          ) : null}
         </GlassCard>
         {result ? (
           <>
@@ -121,7 +163,13 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
               <Line
                 testID="luong-gross-net-insurance"
                 label={t(`${COPY}.lines.insurance`)}
-                caption={result.insuranceCapped ? t(`${COPY}.lines.insuranceCapped`) : t(`${COPY}.lines.insuranceRate`, { rate: formatPercent(result.insuranceRate) })}
+                caption={
+                  (state.insuranceMode ?? 'full') !== 'full'
+                    ? t(`${COPY}.lines.insuranceOnBase`, { amount: formatMoney(result.insuranceBase) })
+                    : result.insuranceCapped
+                      ? t(`${COPY}.lines.insuranceCapped`)
+                      : t(`${COPY}.lines.insuranceRate`, { rate: formatPercent(result.insuranceRate) })
+                }
                 value={formatSignedMoney(-result.insurance)}
               />
               <Line testID="luong-gross-net-before-tax" label={t(`${COPY}.lines.beforeTax`)} value={formatMoney(result.incomeBeforeTax)} />
@@ -177,6 +225,8 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
         visible={saving}
         onClose={() => setSaving(false)}
         title={t('record.saveTitle')}
+        nameLabel={t('record.calcNameLabel')}
+        namePlaceholder={t(`${COPY}.savePlaceholder`)}
         hint={current ? t('record.overwriteHint', { name: current.name }) : undefined}
         initialName={current?.name ?? ''}
         actions={
@@ -234,12 +284,14 @@ function StepButton({ label, sign, disabled, onPress, testID }: StepProps) {
           width: theme.size.touchMin,
           height: theme.size.touchMin,
           borderRadius: theme.size.touchMin / 2,
-          backgroundColor: theme.colors.primaryTint,
+          backgroundColor: theme.colors.freshAccentTint,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderColor: theme.liquidGlass.rimColor,
           opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
       ]}
     >
-      <Text style={[theme.type.rowValue, { color: theme.colors.primary }]}>{sign}</Text>
+      <Text style={[theme.type.rowValue, { color: theme.colors.tealText }]}>{sign}</Text>
     </Pressable>
   );
 }
@@ -264,17 +316,41 @@ function ResultBlock({ state, result, hint, bottomInset, saved, onSave, onShare 
     <View
       testID="luong-gross-net-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.resultPanel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {result ? (
         <>
           <View style={[styles.row, styles.bottom, { gap: theme.space.md }]}>
@@ -325,4 +401,12 @@ const styles = StyleSheet.create({
   number: { fontVariant: ['tabular-nums'] },
   count: { minWidth: 28, textAlign: 'center' },
   step: { alignItems: 'center', justifyContent: 'center' },
+  resultPanel: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });

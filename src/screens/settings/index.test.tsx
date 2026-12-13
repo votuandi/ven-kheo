@@ -102,8 +102,8 @@ describe('Cài đặt', () => {
 
   it('dòng Nghề của tôi hiện nghề đang chọn và mở danh sách chọn lại', async () => {
     const { user, services } = await setup();
-    await act(async () => services.trades.set({ kind: 'chosen', trades: ['ban-hang', 'handmade'] }));
-    expect(within(screen.getByTestId('settings-trades')).getByText('Bán hàng online, Làm đồ handmade')).toBeOnTheScreen();
+    await act(async () => services.trades.set({ kind: 'chosen', trades: ['ban-hang', 'quan-an'] }));
+    expect(within(screen.getByTestId('settings-trades')).getByText('Bán hàng online, Quán ăn, đồ uống')).toBeOnTheScreen();
     await user.press(screen.getByTestId('settings-trades'));
     expect(mockPush).toHaveBeenCalledWith('/trades');
   });

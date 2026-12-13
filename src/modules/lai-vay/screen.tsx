@@ -1,11 +1,16 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -79,16 +84,25 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
   const reducing = form.kind === 'reducing';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="warm" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="shoe"
+          motion="coin"
+          mood={result ? 'positive' : 'default'}
+          title={t('modules.lai-vay.title')}
+          subtitle={t('modules.lai-vay.summary')}
+        />
         {state.b ? (
           <SegmentedControl
             testID="lai-vay-slot"
+            accent="gold"
             accessibilityLabel={t(`${COPY}.slotPicker`)}
             values={loanSlots.map((s) => t(`${COPY}.slots.${s}`))}
             selectedIndex={loanSlots.indexOf(state.active)}
@@ -103,6 +117,7 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
         <SegmentedControl
           testID="lai-vay-kind"
           accessibilityLabel={t(`${COPY}.kindPicker`)}
+          accent={state.b ? 'green' : 'gold'}
           values={loanKinds.map((k) => t(`${COPY}.kinds.${k}`))}
           selectedIndex={loanKinds.indexOf(form.kind)}
           onChange={(event) => {
@@ -121,15 +136,21 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
             emphasis="primary"
             placeholder={t(`${COPY}.fields.placeholder`)}
           />
-          <MoneyInputRow
-            testID="lai-vay-months"
-            kind="quantity"
-            label={t(`${COPY}.fields.months`)}
-            unit={t(`${COPY}.fields.monthsUnit`)}
-            value={form.months}
-            onChangeText={(months) => update({ months })}
-            placeholder={t(`${COPY}.fields.placeholder`)}
-          />
+          <View style={{ paddingBottom: theme.space.xs }}>
+            <MoneyInputRow
+              testID="lai-vay-months"
+              kind="quantity"
+              label={t(`${COPY}.fields.months`)}
+              unit={t(form.termUnit === 'year' ? `${COPY}.fields.yearsUnit` : `${COPY}.fields.monthsUnit`)}
+              value={form.months}
+              onChangeText={(months) => update({ months })}
+              placeholder={t(`${COPY}.fields.placeholder`)}
+            />
+            <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+              <FilterChip testID="lai-vay-term-month" accent="gold" label={t(`${COPY}.fields.unitMonth`)} selected={form.termUnit === 'month'} onPress={() => update({ termUnit: 'month' })} />
+              <FilterChip testID="lai-vay-term-year" accent="gold" label={t(`${COPY}.fields.unitYear`)} selected={form.termUnit === 'year'} onPress={() => update({ termUnit: 'year' })} />
+            </View>
+          </View>
           {form.kind === 'payment' ? (
             <MoneyInputRow
               testID="lai-vay-payment"
@@ -140,16 +161,22 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
               placeholder={t(`${COPY}.fields.placeholder`)}
             />
           ) : (
-            <MoneyInputRow
-              testID="lai-vay-rate"
-              kind="percent"
-              label={t(`${COPY}.fields.rate`)}
-              caption={t(reducing ? `${COPY}.fields.rateReducingHint` : `${COPY}.fields.rateFlatHint`)}
-              unit={t(`${COPY}.fields.rateUnit`)}
-              value={form.rate}
-              onChangeText={(rate) => update({ rate })}
-              placeholder={t(`${COPY}.fields.placeholder`)}
-            />
+            <View style={{ paddingBottom: theme.space.xs }}>
+              <MoneyInputRow
+                testID="lai-vay-rate"
+                kind="percent"
+                label={t(`${COPY}.fields.rate`)}
+                caption={t(reducing ? `${COPY}.fields.rateReducingHint` : `${COPY}.fields.rateFlatHint`)}
+                unit={t(form.rateUnit === 'year' ? `${COPY}.fields.rateAnnualUnit` : `${COPY}.fields.rateUnit`)}
+                value={form.rate}
+                onChangeText={(rate) => update({ rate })}
+                placeholder={t(`${COPY}.fields.placeholder`)}
+              />
+              <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+                <FilterChip testID="lai-vay-rate-month" accent="gold" label={t(`${COPY}.fields.unitPercentMonth`)} selected={form.rateUnit === 'month'} onPress={() => update({ rateUnit: 'month' })} />
+                <FilterChip testID="lai-vay-rate-year" accent="gold" label={t(`${COPY}.fields.unitPercentYear`)} selected={form.rateUnit === 'year'} onPress={() => update({ rateUnit: 'year' })} />
+              </View>
+            </View>
           )}
           <MoneyInputRow
             testID="lai-vay-fees"
@@ -160,10 +187,52 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
             placeholder={t(`${COPY}.fields.placeholder`)}
           />
         </GlassCard>
+        {form.kind !== 'payment' ? (
+          <>
+            <GroupLabel style={{ marginTop: theme.space.xs }}>{t(`${COPY}.fields.floatingGroup`)}</GroupLabel>
+            <GlassCard separated testID="lai-vay-floating">
+              <View style={{ paddingBottom: theme.space.xs }}>
+                <MoneyInputRow
+                  testID="lai-vay-floating-term"
+                  kind="quantity"
+                  label={t(`${COPY}.fields.floatingTerm`)}
+                  caption={t(`${COPY}.fields.floatingTermHint`)}
+                  unit={t(form.floatingTermUnit === 'year' ? `${COPY}.fields.yearsUnit` : `${COPY}.fields.monthsUnit`)}
+                  value={form.floatingTerm}
+                  onChangeText={(floatingTerm) => update({ floatingTerm })}
+                  placeholder={t(`${COPY}.fields.placeholder`)}
+                />
+                <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+                  <FilterChip testID="lai-vay-floating-month" accent="gold" label={t(`${COPY}.fields.unitMonth`)} selected={form.floatingTermUnit === 'month'} onPress={() => update({ floatingTermUnit: 'month' })} />
+                  <FilterChip testID="lai-vay-floating-year" accent="gold" label={t(`${COPY}.fields.unitYear`)} selected={form.floatingTermUnit === 'year'} onPress={() => update({ floatingTermUnit: 'year' })} />
+                </View>
+              </View>
+              <MoneyInputRow
+                testID="lai-vay-floating-rate"
+                kind="percent"
+                label={t(`${COPY}.fields.floatingRate`)}
+                caption={t(`${COPY}.fields.floatingRateHint`)}
+                unit={t(form.rateUnit === 'year' ? `${COPY}.fields.rateAnnualUnit` : `${COPY}.fields.rateUnit`)}
+                value={form.floatingRate}
+                onChangeText={(floatingRate) => update({ floatingRate })}
+                placeholder={t(`${COPY}.fields.placeholder`)}
+              />
+            </GlassCard>
+          </>
+        ) : null}
         {'ok' in view && !view.ok ? (
-          <Text testID="lai-vay-error" accessibilityRole="alert" style={[theme.type.bodyStrong, { color: theme.colors.negative, marginHorizontal: theme.space.sm }]}>
-            {t(`${COPY}.errors.${view.error}`)}
-          </Text>
+          <LiquidGlassView
+            variant="card"
+            contentStyle={{
+              backgroundColor: theme.colors.piggyCoralTint,
+              paddingHorizontal: theme.space.cardX,
+              paddingVertical: theme.space.sm,
+            }}
+          >
+            <Text testID="lai-vay-error" accessibilityRole="alert" style={[theme.type.bodyStrong, { color: theme.colors.negative }]}>
+              {t(`${COPY}.errors.${view.error}`)}
+            </Text>
+          </LiquidGlassView>
         ) : null}
         {result ? (
           <>
@@ -317,17 +386,41 @@ function ResultBlock({ form, view, compare, bottomInset, saved, onSave, onToggle
     <View
       testID="lai-vay-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.resultPanel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {result ? (
         <View style={{ gap: theme.space.xxs }}>
           <Text style={[theme.type.resultLabel, muted]}>{t(`${COPY}.result.annual`)}</Text>
@@ -402,4 +495,12 @@ const styles = StyleSheet.create({
   number: { fontVariant: ['tabular-nums'] },
   barLabel: { width: 86 },
   save: { flexBasis: 96, flexGrow: 0 },
+  resultPanel: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });
