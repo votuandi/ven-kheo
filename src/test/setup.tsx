@@ -54,11 +54,16 @@ jest.mock('react-native-reanimated', () => {
   return {
     __esModule: true,
     default: { View, ScrollView },
+    Easing: { inOut: (fn: unknown) => fn, sin: (x: number) => x },
     Extrapolation: { CLAMP: 'clamp' },
     interpolate: (_value: number, _input: number[], output: number[]) => output[0] ?? 0,
+    useReducedMotion: () => false,
     useSharedValue: <T,>(initial: T) => ({ value: initial }),
     useAnimatedStyle: (factory: () => object) => factory(),
     useAnimatedScrollHandler: () => undefined,
+    withRepeat: <T,>(value: T) => value,
+    withSequence: <T,>(...values: T[]) => values[0],
     withSpring: <T,>(value: T) => value,
+    withTiming: <T,>(value: T) => value,
   };
 });

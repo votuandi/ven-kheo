@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Image,
   Pressable,
@@ -11,6 +11,15 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -70,6 +79,69 @@ export function HeroSlider({
   const heroHeight = getHeroHeight(windowHeight);
   const topInset = Math.max(insets.top, theme.space.md) + theme.space.sm;
   const fullArtHeight = Math.round(slideWidth * (4 / 3));
+  const reducedMotion = useReducedMotion();
+
+  // Chuyển động nhẹ sinh động trên UI thread cho Shoe & Sâu ở cả 3 màn hình hero.
+  const helloBob = useSharedValue(0);
+  const sauFloat = useSharedValue(0);
+  const sauTilt = useSharedValue(0);
+  const piggyBounce = useSharedValue(0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      helloBob.value = 0;
+      sauFloat.value = 0;
+      sauTilt.value = 0;
+      piggyBounce.value = 0;
+      return;
+    }
+
+    const smooth = Easing.inOut(Easing.sin);
+    helloBob.value = withRepeat(
+      withSequence(
+        withTiming(-7, { duration: 1500, easing: smooth }),
+        withTiming(0, { duration: 1500, easing: smooth }),
+      ),
+      -1,
+      false,
+    );
+    sauFloat.value = withRepeat(
+      withSequence(
+        withTiming(-9, { duration: 1300, easing: smooth }),
+        withTiming(0, { duration: 1300, easing: smooth }),
+      ),
+      -1,
+      false,
+    );
+    sauTilt.value = withRepeat(
+      withSequence(
+        withTiming(-2.6, { duration: 1100, easing: smooth }),
+        withTiming(2.6, { duration: 1100, easing: smooth }),
+      ),
+      -1,
+      true,
+    );
+    piggyBounce.value = withRepeat(
+      withSequence(
+        withTiming(-8, { duration: 1200, easing: smooth }),
+        withTiming(0, { duration: 1200, easing: smooth }),
+      ),
+      -1,
+      false,
+    );
+  }, [helloBob, piggyBounce, reducedMotion, sauFloat, sauTilt]);
+
+  const helloMascotStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: helloBob.value }, { scale: 1 + (-helloBob.value / 7) * 0.014 }],
+  }));
+
+  const sauMascotStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: sauFloat.value }, { rotate: `${sauTilt.value}deg` }],
+  }));
+
+  const piggyMascotStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: piggyBounce.value }, { rotate: `${(piggyBounce.value / -8) * 1.4 - 0.7}deg` }],
+  }));
 
   const expenseSummary = useMemo(
     () =>
@@ -135,17 +207,21 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <Image
-              source={HERO_HELLO}
-              resizeMode="contain"
-              style={{
-                position: 'absolute',
-                bottom: 24,
-                left: 0,
-                width: slideWidth,
-                height: fullArtHeight,
-              }}
-            />
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: 'absolute',
+                  bottom: 24,
+                  left: 0,
+                  width: slideWidth,
+                  height: fullArtHeight,
+                },
+                helloMascotStyle,
+              ]}
+            >
+              <Image source={HERO_HELLO} resizeMode="contain" style={styles.fullArtImg} />
+            </Animated.View>
             <View
               style={{
                 paddingHorizontal: theme.space.screenX,
@@ -178,9 +254,12 @@ export function HeroSlider({
             style={styles.heroInner}
           >
             {/* Sâu lớn đặt sát vùng dưới tương đương vị trí mèo ở Hero 1 */}
-            <View pointerEvents="none" style={[styles.sauStage, { bottom: HERO_BOTTOM_OVERLAY_RESERVE - 12 }]}>
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.sauStage, { bottom: HERO_BOTTOM_OVERLAY_RESERVE - 12 }, sauMascotStyle]}
+            >
               <Image source={HERO_CHI_TIEU} resizeMode="contain" style={styles.sauLargeArt} />
-            </View>
+            </Animated.View>
 
             <View
               style={{
@@ -319,17 +398,21 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <Image
-              source={HERO_HEO_DAT}
-              resizeMode="contain"
-              style={{
-                position: 'absolute',
-                bottom: 24,
-                left: 0,
-                width: slideWidth,
-                height: fullArtHeight,
-              }}
-            />
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                {
+                  position: 'absolute',
+                  bottom: 24,
+                  left: 0,
+                  width: slideWidth,
+                  height: fullArtHeight,
+                },
+                piggyMascotStyle,
+              ]}
+            >
+              <Image source={HERO_HEO_DAT} resizeMode="contain" style={styles.fullArtImg} />
+            </Animated.View>
 
             <View
               style={{
@@ -414,6 +497,7 @@ export function HeroSlider({
 const styles = StyleSheet.create({
   container: { width: '100%', position: 'relative' },
   heroInner: { flex: 1 },
+  fullArtImg: { width: '100%', height: '100%' },
   expenseTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
   chartsGrid: { flexDirection: 'row', alignItems: 'stretch' },
   chartCardHalf: { flex: 1 },
