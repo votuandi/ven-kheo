@@ -1,10 +1,30 @@
 import { moduleRegistry } from '@/modules';
 
 describe('sổ module', () => {
-  it('4 module bản 1.0 của nghề bán hàng đứng đầu, đúng thứ tự mockup; rồi Giá vốn món (US-13), Nhập hàng (US-14), Báo giá (US-16), Chủ trọ (US-17), Giá công freelancer (US-18), Dự toán sửa nhà (US-19), Lương ca (US-20), Lương gross/net (US-21), Tài xế công nghệ (US-22), Chia tiền trọ (US-23), Lãi vay thật (US-24), Sổ nợ (US-26), Sổ mừng cưới (US-27), So giá đơn vị (US-28)', () => {
+  it('20 module được xếp theo mức độ phổ biến và độ phủ tệp người dùng từ cao xuống thấp', () => {
     const available = moduleRegistry.all.filter((m) => m.status === 'available');
-    expect(available.map((m) => m.id)).toEqual(['lai-san', 'khuyen-mai', 'quang-cao', 'gia-handmade', 'gia-von-mon', 'nhap-hang', 'bao-gia', 'chu-tro', 'gia-cong', 'du-toan', 'luong-ca', 'luong-gross-net', 'tai-xe', 'chia-tien-tro', 'lai-vay', 'so-no', 'mung-cuoi', 'so-gia', 'heo-dat', 'chi-tieu']);
-    expect(available.slice(0, 4).every((m) => m.trades.includes('ban-hang'))).toBe(true);
+    expect(available.map((m) => m.id)).toEqual([
+      'chi-tieu',
+      'heo-dat',
+      'so-no',
+      'so-gia',
+      'luong-gross-net',
+      'lai-vay',
+      'chia-tien-tro',
+      'lai-san',
+      'khuyen-mai',
+      'quang-cao',
+      'nhap-hang',
+      'mung-cuoi',
+      'luong-ca',
+      'tai-xe',
+      'gia-von-mon',
+      'gia-handmade',
+      'bao-gia',
+      'chu-tro',
+      'gia-cong',
+      'du-toan',
+    ]);
     expect(moduleRegistry.get('gia-von-mon')?.trades).toEqual(['quan-an']);
     // Người order hàng từ Trung Quốc về bán (US-14).
     expect(moduleRegistry.get('nhap-hang')?.trades).toEqual(['ban-hang']);
