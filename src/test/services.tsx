@@ -8,6 +8,7 @@ import { createMemoryKeyValueStore, type FeeConfig, type FeeRefreshOutcome, type
 import { bundledFeeTable } from '@/core/fee-table';
 import type { DataFiles } from '@/core/data-files';
 import type { DocumentExport } from '@/core/document-export';
+import { completedGuidedTour, GUIDED_TOUR_KEY } from '@/core/guided-tour';
 import type { ImageExport } from '@/core/image-export';
 import { createModuleRegistry, type ModuleDefinition } from '@/core/module-registry';
 import { createNotices } from '@/core/notices';
@@ -75,11 +76,16 @@ export function makeServices(
     trades?: TradeSelection | null;
     records?: readonly SavedRecord[];
     fees?: Partial<FeeState>;
+    /** Mặc định đánh dấu đã xem Guided Tour để không che tương tác ở test các màn khác. */
+    guidedTourSeen?: boolean;
   } = {},
 ) {
-  const { modules = [], records = [], fees, trades = skippedTrades, ...rest } = overrides;
+  const { modules = [], records = [], fees, trades = skippedTrades, guidedTourSeen = true, ...rest } = overrides;
   const analytics = createLocalAnalytics();
   const preferences = rest.preferences ?? createPreferenceStore(createMemoryKeyValueStore());
+  if (guidedTourSeen && preferences.get(GUIDED_TOUR_KEY) === undefined) {
+    preferences.set(GUIDED_TOUR_KEY, completedGuidedTour(modules.map((m) => m.id)));
+  }
   const tradeStore = createTradeStore(preferences);
   if (trades) tradeStore.set(trades);
   const services = {

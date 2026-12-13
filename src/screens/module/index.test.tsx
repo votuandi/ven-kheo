@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ModulePlaceholder } from '@/components/module-placeholder';
 import type { ModuleDefinition } from '@/core/module-registry';
@@ -48,5 +50,30 @@ describe('Màn module', () => {
     const { wrapper } = makeServices({ modules: modulesWithComingSoon });
     await render(<ModuleScreen id="nhap-hang" />, { wrapper });
     expect(screen.getByText('Không tìm thấy phép tính này.')).toBeOnTheScreen();
+  });
+
+  it('lần đầu mở một tiện ích sẽ hiện Guided Tour của tiện ích đó với Sâu và Shoe rồi nhớ cho lần sau', async () => {
+    const Screen = () => <Text>Màn Lãi sàn</Text>;
+    const fake: ModuleDefinition = { ...moduleRegistry.get('lai-san')!, status: 'available', Screen };
+    const ctx = makeServices({ modules: [fake], guidedTourSeen: false });
+    const Wrapper = ({ children }: { children: ReactNode }) => (
+      <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 44, left: 0, right: 0, bottom: 34 } }}>
+        <ctx.wrapper>{children}</ctx.wrapper>
+      </SafeAreaProvider>
+    );
+
+    await render(<ModuleScreen id="lai-san" />, { wrapper: Wrapper });
+    expect(screen.getByTestId('module-guided-tour')).toBeOnTheScreen();
+    expect(screen.getByTestId('module-guided-tour-guider-badge')).toHaveTextContent('Sâu');
+    expect(screen.getByTestId('module-guided-tour-title')).toHaveTextContent('Làm quen với Lãi sàn');
+
+    await userEvent.press(screen.getByTestId('module-guided-tour-next'));
+    expect(screen.getByTestId('module-guided-tour-guider-badge')).toHaveTextContent('Shoe');
+
+    await userEvent.press(screen.getByTestId('module-guided-tour-next'));
+    expect(screen.getByTestId('module-guided-tour-guider-badge')).toHaveTextContent('Sâu');
+
+    await userEvent.press(screen.getByTestId('module-guided-tour-next'));
+    expect(screen.queryByTestId('module-guided-tour')).toBeNull();
   });
 });

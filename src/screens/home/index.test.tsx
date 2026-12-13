@@ -203,4 +203,22 @@ describe('Trang chủ Liquid Glass', () => {
     await userEvent.press(screen.getByTestId('module-tile-module-gia'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'module-gia' } });
   });
+
+  it('hiện Guided Tour lần đầu vào app với Sâu và Shoe luân phiên, hoàn tất thì không hiện lại', async () => {
+    await renderHome({ guidedTourSeen: false });
+    expect(screen.getByTestId('home-guided-tour')).toBeOnTheScreen();
+    expect(screen.getByTestId('home-guided-tour-guider-badge')).toHaveTextContent('Sâu');
+
+    await userEvent.press(screen.getByTestId('home-guided-tour-next'));
+    expect(screen.getByTestId('home-guided-tour-guider-badge')).toHaveTextContent('Shoe');
+
+    await userEvent.press(screen.getByTestId('home-guided-tour-next'));
+    expect(screen.getByTestId('home-guided-tour-guider-badge')).toHaveTextContent('Sâu');
+
+    await userEvent.press(screen.getByTestId('home-guided-tour-next'));
+    expect(screen.getByTestId('home-guided-tour-guider-badge')).toHaveTextContent('Shoe');
+
+    await userEvent.press(screen.getByTestId('home-guided-tour-next'));
+    expect(screen.queryByTestId('home-guided-tour')).toBeNull();
+  });
 });

@@ -2111,5 +2111,64 @@
     "saved": "Đã lưu hồ sơ.",
     "preview": "Xem phiếu mẫu",
     "selected": "Đang chọn"
+  },
+  "guidedTour": {
+    "guiders": {
+      "sau": "Sâu",
+      "shoe": "Shoe"
+    },
+    "guiderRole": {
+      "sau": "Sâu hướng dẫn",
+      "shoe": "Shoe hướng dẫn"
+    },
+    "skip": "Bỏ qua",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "done": "Bắt đầu",
+    "stepCounter": "Bước {current}/{total}",
+    "resetLabel": "Xem lại hướng dẫn",
+    "resetHint": "Hiện lại Sâu và Shoe giới thiệu ứng dụng và tiện ích",
+    "resetDone": "Đã đặt lại hướng dẫn. Mở Trang chủ hoặc tiện ích để xem lại.",
+    "home": {
+      "heroTitle": "Xin chào, mình là Sâu",
+      "heroBody": "Vùng trên cùng là bảng tổng quan nhanh. Bạn vuốt ngang để xem lời chào, chi tiêu tháng này và ống heo đất tiết kiệm.",
+      "categoryTitle": "Mình là Shoe, lọc nhanh ở đây",
+      "categoryBody": "Chạm vào nhóm nghề để lọc các tiện ích cần dùng. Chạm lại vào nhóm đang chọn để hiện tất cả tiện ích.",
+      "bentoTitle": "Chọn tiện ích và xem bản gần đây",
+      "bentoBody": "Chạm vào bất kỳ ô tiện ích nào để tính ngay. Những bản bạn đã lưu gần nhất sẽ hiện ngay bên dưới để mở lại nhanh.",
+      "tabsTitle": "Mọi dữ liệu nằm gọn trên máy",
+      "tabsBody": "Dùng thanh dưới cùng để chuyển giữa Trang chủ, Đã lưu và Cài đặt. Vén Khéo hoạt động bình thường cả khi mất mạng."
+    },
+    "moduleDefault": {
+      "introTitle": "Làm quen với {module}",
+      "introBody": "{summary}. {tip}",
+      "defaultTip": "Nhập các con số thực tế vào từng dòng để xem kết quả tính ngay bên dưới.",
+      "resultTitle": "Xem kết quả và điều chỉnh ngay",
+      "resultBody": "Mọi con số đều cập nhật tức thì khi bạn thay đổi. Bạn có thể sửa từng mức phí, hệ số hoặc đơn vị theo cách tính của riêng bạn.",
+      "saveTitle": "Lưu lại và chia sẻ khi cần",
+      "saveBody": "Chạm Lưu để giữ bản tính vào tab Đã lưu cho lần sau, hoặc chia sẻ ảnh và phiếu gửi khách trực tiếp từ màn này."
+    },
+    "moduleTips": {
+      "chi-tieu": "Thêm từng khoản chi kèm nhóm và ghi chú để theo dõi tổng chi theo ngày, tuần hoặc tháng.",
+      "heo-dat": "Tạo một hoặc nhiều ống heo theo mục tiêu rồi ghi mỗi lần bỏ tiền để thấy tiến độ tiết kiệm.",
+      "so-no": "Ghi rõ người vay hoặc người cho vay cùng từng lần trả để không sót khoản nào.",
+      "so-gia": "Nhập giá và dung tích hoặc khối lượng của từng gói để biết ngay gói nào rẻ hơn trên mỗi đơn vị.",
+      "luong-gross-net": "Nhập lương gross hoặc lương net và số người phụ thuộc để xem thực nhận sau bảo hiểm và thuế.",
+      "lai-vay": "Nhập số tiền vay, lãi suất và kỳ hạn để so sánh tiền trả hàng tháng giữa dư nợ giảm dần và trả đều.",
+      "chia-tien-tro": "Nhập danh sách người ở cùng tiền phòng, điện, nước để app chia sẵn phần từng người.",
+      "lai-san": "Chọn sàn, nhập giá bán, giá vốn và voucher để biết lãi thật sau toàn bộ phí sàn.",
+      "khuyen-mai": "Nhập mức giảm giá hoặc mã giảm để kiểm tra lãi còn lại và số đơn cần tăng thêm.",
+      "quang-cao": "Nhập chi phí quảng cáo và số đơn mang về để biết ROAS và lãi thực sau quảng cáo.",
+      "nhap-hang": "Nhập giá nhập, số lượng và chi phí phát sinh để tính giá vốn thực tế trên từng món.",
+      "mung-cuoi": "Ghi lại từng dịp mừng cưới đi và nhận để dễ tra cứu lại khi cần.",
+      "luong-ca": "Thiết lập lương cơ bản và chấm từng ca thường, ca đêm hoặc tăng ca để cộng tổng cuối tháng.",
+      "tai-xe": "Nhập doanh thu, chiết khấu ứng dụng và chi phí xăng xe trong ngày để thấy tiền lời thực nhận.",
+      "gia-von-mon": "Thêm từng nguyên liệu với định lượng và giá mua để tính giá vốn và lãi gộp mỗi phần ăn.",
+      "gia-handmade": "Cộng vật tư, thời gian làm và công của bạn để ra giá bán gợi ý không bị lỗ công.",
+      "bao-gia": "Thêm từng hạng mục dịch vụ và đơn giá để tạo phiếu báo giá gọn gàng gửi cho khách.",
+      "chu-tro": "Ghi chỉ số điện nước từng phòng để tính nhanh tiền phòng và xuất phiếu thu hàng tháng.",
+      "gia-cong": "Nhập giờ làm, chi phí và mức dự phòng để tính đơn giá giờ và giá nhận trọn gói.",
+      "du-toan": "Nhập kích thước phòng hoặc hạng mục để ước tính nhanh lượng sơn, gạch hoặc vật liệu cần mua."
+    }
   }
 }

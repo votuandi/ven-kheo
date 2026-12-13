@@ -13,7 +13,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AdSlot } from '@/components/ad-slot';
 import { GroupLabel } from '@/components/group-label';
+import { GuidedTourModal } from '@/components/guided-tour';
 import { isFeeNoticeActive } from '@/core/fee-notice';
+import {
+  buildHomeTourSteps,
+  GUIDED_TOUR_KEY,
+  isHomeTourNeeded,
+  markHomeTourSeen,
+  parseGuidedTourState,
+} from '@/core/guided-tour';
 import { t } from '@/core/i18n';
 import { homeSections, type ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
@@ -64,11 +72,17 @@ export function Home() {
 
   const rawExpense = usePreference(EXPENSE_BOOK_KEY);
   const rawPiggy = usePreference(PIGGY_BOOK_KEY);
+  const rawTour = usePreference(GUIDED_TOUR_KEY);
   const expenseBook = useMemo(() => readExpenseBook(rawExpense), [rawExpense]);
   const piggyBook = useMemo(() => readPiggyBook(rawPiggy), [rawPiggy]);
+  const tourState = useMemo(() => parseGuidedTourState(rawTour), [rawTour]);
+  const homeTourSteps = useMemo(() => buildHomeTourSteps(), []);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(null);
   const [piggySheetOpen, setPiggySheetOpen] = useState(false);
+
+  const showHomeTour = isHomeTourNeeded(tourState) && !piggySheetOpen;
+  const finishHomeTour = () => preferences.set(GUIDED_TOUR_KEY, markHomeTourSeen(tourState));
 
   const topSafe = Math.max(insets.top, theme.space.md);
   const heroHeight = getHeroHeight(windowHeight);
@@ -313,6 +327,14 @@ export function Home() {
           onSubmit={handleQuickDeposit}
         />
       ) : null}
+
+      <GuidedTourModal
+        testID="home-guided-tour"
+        visible={showHomeTour}
+        steps={homeTourSteps}
+        onComplete={finishHomeTour}
+        onSkip={finishHomeTour}
+      />
     </View>
   );
 }
