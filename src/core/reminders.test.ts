@@ -1,10 +1,10 @@
 import * as Notifications from 'expo-notifications';
 
-import { monthlyTrigger, nativeReminders, REMINDER_CHANNEL } from './reminders';
+import { dateTrigger, monthlyTrigger, nativeReminders, REMINDER_CHANNEL } from './reminders';
 
 jest.mock('expo-notifications', () => ({
-  SchedulableTriggerInputTypes: { MONTHLY: 'monthly' },
-  AndroidImportance: { DEFAULT: 3 },
+  SchedulableTriggerInputTypes: { MONTHLY: 'monthly', DATE: 'date' },
+  AndroidImportance: { DEFAULT: 3, HIGH: 4 },
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(async () => null),
   getPermissionsAsync: jest.fn(async () => ({ granted: true })),
@@ -51,5 +51,18 @@ describe('nativeReminders', () => {
   it('tắt nhắc thì hủy lịch', async () => {
     await nativeReminders.cancel('chu-tro.reminder');
     expect(mocked.cancelScheduledNotificationAsync).toHaveBeenCalledWith('chu-tro.reminder');
+  });
+
+  it('đặt nhắc một lần đúng ngày giờ với scheduleAt', async () => {
+    const at = new Date(2026, 11, 20, 9, 30).getTime();
+    expect(dateTrigger(at)).toEqual({ type: 'date', date: new Date(at), channelId: REMINDER_CHANNEL });
+    await expect(
+      nativeReminders.scheduleAt('so-no:e1', { at, title: 'Nhắc đòi nợ · Chị Lan', body: 'Đến hẹn đòi 300.000 đ.' }),
+    ).resolves.toBe('scheduled');
+    expect(mocked.scheduleNotificationAsync).toHaveBeenCalledWith({
+      identifier: 'so-no:e1',
+      content: { title: 'Nhắc đòi nợ · Chị Lan', body: 'Đến hẹn đòi 300.000 đ.' },
+      trigger: { type: 'date', date: new Date(at), channelId: REMINDER_CHANNEL },
+    });
   });
 });

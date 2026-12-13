@@ -19,10 +19,19 @@ function parsePerson(value: unknown): Person | null {
 
 function parseEntry(value: unknown): Entry | null {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.personId !== 'string') return null;
-  const { amount, at } = value;
+  const { amount, at, reminderAt } = value;
   if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount <= 0) return null;
   if (typeof at !== 'number' || !Number.isFinite(at)) return null;
-  return { id: value.id, personId: value.personId, kind: value.kind === 'payment' ? 'payment' : 'debt', amount, note: text(value.note), at };
+  const parsedReminder = typeof reminderAt === 'number' && Number.isFinite(reminderAt) && reminderAt > 0 ? reminderAt : undefined;
+  return {
+    id: value.id,
+    personId: value.personId,
+    kind: value.kind === 'payment' ? 'payment' : 'debt',
+    amount,
+    note: text(value.note),
+    at,
+    ...(parsedReminder !== undefined ? { reminderAt: parsedReminder } : {}),
+  };
 }
 
 /** Sổ đã lưu; thiếu hay hỏng thì là sổ trống. Dòng ghi của người không còn trong sổ thì bỏ. */
@@ -89,6 +98,26 @@ export function restoreEntry(book: Book, entry: Entry, index: number): Book {
   return { ...book, entries };
 }
 
+/** Cập nhật hoặc xóa lịch nhắc thông báo cho một khoản nợ cụ thể. */
+export function setEntryReminder(book: Book, entryId: string, reminderAt: number | undefined): Book {
+  return {
+    ...book,
+    entries: book.entries.map((entry) => {
+      if (entry.id !== entryId) return entry;
+      if (reminderAt === undefined) {
+        const { reminderAt: _removed, ...rest } = entry;
+        return rest;
+      }
+      return { ...entry, reminderAt };
+    }),
+  };
+}
+
+/** Mã thông báo hệ điều hành cho một khoản nợ. */
+export function entryReminderId(entryId: string): string {
+  return `so-no:${entryId}`;
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 /** `02/11` theo giờ máy. */
 export function dayLabel(ms: number): string {
@@ -150,6 +179,41 @@ export function reminderDocument(person: Person, entries: readonly Entry[], now:
 export function dateText(ms: number): string {
   const date = new Date(ms);
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+}
+
+/** Ô giờ mặc định dạng `09:00`. */
+export function timeText(ms: number): string {
+  const date = new Date(ms);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** Nhãn ngày giờ ngắn gọn dạng `12/12 · 09:00`. */
+export function dateTimeLabel(ms: number): string {
+  return `${dayLabel(ms)} · ${timeText(ms)}`;
+}
+
+/** Mốc mặc định khi bật nhắc nợ: ngày mai lúc 09:00 theo giờ máy. */
+export function defaultReminderAt(now: number, daysAhead = 1, hour = 9, minute = 0): number {
+  const base = new Date(now);
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate() + daysAhead, hour, minute, 0, 0).getTime();
+}
+
+/**
+ * Đọc ô ngày (`dd/mm/yyyy` hoặc `dd/mm`) và ô giờ (`HH:mm`). Không hợp lệ thì trả `null`.
+ */
+export function parseDateTimeText(dateStr: string, timeStr: string, now: number): number | null {
+  const dMatch = /^\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?\s*$/.exec(dateStr);
+  const tMatch = /^\s*(\d{1,2})\s*:\s*(\d{2})\s*$/.exec(timeStr);
+  if (!dMatch || !tMatch) return null;
+  const day = Number(dMatch[1]);
+  const month = Number(dMatch[2]);
+  const year = dMatch[3] ? Number(dMatch[3]) : new Date(now).getFullYear();
+  const hour = Number(tMatch[1]);
+  const minute = Number(tMatch[2]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  const date = new Date(year, month - 1, day, hour, minute, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return date.getTime();
 }
 
 /**

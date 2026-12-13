@@ -14,11 +14,20 @@ export type MonthlyReminder = {
   body: string;
 };
 
+export type DateReminder = {
+  /** Thời điểm nhắc theo mốc mili giây. */
+  at: number;
+  title: string;
+  body: string;
+};
+
 export type ReminderOutcome = 'scheduled' | 'denied';
 
 export interface Reminders {
   /** Đặt nhắc hàng tháng dưới mã `id`, thay lịch cũ cùng mã. Người dùng không cho phép thông báo thì trả `denied`. */
   scheduleMonthly(id: string, reminder: MonthlyReminder): Promise<ReminderOutcome>;
+  /** Đặt nhắc một lần vào đúng ngày giờ `at` (ms) dưới mã `id`. */
+  scheduleAt(id: string, reminder: DateReminder): Promise<ReminderOutcome>;
   cancel(id: string): Promise<void>;
 }
 
@@ -32,28 +41,50 @@ export function monthlyTrigger({ day, hour, minute }: Pick<MonthlyReminder, 'day
   return { type: Notifications.SchedulableTriggerInputTypes.MONTHLY, day, hour, minute, channelId: REMINDER_CHANNEL };
 }
 
+/** Lịch nhắc một lần đúng thời điểm `at` (ms); báo lỗi khi mốc thời gian không hợp lệ. */
+export function dateTrigger(at: number): Notifications.DateTriggerInput {
+  if (!Number.isFinite(at) || at <= 0) throw new Error(`Thời điểm nhắc không hợp lệ: ${at}`);
+  return { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: REMINDER_CHANNEL };
+}
+
 let handlerSet = false;
+
+async function ensureNotificationReady(channelName: string): Promise<boolean> {
+  if (!handlerSet) {
+    // App đang mở vẫn hiện lời nhắc.
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    });
+    handlerSet = true;
+  }
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, { name: channelName, importance: AndroidImportance.HIGH });
+  }
+  const current = await Notifications.getPermissionsAsync();
+  const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
+  return permission.granted;
+}
 
 export const nativeReminders: Reminders = {
   async scheduleMonthly(id, reminder) {
-    if (!handlerSet) {
-      // App đang mở vẫn hiện lời nhắc.
-      Notifications.setNotificationHandler({
-        handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
-      });
-      handlerSet = true;
-    }
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL, { name: reminder.title, importance: AndroidImportance.DEFAULT });
-    }
-    const current = await Notifications.getPermissionsAsync();
-    const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
-    if (!permission.granted) return 'denied';
+    const granted = await ensureNotificationReady(reminder.title);
+    if (!granted) return 'denied';
     await Notifications.cancelScheduledNotificationAsync(id);
     await Notifications.scheduleNotificationAsync({
       identifier: id,
       content: { title: reminder.title, body: reminder.body },
       trigger: monthlyTrigger(reminder),
+    });
+    return 'scheduled';
+  },
+  async scheduleAt(id, reminder) {
+    const granted = await ensureNotificationReady(reminder.title);
+    if (!granted) return 'denied';
+    await Notifications.cancelScheduledNotificationAsync(id);
+    await Notifications.scheduleNotificationAsync({
+      identifier: id,
+      content: { title: reminder.title, body: reminder.body },
+      trigger: dateTrigger(reminder.at),
     });
     return 'scheduled';
   },
@@ -63,18 +94,30 @@ export const nativeReminders: Reminders = {
 };
 
 /** Lời nhắc trong bộ nhớ, cho test: ghi lại lịch đang đặt. */
-export function createMemoryReminders(allowed = true): Reminders & { scheduled: Map<string, MonthlyReminder> } {
+export function createMemoryReminders(allowed = true): Reminders & {
+  scheduled: Map<string, MonthlyReminder>;
+  scheduledAt: Map<string, DateReminder>;
+} {
   const scheduled = new Map<string, MonthlyReminder>();
+  const scheduledAt = new Map<string, DateReminder>();
   return {
     scheduled,
+    scheduledAt,
     async scheduleMonthly(id, reminder) {
       if (!allowed) return 'denied';
       monthlyTrigger(reminder);
       scheduled.set(id, reminder);
       return 'scheduled';
     },
+    async scheduleAt(id, reminder) {
+      if (!allowed) return 'denied';
+      dateTrigger(reminder.at);
+      scheduledAt.set(id, reminder);
+      return 'scheduled';
+    },
     async cancel(id) {
       scheduled.delete(id);
+      scheduledAt.delete(id);
     },
   };
 }
