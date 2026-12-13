@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -78,12 +78,14 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
           },
         ]}
       >
-        <BlurView intensity={blurIntensity} tint="light" style={StyleSheet.absoluteFill} />
+        {Platform.OS === 'ios' || variant === 'dock' ? (
+          <BlurView intensity={blurIntensity} tint="light" style={StyleSheet.absoluteFill} />
+        ) : null}
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
-          locations={[0, 0.45, 1]}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
+          locations={[0, 0.42, 1]}
+          start={{ x: 0.05, y: 0 }}
+          end={{ x: 0.95, y: 1 }}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />

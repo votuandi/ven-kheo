@@ -175,7 +175,7 @@ function buildTheme(scheme: ColorScheme) {
       sheetFill: colors.glassSheetFill,
       categoryBandFill: colors.glassCategoryBand,
       sheenColors: [colors.glassSpecularTop, colors.glassSpecularMid, colors.glassSpecularBottom] as const,
-      cardShadow: '0 18px 40px rgba(11,42,61,0.18), 0 4px 14px rgba(10,143,107,0.14), inset 0 1.5px 2px rgba(255,255,255,0.98)',
+      cardShadow: '0 20px 38px rgba(11,42,61,0.22), 0 6px 14px rgba(4,135,217,0.16), inset 0 2px 2px rgba(255,255,255,0.98), inset 0 -1.5px 2px rgba(11,42,61,0.08)',
       heroShadow: '0 16px 40px rgba(11,42,61,0.14), 0 4px 12px rgba(4,135,217,0.08)',
       pillShadow: '0 12px 28px rgba(11,42,61,0.20), 0 3px 10px rgba(4,135,217,0.12), inset 0 1.5px 1.5px rgba(255,255,255,0.98)',
       pillSelectedShadow: '0 12px 28px rgba(4,135,217,0.28), 0 3px 10px rgba(11,42,61,0.16), inset 0 1.5px 1.5px rgba(255,255,255,0.85)',
