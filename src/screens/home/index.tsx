@@ -212,18 +212,6 @@ export function Home() {
               pointerEvents="none"
               style={StyleSheet.absoluteFill}
             />
-            <View
-              pointerEvents="none"
-              style={[styles.orb, styles.orbTopRight, { backgroundColor: theme.colors.canvasOrbMint }]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.orb, styles.orbMidLeft, { backgroundColor: theme.colors.canvasOrbSky }]}
-            />
-            <View
-              pointerEvents="none"
-              style={[styles.orb, styles.orbBottomRight, { backgroundColor: theme.colors.canvasOrbGold }]}
-            />
 
             <View style={styles.handleWrap}>
               <View style={[styles.handle, { backgroundColor: theme.colors.primaryTint }]} />
@@ -367,11 +355,4 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 999,
   },
-  orb: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
-  orbTopRight: { width: 260, height: 260, top: -30, right: -70 },
-  orbMidLeft: { width: 270, height: 270, top: 210, left: -90 },
-  orbBottomRight: { width: 250, height: 250, bottom: 80, right: -60 },
 });

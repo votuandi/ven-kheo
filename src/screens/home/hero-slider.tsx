@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { SymbolView } from 'expo-symbols';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
   Image,
@@ -47,10 +46,10 @@ type Props = {
 };
 
 /**
- * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình:
- * 1) Chào hỏi tươi mới cùng Shoe & Sâu
- * 2) Dashboard nhanh Quản lý chi tiêu cùng Sâu
- * 3) Tiện ích nhanh Heo đất cùng Shoe và nút Bỏ ống heo
+ * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình đồng nhất bố cục:
+ * 1) Hello: Shoe (cầm xu) & Sâu (cầm máy tính) full-layer
+ * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ (donut, xu hướng cột, nhóm chi) + Sâu lớn ở dưới; chạm mở module
+ * 3) Heo đất: Shoe bỏ tiền vào heo đất full-layer đồng bố cục Hero 1; chạm mở bỏ ống heo nhanh
  */
 export function HeroSlider({
   userName,
@@ -70,6 +69,7 @@ export function HeroSlider({
   const slideWidth = Math.max(windowWidth, 320);
   const heroHeight = getHeroHeight(windowHeight);
   const topInset = Math.max(insets.top, theme.space.md) + theme.space.sm;
+  const fullArtHeight = Math.round(slideWidth * (4 / 3));
 
   const expenseSummary = useMemo(
     () =>
@@ -93,6 +93,11 @@ export function HeroSlider({
       color: palette[idx % palette.length] as string,
     }));
   }, [expenseSummary.byCategory, theme.chartPalette]);
+
+  const maxTrend = useMemo(
+    () => Math.max(...expenseSummary.trend.map((bar) => bar.total), 1),
+    [expenseSummary.trend],
+  );
 
   const piggyTotal = useMemo(() => savingsTotal(piggyBook.banks, piggyBook.deposits).total, [piggyBook]);
 
@@ -122,7 +127,7 @@ export function HeroSlider({
         onMomentumScrollEnd={handleScrollEnd}
         testID="home-hero-pager"
       >
-        {/* SLIDE 1: HELLO + SHOE (CẦM ĐỒNG TIỀN) & SÂU (CẦM MÁY TÍNH) FULL-BLEED */}
+        {/* SLIDE 1: HELLO + SHOE (CẦM XU) & SÂU (CẦM MÁY TÍNH) FULL-BLEED */}
         <View testID="hero-slide-hello" style={{ width: slideWidth, height: heroHeight }}>
           <LinearGradient
             colors={[...theme.gradients.helloHero]}
@@ -138,7 +143,7 @@ export function HeroSlider({
                 bottom: 24,
                 left: 0,
                 width: slideWidth,
-                height: Math.round(slideWidth * (4 / 3)),
+                height: fullArtHeight,
               }}
             />
             <View
@@ -158,214 +163,214 @@ export function HeroSlider({
           </LinearGradient>
         </View>
 
-        {/* SLIDE 2: DASHBOARD QUẢN LÝ CHI TIÊU + SÂU (FULL-WIDTH) */}
-        <View testID="hero-slide-chi-tieu" style={{ width: slideWidth, height: heroHeight }}>
+        {/* SLIDE 2: CHI TIÊU THÁNG NÀY CỦA BẠN (3 BIỂU ĐỒ + SÂU LỚN Ở DƯỚI, CHẠM MỞ QUẢN LÝ CHI TIÊU) */}
+        <Pressable
+          testID="hero-slide-chi-tieu"
+          accessibilityRole="button"
+          accessibilityLabel={t('home.hero.expenseTitle')}
+          onPress={onOpenExpense}
+          style={{ width: slideWidth, height: heroHeight }}
+        >
           <LinearGradient
             colors={[...theme.gradients.chiTieuHero]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[
-              styles.heroInner,
-              {
-                paddingHorizontal: theme.space.screenX,
-                paddingTop: topInset,
-                paddingBottom: HERO_BOTTOM_OVERLAY_RESERVE + theme.space.md,
-                justifyContent: 'space-between',
-              },
-            ]}
+            style={styles.heroInner}
           >
-            <View style={[styles.expenseHeader, { gap: theme.space.md }]}>
-              <View
-                style={[
-                  styles.mascotAvatarWrap,
-                  {
-                    borderColor: theme.liquidGlass.rimColor,
-                    backgroundColor: theme.colors.background,
-                    boxShadow: theme.liquidGlass.pillShadow,
-                  },
-                ]}
-              >
-                <Image source={HERO_CHI_TIEU} resizeMode="cover" style={styles.mascotAvatar} />
-              </View>
-
-              <View style={{ flex: 1, gap: theme.space.xs }}>
-                <Text style={[theme.type.caption, { color: theme.colors.primaryDeep }]}>
-                  {t('home.hero.expenseMonth')}
-                </Text>
-                <Text style={[theme.type.screenTitle, { color: theme.colors.text }]}>
-                  {t('home.hero.expenseTitle')}
-                </Text>
-              </View>
+            {/* Sâu lớn đặt sát vùng dưới tương đương vị trí mèo ở Hero 1 */}
+            <View pointerEvents="none" style={[styles.sauStage, { bottom: HERO_BOTTOM_OVERLAY_RESERVE - 12 }]}>
+              <Image source={HERO_CHI_TIEU} resizeMode="contain" style={styles.sauLargeArt} />
             </View>
 
-            <LiquidGlassView
-              variant="card"
-              radius={theme.radius.card + 4}
-              contentStyle={{ padding: theme.space.lg, gap: theme.space.md }}
+            <View
+              style={{
+                paddingHorizontal: theme.space.screenX,
+                paddingTop: topInset + theme.space.sm,
+                gap: theme.space.md,
+              }}
             >
-              <View style={[styles.chartRow, { gap: theme.space.md }]}>
-                <MiniDonutChart
-                  slices={donutSlices}
-                  total={expenseSummary.total}
-                  size={126}
-                  centerLabel={expenseSummary.count > 0 ? String(expenseSummary.count) : '0'}
-                  centerSublabel={t('modules.chi-tieu.dashboard.countLabel')}
-                />
-
-                <View style={{ flex: 1, gap: theme.space.xs }}>
-                  <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                    {expenseSummary.label}
-                  </Text>
-                  <Text
-                    testID="hero-expense-total"
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    style={[theme.type.cardValue, { color: theme.colors.text }]}
-                  >
+              <View style={styles.expenseTitleRow}>
+                <Text
+                  testID="hero-expense-title"
+                  style={[theme.type.screenTitleLarge, { flex: 1, color: theme.colors.text }]}
+                >
+                  {t('home.hero.expenseTitle')}
+                </Text>
+                <LiquidGlassView
+                  variant="pill"
+                  contentStyle={{ paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 1 }}
+                >
+                  <Text testID="hero-expense-total" style={[theme.type.rowValue, { color: theme.colors.primaryDeep }]}>
                     {formatMoney(expenseSummary.total)}
                   </Text>
+                </LiquidGlassView>
+              </View>
 
-                  {donutSlices.length > 0 ? (
-                    <View style={{ gap: theme.space.xs, marginTop: theme.space.xs }}>
-                      {donutSlices.slice(0, 3).map((slice) => (
-                        <View key={slice.id} style={styles.legendRow}>
-                          <View style={[styles.legendDot, { backgroundColor: slice.color }]} />
-                          <Text numberOfLines={1} style={[theme.type.caption, { flex: 1, color: theme.colors.text }]}>
-                            {slice.label}
-                          </Text>
-                          <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                            {formatMoney(slice.value)}
+              {/* Dashboard 3 biểu đồ: Donut + Xu hướng cột + Tỷ trọng nhóm chi */}
+              <View style={[styles.chartsGrid, { gap: theme.space.sm }]}>
+                {/* Chart 1: Pie / Donut */}
+                <LiquidGlassView
+                  variant="card"
+                  radius={theme.radius.card}
+                  style={styles.chartCardHalf}
+                  contentStyle={{ padding: theme.space.sm + 2, alignItems: 'center', gap: theme.space.xs }}
+                >
+                  <MiniDonutChart
+                    slices={donutSlices}
+                    total={expenseSummary.total}
+                    size={84}
+                    strokeWidth={11}
+                    centerLabel={String(expenseSummary.count)}
+                    centerSublabel={expenseSummary.label}
+                  />
+                </LiquidGlassView>
+
+                {/* Chart 2: Biểu đồ cột xu hướng 6 kỳ */}
+                <LiquidGlassView
+                  variant="card"
+                  radius={theme.radius.card}
+                  style={styles.chartCardHalf}
+                  contentStyle={{ padding: theme.space.sm + 2, minHeight: 104, justifyContent: 'space-between', gap: theme.space.xs }}
+                >
+                  <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                    {t('home.hero.expenseTrend')}
+                  </Text>
+                  <View testID="hero-expense-trend" style={styles.trendRow}>
+                    {expenseSummary.trend.slice(-6).map((bar) => {
+                      const ratio = bar.total > 0 ? Math.max(bar.total / maxTrend, 0.14) : 0.1;
+                      return (
+                        <View key={bar.anchorAt} style={styles.trendCol}>
+                          <View style={styles.trendTrack}>
+                            <View
+                              style={{
+                                width: '72%',
+                                height: Math.round(ratio * 46),
+                                borderRadius: 4,
+                                backgroundColor: bar.isCurrent ? theme.colors.primary : theme.colors.cyan,
+                                opacity: bar.total > 0 ? (bar.isCurrent ? 1 : 0.65) : 0.25,
+                              }}
+                            />
+                          </View>
+                          <Text numberOfLines={1} style={[theme.type.tabLabel, { color: theme.colors.textSecondary }]}>
+                            {bar.label}
                           </Text>
                         </View>
-                      ))}
-                    </View>
-                  ) : (
-                    <Text style={[theme.type.caption, { color: theme.colors.textSecondary, marginTop: theme.space.xs }]}>
-                      {t('home.hero.expenseEmpty')}
-                    </Text>
-                  )}
-                </View>
+                      );
+                    })}
+                  </View>
+                </LiquidGlassView>
               </View>
-            </LiquidGlassView>
 
-            <Pressable
-              testID="hero-expense-open-btn"
-              accessibilityRole="button"
-              onPress={onOpenExpense}
-              style={({ pressed }) => [pressed ? { opacity: 0.85 } : null]}
-            >
+              {/* Chart 3: Thanh tỷ trọng các nhóm chi chính (nằm gọn phía trái, nhường chỗ cho Sâu bên phải/dưới) */}
               <LiquidGlassView
-                variant="pill"
-                contentStyle={[
-                  styles.actionPill,
-                  {
-                    minHeight: theme.size.buttonHeight,
-                    paddingHorizontal: theme.space.lg,
-                    gap: theme.space.xs,
-                  },
-                ]}
+                variant="card"
+                radius={theme.radius.card}
+                style={{ width: '58%' }}
+                contentStyle={{ padding: theme.space.sm + 2, gap: theme.space.xs + 1 }}
               >
-                <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>
-                  {t('home.hero.expenseOpen')}
+                <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                  {t('home.hero.expenseTopCats')}
                 </Text>
-                <SymbolView
-                  name={{ ios: 'arrow.right', android: 'arrow_forward' }}
-                  size={16}
-                  tintColor={theme.colors.primaryDeep}
-                />
+                {donutSlices.length > 0 ? (
+                  donutSlices.slice(0, 3).map((slice) => {
+                    const pct = expenseSummary.total > 0 ? Math.round((slice.value / expenseSummary.total) * 100) : 0;
+                    return (
+                      <View key={slice.id} style={{ gap: 2 }}>
+                        <View style={styles.catBarLabelRow}>
+                          <Text numberOfLines={1} style={[theme.type.tabLabel, { flex: 1, color: theme.colors.text }]}>
+                            {slice.label}
+                          </Text>
+                          <Text style={[theme.type.tabLabel, { color: theme.colors.textSecondary }]}>{`${pct}%`}</Text>
+                        </View>
+                        <View style={[styles.catTrack, { backgroundColor: theme.colors.divider }]}>
+                          <View
+                            style={{
+                              width: `${Math.min(Math.max(pct, 8), 100)}%`,
+                              height: 5,
+                              borderRadius: 999,
+                              backgroundColor: slice.color,
+                            }}
+                          />
+                        </View>
+                      </View>
+                    );
+                  })
+                ) : (
+                  <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                    {t('home.hero.expenseEmpty')}
+                  </Text>
+                )}
               </LiquidGlassView>
-            </Pressable>
+            </View>
           </LinearGradient>
-        </View>
+        </Pressable>
 
-        {/* SLIDE 3: HEO ĐẤT NHANH + SHOE (FULL-WIDTH) */}
-        <View testID="hero-slide-heo-dat" style={{ width: slideWidth, height: heroHeight }}>
+        {/* SLIDE 3: HEO ĐẤT FULL-LAYER ĐỒNG BỐ CỤC HERO 1, CHẠM ĐỂ BỎ ỐNG HEO */}
+        <Pressable
+          testID="hero-slide-heo-dat"
+          accessibilityRole="button"
+          accessibilityLabel={t('home.hero.piggyQuestion')}
+          onPress={onQuickDeposit}
+          style={{ width: slideWidth, height: heroHeight }}
+        >
           <LinearGradient
             colors={[...theme.gradients.heoDatHero]}
             start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[
-              styles.heroInner,
-              {
-                paddingHorizontal: theme.space.screenX,
-                paddingTop: topInset,
-                paddingBottom: HERO_BOTTOM_OVERLAY_RESERVE + theme.space.md,
-                justifyContent: 'space-between',
-              },
-            ]}
+            end={{ x: 0, y: 1 }}
+            style={styles.heroInner}
           >
-            <View style={styles.piggyTopRow}>
-              <Pressable
-                testID="hero-piggy-open-btn"
-                accessibilityRole="button"
-                onPress={onOpenPiggy}
-                style={({ pressed }) => [pressed ? { opacity: 0.85 } : null]}
-              >
-                <LiquidGlassView
-                  variant="pill"
-                  contentStyle={[
-                    styles.piggyStatPill,
-                    { paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 2, gap: theme.space.xs },
-                  ]}
-                >
-                  <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                    {t('home.hero.piggyTotal')}:
-                  </Text>
-                  <Text testID="hero-piggy-total" style={[theme.type.rowValue, { color: theme.colors.piggyCoral }]}>
-                    {formatMoney(piggyTotal)}
-                  </Text>
-                </LiquidGlassView>
-              </Pressable>
+            <Image
+              source={HERO_HEO_DAT}
+              resizeMode="contain"
+              style={{
+                position: 'absolute',
+                bottom: 24,
+                left: 0,
+                width: slideWidth,
+                height: fullArtHeight,
+              }}
+            />
 
-              {piggyBook.banks.length > 0 ? (
-                <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-                  {t('home.hero.piggyBanksCount', { count: piggyBook.banks.length })}
-                </Text>
-              ) : null}
-            </View>
-
-            <View style={styles.piggyArtWrap}>
-              <Image source={HERO_HEO_DAT} resizeMode="contain" style={styles.piggyArt} />
-            </View>
-
-            <View style={{ gap: theme.space.md }}>
+            <View
+              style={{
+                paddingHorizontal: theme.space.screenX,
+                paddingTop: topInset + theme.space.sm,
+                gap: theme.space.sm,
+              }}
+            >
               <Text
                 testID="hero-piggy-question"
-                style={[theme.type.screenTitle, { color: theme.colors.text, textAlign: 'center' }]}
+                style={[theme.type.screenTitleLarge, { color: theme.colors.text }]}
               >
                 {t('home.hero.piggyQuestion')}
               </Text>
 
-              <Pressable
-                testID="hero-piggy-deposit-btn"
-                accessibilityRole="button"
-                onPress={onQuickDeposit}
-                style={({ pressed }) => [
-                  styles.piggyCta,
-                  {
-                    minHeight: theme.size.primaryButtonHeight,
-                    borderRadius: theme.radius.pill,
-                    backgroundColor: theme.colors.primary,
-                    borderColor: theme.liquidGlass.rimColor,
-                    borderWidth: 1.25,
-                    gap: theme.space.sm,
-                    boxShadow: theme.elevation.raised,
-                  },
-                  pressed ? { opacity: 0.9, transform: [{ scale: 0.985 }] } : null,
-                ]}
-              >
-                <SymbolView
-                  name={{ ios: 'plus.circle.fill', android: 'savings' }}
-                  size={20}
-                  tintColor={theme.colors.onPrimary}
-                />
-                <Text style={[theme.type.buttonLarge, { color: theme.colors.onPrimary }]}>
-                  {t('home.hero.piggyAction')}
-                </Text>
-              </Pressable>
+              <View style={styles.piggyMetaRow}>
+                <Pressable
+                  testID="hero-piggy-open-btn"
+                  accessibilityRole="button"
+                  onPress={onOpenPiggy}
+                  style={({ pressed }) => [pressed ? { opacity: 0.85 } : null]}
+                >
+                  <LiquidGlassView
+                    variant="pill"
+                    contentStyle={[
+                      styles.piggyStatPill,
+                      { paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 1, gap: theme.space.xs },
+                    ]}
+                  >
+                    <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                      {t('home.hero.piggyTotal')}:
+                    </Text>
+                    <Text testID="hero-piggy-total" style={[theme.type.rowValue, { color: theme.colors.piggyCoral }]}>
+                      {formatMoney(piggyTotal)}
+                    </Text>
+                  </LiquidGlassView>
+                </Pressable>
+              </View>
             </View>
           </LinearGradient>
-        </View>
+        </Pressable>
       </ScrollView>
 
       {/* Pagination dots nổi trên Layer 1, ngay trên dải Category */}
@@ -409,18 +414,18 @@ export function HeroSlider({
 const styles = StyleSheet.create({
   container: { width: '100%', position: 'relative' },
   heroInner: { flex: 1 },
-  expenseHeader: { flexDirection: 'row', alignItems: 'center' },
-  mascotAvatarWrap: { width: 68, height: 68, borderRadius: 22, borderWidth: 2, overflow: 'hidden' },
-  mascotAvatar: { width: '100%', height: '100%' },
-  chartRow: { flexDirection: 'row', alignItems: 'center' },
-  legendRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  actionPill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  piggyTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  expenseTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  chartsGrid: { flexDirection: 'row', alignItems: 'stretch' },
+  chartCardHalf: { flex: 1 },
+  trendRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 4 },
+  trendCol: { flex: 1, alignItems: 'center', gap: 2 },
+  trendTrack: { height: 48, width: '100%', alignItems: 'center', justifyContent: 'flex-end' },
+  catBarLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  catTrack: { height: 5, width: '100%', borderRadius: 999, overflow: 'hidden' },
+  sauStage: { position: 'absolute', right: 6, width: 176, height: 176, alignItems: 'center', justifyContent: 'flex-end' },
+  sauLargeArt: { width: 176, height: 176, borderRadius: 32 },
+  piggyMetaRow: { flexDirection: 'row', alignItems: 'center' },
   piggyStatPill: { flexDirection: 'row', alignItems: 'center' },
-  piggyArtWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 4 },
-  piggyArt: { width: '100%', height: '100%', borderRadius: 20 },
-  piggyCta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   paginationOverlay: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 10 },
   paginationPill: { flexDirection: 'row', alignItems: 'center' },
   dot: { height: 7, borderRadius: 4 },

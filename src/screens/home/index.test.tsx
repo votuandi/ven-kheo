@@ -58,10 +58,12 @@ describe('Trang chủ Liquid Glass', () => {
   it('hiện slider 3 màn hình cùng lời chào, dashboard chi tiêu và heo đất', async () => {
     await renderHome({ records });
     expect(screen.getByTestId('hero-hello-greeting')).toHaveTextContent('Xin chào bạn, hôm nay của bạn thế nào?');
-    expect(screen.getByText('Tình hình chi tiêu của bạn')).toBeOnTheScreen();
+    expect(screen.getByTestId('hero-expense-title')).toHaveTextContent('Chi tiêu tháng này của bạn');
     expect(screen.getByTestId('hero-expense-donut')).toBeOnTheScreen();
+    expect(screen.getByTestId('hero-expense-trend')).toBeOnTheScreen();
     expect(screen.getByTestId('hero-piggy-question')).toHaveTextContent('Hôm nay bạn tiết kiệm được bao nhiêu?');
-    expect(screen.getByTestId('hero-piggy-deposit-btn')).toBeOnTheScreen();
+    expect(screen.queryByTestId('hero-expense-open-btn')).toBeNull();
+    expect(screen.queryByTestId('hero-piggy-deposit-btn')).toBeNull();
     expect(screen.queryByRole('header', { name: 'Tiện ích' })).toBeNull();
     expect(screen.queryByTestId('app-title')).toBeNull();
     expect(screen.getByRole('header', { name: 'Gần đây' })).toBeOnTheScreen();
@@ -86,7 +88,7 @@ describe('Trang chủ Liquid Glass', () => {
       });
     });
     expect(screen.getByTestId('hero-expense-total')).toHaveTextContent('45.000 đ');
-    await userEvent.press(screen.getByTestId('hero-expense-open-btn'));
+    await userEvent.press(screen.getByTestId('hero-slide-chi-tieu'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'chi-tieu' } });
   });
 
@@ -95,7 +97,7 @@ describe('Trang chủ Liquid Glass', () => {
     await renderHome({ now: () => now });
     expect(screen.getByTestId('hero-piggy-total')).toHaveTextContent('0 đ');
 
-    await userEvent.press(screen.getByTestId('hero-piggy-deposit-btn'));
+    await userEvent.press(screen.getByTestId('hero-slide-heo-dat'));
     expect(screen.getByTestId('quick-piggy-sheet')).toBeOnTheScreen();
 
     await userEvent.press(screen.getByTestId('quick-piggy-preset-100000'));
