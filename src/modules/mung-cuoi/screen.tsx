@@ -133,7 +133,7 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
       keyboardVerticalOffset={insets.top + 44}
       style={[
         styles.grow,
-        { backgroundColor: theme.colors.piggyStart },
+        { backgroundColor: theme.colors.freshEnd },
         androidKeyboardHeight > 0 ? { paddingBottom: androidKeyboardHeight } : null,
       ]}
     >

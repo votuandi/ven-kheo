@@ -199,7 +199,7 @@ function ResultBlock({ phase, result, texts, bottomInset, saved, onSave, onQuote
       style={[
         styles.panel,
         {
-          backgroundColor: theme.colors.greenSurface,
+          backgroundColor: theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

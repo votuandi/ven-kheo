@@ -149,7 +149,7 @@ export function GiaHandmadeScreen({ recordId }: ModuleScreenProps) {
         : 'default';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.piggyStart }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshEnd }]}>
       <ModuleBackdrop variant="warm" />
       <ScrollView
         style={styles.root}
@@ -345,7 +345,7 @@ function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onShare,
       testID="gia-handmade-result"
       accessibilityLiveRegion="polite"
       style={{
-        backgroundColor: theme.colors.goldSurface,
+        backgroundColor: theme.colors.primarySurface,
         borderTopLeftRadius: theme.radius.resultPanelTop,
         borderTopRightRadius: theme.radius.resultPanelTop,
         borderTopWidth: theme.liquidGlass.rimWidth,

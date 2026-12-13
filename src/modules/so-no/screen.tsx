@@ -194,7 +194,7 @@ export function SoNoScreen(_props: ModuleScreenProps) {
     .map((person) => person.name);
 
   return (
-    <View style={[styles.grow, { backgroundColor: theme.colors.piggyStart }]}>
+    <View style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
       <ModuleBackdrop variant="warm" />
       {detailPerson ? (
         <DetailView

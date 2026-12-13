@@ -84,7 +84,7 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
   const reducing = form.kind === 'reducing';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.piggyStart }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
       <ModuleBackdrop variant="warm" />
       <ScrollView
         style={styles.grow}
@@ -389,7 +389,7 @@ function ResultBlock({ form, view, compare, bottomInset, saved, onSave, onToggle
       style={[
         styles.resultPanel,
         {
-          backgroundColor: theme.colors.goldSurface,
+          backgroundColor: theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

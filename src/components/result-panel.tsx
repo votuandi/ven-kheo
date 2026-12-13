@@ -39,7 +39,7 @@ export function ResultPanel({
   value,
   message,
   tone = 'default',
-  accent = 'blue',
+  accent: _accent = 'blue',
   onPress,
   expanded,
   details,
@@ -92,14 +92,7 @@ export function ResultPanel({
       style={[
         styles.panel,
         {
-          backgroundColor:
-            tone === 'negative'
-              ? theme.colors.negative
-              : accent === 'green'
-                ? theme.colors.greenSurface
-                : accent === 'gold'
-                  ? theme.colors.goldSurface
-                  : theme.colors.primarySurface,
+          backgroundColor: tone === 'negative' ? theme.colors.negative : theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

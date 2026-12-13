@@ -106,7 +106,7 @@ describe('Lãi sàn: màn tính', () => {
     expect(screen.getByTestId('lai-san-result')).toHaveStyle({ backgroundColor: themes.light.colors.negative });
     await type('lai-san-cost', '20000');
     expect(screen.queryByText('Lỗ mỗi đơn')).toBeNull();
-    expect(screen.getByTestId('lai-san-result')).toHaveStyle({ backgroundColor: themes.light.colors.greenSurface });
+    expect(screen.getByTestId('lai-san-result')).toHaveStyle({ backgroundColor: themes.light.colors.primarySurface });
   });
 
   it('AC 5: đổi sàn thì bộ phí đổi, số đã nhập giữ nguyên', async () => {

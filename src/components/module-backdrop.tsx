@@ -6,17 +6,12 @@ import { useTheme } from '@/theme';
 export type ModuleBackdropVariant = 'fresh' | 'canvas' | 'warm';
 
 /**
- * Nền gradient Liquid Glass đồng bộ Trang chủ kèm các quầng màu mờ nhẹ
- * giúp các thẻ kính trong suốt phía trên nổi khối rõ chiều sâu.
+ * Nền gradient Liquid Glass đồng nhất cho tất cả tiện ích: tông nền mát dịu
+ * kèm các hình tròn xanh lá và xanh dương mờ nhẹ cho dịu mắt.
  */
-export function ModuleBackdrop({ variant = 'fresh' }: { variant?: ModuleBackdropVariant }) {
+export function ModuleBackdrop({ variant: _variant = 'canvas' }: { variant?: ModuleBackdropVariant }) {
   const theme = useTheme();
-  const colors =
-    variant === 'warm'
-      ? theme.gradients.heoDatHero
-      : variant === 'canvas'
-        ? theme.gradients.canvas
-        : theme.gradients.helloHero;
+  const colors = theme.gradients.canvas;
 
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -30,7 +25,7 @@ export function ModuleBackdrop({ variant = 'fresh' }: { variant?: ModuleBackdrop
         style={[
           styles.orbTopRight,
           {
-            backgroundColor: variant === 'warm' ? theme.colors.canvasOrbGold : theme.colors.canvasOrbMint,
+            backgroundColor: theme.colors.canvasOrbMint,
           },
         ]}
       />
@@ -38,7 +33,7 @@ export function ModuleBackdrop({ variant = 'fresh' }: { variant?: ModuleBackdrop
         style={[
           styles.orbMidLeft,
           {
-            backgroundColor: variant === 'warm' ? theme.colors.piggyCoralTint : theme.colors.canvasOrbSky,
+            backgroundColor: theme.colors.canvasOrbSky,
           },
         ]}
       />
@@ -46,7 +41,7 @@ export function ModuleBackdrop({ variant = 'fresh' }: { variant?: ModuleBackdrop
         style={[
           styles.orbBottomRight,
           {
-            backgroundColor: variant === 'canvas' ? theme.colors.canvasOrbMint : theme.colors.canvasOrbGold,
+            backgroundColor: theme.colors.canvasOrbMint,
           },
         ]}
       />

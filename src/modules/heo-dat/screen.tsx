@@ -126,7 +126,7 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
   const total = savingsTotal(book.banks, book.deposits);
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.piggyStart }]}>
+    <View style={[styles.container, { backgroundColor: theme.colors.freshEnd }]}>
       <ModuleBackdrop variant="warm" />
       {detailBank ? (
         <DetailView
