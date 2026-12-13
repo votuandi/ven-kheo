@@ -12,12 +12,13 @@ import { RecordRow } from '@/components/record-row';
 import { useSaveGate } from '@/hooks/use-save-gate';
 import type { QuoteLineHandoff } from '@/core/handoff';
 import { t } from '@/core/i18n';
-import { useRecordQuota, useRecords, useServices } from '@/core/services';
+import { usePreference, useRecordQuota, useRecords, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
-import { computeQuote, filterQuotes, formatQuoteNumber, newQuote, nextQuoteNumber, renumberDuplicates } from './quote';
+import { computeQuote, filterQuotes, formatQuoteNumber, newQuote, nextQuoteNumber, readPriceList, removePriceItem, renumberDuplicates, upsertPriceItem } from './quote';
 import { draftOf, quoteOfRecord } from './record';
-import { COUNTER_KEY, MODULE_ID, quoteStatuses, type QuoteLine, type QuoteStatus } from './schema';
+import { COUNTER_KEY, MODULE_ID, PRICE_LIST_KEY, quoteStatuses, type QuoteLine, type QuoteStatus } from './schema';
+import { PriceManagerSheet } from './sheets';
 
 const lastIssuedOf = (value: unknown) => (typeof value === 'number' && Number.isSafeInteger(value) ? value : 0);
 
@@ -34,6 +35,8 @@ export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHa
   const quota = useRecordQuota(MODULE_ID);
   const [status, setStatus] = useState<QuoteStatus | null>(null);
   const [query, setQuery] = useState('');
+  const [priceManagerOpen, setPriceManagerOpen] = useState(false);
+  const priceList = readPriceList(usePreference(PRICE_LIST_KEY));
 
   const quotes = useMemo(
     () => saved.filter((record) => record.moduleId === MODULE_ID).map((record) => ({ record, quote: quoteOfRecord(record) })),
@@ -96,7 +99,15 @@ export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHa
           title={t('modules.bao-gia.title')}
           subtitle={t('modules.bao-gia.summary')}
         />
-        <Button testID="bao-gia-create" label={t('modules.bao-gia.list.create')} onPress={() => create()} />
+        <View style={[styles.actionRow, { gap: theme.space.sm }]}>
+          <Button testID="bao-gia-create" label={t('modules.bao-gia.list.create')} onPress={() => create()} style={styles.root} />
+          <Button
+            testID="bao-gia-manage-prices"
+            variant="outline"
+            label={t('modules.bao-gia.list.priceList')}
+            onPress={() => setPriceManagerOpen(true)}
+          />
+        </View>
         {quota.limit !== null ? (
           <Text testID="bao-gia-quota" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
             {t('modules.bao-gia.list.quota', { used: Math.min(quota.used, quota.limit), limit: quota.limit })}
@@ -166,11 +177,19 @@ export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHa
           </>
         )}
       </ScrollView>
+      <PriceManagerSheet
+        visible={priceManagerOpen}
+        items={priceList}
+        onSaveItem={(item) => preferences.set(PRICE_LIST_KEY, upsertPriceItem(readPriceList(preferences.get(PRICE_LIST_KEY)), item))}
+        onDeleteItem={(id) => preferences.set(PRICE_LIST_KEY, removePriceItem(readPriceList(preferences.get(PRICE_LIST_KEY)), id))}
+        onClose={() => setPriceManagerOpen(false)}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  actionRow: { flexDirection: 'row', alignItems: 'center' },
   input: { paddingVertical: 0 },
 });

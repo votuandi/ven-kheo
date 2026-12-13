@@ -22,11 +22,10 @@ import { formatShareDate } from '@/core/share';
 import { useTheme } from '@/theme';
 
 import { lineAmount } from './calc';
-import { addFromPriceList, computeQuote, editLine, formatQuoteNumber, readCustomers, readPriceList, removeLine, setStatus, updatePriceItem, upsertCustomer, validUntil } from './quote';
+import { addFromPriceList, computeQuote, editLine, formatQuoteNumber, readCustomers, readPriceList, removeLine, setStatus, subtractFromPriceList, updatePriceItem, upsertCustomer, validUntil } from './quote';
 import { draftOf, quoteDocument, quoteOfRecord, quoteTitle, receiptDocument } from './record';
 import { CUSTOMERS_KEY, MODULE_ID, PRICE_LIST_KEY, quoteStatuses, type Customer, type PriceItem, type Quote } from './schema';
 import { CustomerSheet, LineSheet, PriceListSheet, type LineChange } from './sheets';
-import { mergeTemplate, type TemplateId } from './templates';
 
 type SheetState = { kind: 'customer' } | { kind: 'prices' } | { kind: 'line'; index: number } | null;
 
@@ -99,14 +98,13 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
   };
 
   const pickPrice = (item: PriceItem) => apply((prev) => ({ ...prev, lines: addFromPriceList(prev.lines, item) }));
+  const subtractPrice = (item: PriceItem) => apply((prev) => ({ ...prev, lines: subtractFromPriceList(prev.lines, item) }));
 
   const addPrice = (fields: Omit<PriceItem, 'id'>) => {
     const item: PriceItem = { id: newId('g', now()), ...fields };
     preferences.set(PRICE_LIST_KEY, [...readPriceList(preferences.get(PRICE_LIST_KEY)), item]);
     pickPrice(item);
   };
-
-  const applyTemplate = (id: TemplateId) => preferences.set(PRICE_LIST_KEY, mergeTemplate(readPriceList(preferences.get(PRICE_LIST_KEY)), id));
 
   const editing = sheet?.kind === 'line' ? (quote.lines[sheet.index] ?? null) : null;
   const finishLine = ({ quantity, unitPrice, updateList }: LineChange) => {
@@ -365,7 +363,7 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
         items={priceList}
         lines={quote.lines}
         onPick={pickPrice}
-        onTemplate={applyTemplate}
+        onSubtract={subtractPrice}
         onAddNew={addPrice}
         onClose={() => setSheet(null)}
       />

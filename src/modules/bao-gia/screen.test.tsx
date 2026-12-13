@@ -125,12 +125,17 @@ describe('Báo giá: lập báo giá', () => {
     expect(saved(services, 'q').lines[0]?.unitPrice).toBe(300000);
   });
 
-  it('bảng giá trống: dùng bộ mẫu theo nghề, tự thêm hạng mục mới vào bảng giá và báo giá', async () => {
+  it('bảng giá trống: chọn bộ mẫu chỉ hiển thị mẫu đó (không tự thêm vào bảng giá), tự thêm hạng mục mới vào bảng giá và báo giá', async () => {
     const { services } = await setup({ records: [quoteRecord('q', newQuote(1, ISSUED))], recordId: 'q' });
     await userEvent.press(byId('bao-gia-add-item'));
     expect(byId('bao-gia-price-empty')).toBeOnTheScreen();
     await userEvent.press(byId('bao-gia-template-dien-lanh'));
-    expect(byId('bao-gia-price-mau-dien-lanh-cleanWall')).toHaveTextContent(/150\.000 đ \/ máy/);
+    expect(byId('bao-gia-price-row-mau-dien-lanh-cleanWall')).toHaveTextContent(/150\.000 đ \/ máy/);
+    // Chọn bộ mẫu không tự ghi vào Bảng giá của tôi
+    expect(services.preferences.get(PRICE_LIST_KEY)).toBeUndefined();
+    // Chạm lại bộ mẫu đang chọn để quay về Bảng giá của tôi
+    await userEvent.press(byId('bao-gia-template-dien-lanh'));
+    expect(byId('bao-gia-price-empty')).toBeOnTheScreen();
 
     await fireEvent.changeText(byId('bao-gia-price-name'), 'Kiểm tra máy');
     await fireEvent.changeText(byId('bao-gia-price-unit'), 'lần');
@@ -138,7 +143,23 @@ describe('Báo giá: lập báo giá', () => {
     await userEvent.press(byId('bao-gia-price-add'));
     await userEvent.press(byId('bao-gia-price-done'));
     expect(byId('bao-gia-line-0')).toHaveTextContent(/Kiểm tra máy/);
-    expect((services.preferences.get(PRICE_LIST_KEY) as unknown[]).length).toBe(6);
+    expect((services.preferences.get(PRICE_LIST_KEY) as unknown[]).length).toBe(1);
+  });
+
+  it('bảng giá: chạm bên phải hạng mục để +1, chạm bên trái để -1', async () => {
+    const { services } = await setup({ records: [quoteRecord('q', newQuote(1, ISSUED))], recordId: 'q', prices: PRICES });
+    await userEvent.press(byId('bao-gia-add-item'));
+    await userEvent.press(byId('bao-gia-price-clean'));
+    await userEvent.press(byId('bao-gia-price-clean'));
+    expect(byId('bao-gia-price-clean')).toHaveTextContent(/Đã thêm × 2/);
+
+    await userEvent.press(byId('bao-gia-price-minus-clean'));
+    expect(byId('bao-gia-price-clean')).toHaveTextContent(/Đã thêm × 1/);
+
+    await userEvent.press(byId('bao-gia-price-minus-clean'));
+    expect(byId('bao-gia-price-clean')).not.toHaveTextContent(/Đã thêm/);
+    await userEvent.press(byId('bao-gia-price-done'));
+    expect(saved(services, 'q').lines).toHaveLength(0);
   });
 
   it('AC4: "Đã thu tiền" chuyển thành phiếu thu giữ nguyên hạng mục và ghi ngày thu', async () => {
@@ -234,6 +255,30 @@ describe('Báo giá: danh sách', () => {
     await userEvent.press(byId('bao-gia-create'));
     expect(lastPush()).toEqual({ pathname: '/purchase', params: { source: 'record-limit', module: MODULE_ID } });
     expect(services.records.list()).toHaveLength(3);
+  });
+
+  it('nút Bảng giá mở sheet quản lý Bảng giá của tôi: thêm, sửa, xóa hạng mục', async () => {
+    const { services } = await setup({ records: list(), prices: PRICES, paid: true });
+    await userEvent.press(byId('bao-gia-manage-prices'));
+    expect(byId('bao-gia-price-manager-sheet')).toBeOnTheScreen();
+    expect(byId('bao-gia-manager-item-clean')).toHaveTextContent(/Vệ sinh máy lạnh treo tường/);
+
+    // Sửa đơn giá một hạng mục
+    await userEvent.press(byId('bao-gia-manager-edit-clean'));
+    await fireEvent.changeText(byId('bao-gia-manager-price'), '180000');
+    await userEvent.press(byId('bao-gia-manager-save'));
+    expect((services.preferences.get(PRICE_LIST_KEY) as PriceItem[]).find((item) => item.id === 'clean')?.unitPrice).toBe(180000);
+
+    // Xóa một hạng mục
+    await userEvent.press(byId('bao-gia-manager-delete-gas'));
+    expect((services.preferences.get(PRICE_LIST_KEY) as PriceItem[]).some((item) => item.id === 'gas')).toBe(false);
+
+    // Thêm hạng mục mới
+    await fireEvent.changeText(byId('bao-gia-manager-name'), 'Tháo lắp máy lạnh');
+    await fireEvent.changeText(byId('bao-gia-manager-unit'), 'bộ');
+    await fireEvent.changeText(byId('bao-gia-manager-price'), '400000');
+    await userEvent.press(byId('bao-gia-manager-save'));
+    expect((services.preferences.get(PRICE_LIST_KEY) as PriceItem[]).some((item) => item.name === 'Tháo lắp máy lạnh' && item.unitPrice === 400000)).toBe(true);
   });
 });
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { GroupLabel } from '@/components/group-label';
@@ -14,7 +15,7 @@ import { formatMoney, formatMoneyInput, formatQuantity, parseDecimalInput, parse
 import { useTheme } from '@/theme';
 
 import type { Customer, PriceItem, QuoteLine } from './schema';
-import { templateIds, templateTitle, type TemplateId } from './templates';
+import { templateIds, templateItems, templateTitle, type TemplateId } from './templates';
 
 const LIST_MAX_HEIGHT = 300;
 
@@ -124,36 +125,115 @@ type PriceListSheetProps = {
   items: readonly PriceItem[];
   lines: readonly QuoteLine[];
   onPick: (item: PriceItem) => void;
-  onTemplate: (id: TemplateId) => void;
+  onSubtract: (item: PriceItem) => void;
   onAddNew: (item: Omit<PriceItem, 'id'>) => void;
   onClose: () => void;
 };
 
-/** Bảng giá của tôi: chạm một hạng mục để thêm vào báo giá; bộ mẫu theo nghề khi bảng giá còn trống. */
-export function PriceListSheet({ visible, items, lines, onPick, onTemplate, onAddNew, onClose }: PriceListSheetProps) {
+/**
+ * Bảng giá của tôi trong lúc lập báo giá:
+ * - Chạm bên trái hạng mục để bớt 1 (−), chạm bên phải để thêm 1 (+).
+ * - Chạm một bộ bảng giá mẫu chỉ hiển thị danh sách mẫu của bộ đó (không tự thêm vào Bảng giá của tôi);
+ *   chạm lại bộ đang chọn để quay về Bảng giá của tôi.
+ */
+export function PriceListSheet({ visible, items, lines, onPick, onSubtract, onAddNew, onClose }: PriceListSheetProps) {
   const theme = useTheme();
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateId | null>(null);
   const [form, setForm] = useState({ name: '', unit: '', price: '' });
   const price = parseMoney(form.price);
   const canAdd = form.name.trim() !== '' && price !== null;
   const countOf = (id: string) => lines.reduce((sum, line) => (line.priceItemId === id ? sum + line.quantity : sum), 0);
+  const displayedItems = selectedTemplate ? templateItems(selectedTemplate) : items;
+
+  const handleClose = () => {
+    setSelectedTemplate(null);
+    onClose();
+  };
+
   return (
-    <Sheet testID="bao-gia-price-sheet" visible={visible} onClose={onClose} title={t('modules.bao-gia.priceList.title')}>
-      <ScrollView style={{ maxHeight: LIST_MAX_HEIGHT * 1.6 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: theme.space.md }}>
-        {items.length > 0 ? (
+    <Sheet testID="bao-gia-price-sheet" visible={visible} onClose={handleClose} title={t('modules.bao-gia.priceList.title')}>
+      <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: theme.space.md, paddingBottom: theme.space.sm }}>
+        <GroupLabel>{t('modules.bao-gia.priceList.templates')}</GroupLabel>
+        <View style={[styles.row, styles.wrap, { gap: theme.space.sm }]}>
+          {templateIds.map((id) => (
+            <FilterChip
+              key={id}
+              testID={`bao-gia-template-${id}`}
+              accent="green"
+              label={t(templateTitle(id))}
+              selected={selectedTemplate === id}
+              onPress={() => setSelectedTemplate((prev) => (prev === id ? null : id))}
+            />
+          ))}
+        </View>
+        {selectedTemplate ? (
+          <Text testID="bao-gia-template-note" style={[theme.type.caption, { color: theme.colors.tealText }]}>
+            {t('modules.bao-gia.priceList.templateHint', { name: t(templateTitle(selectedTemplate)) })}
+          </Text>
+        ) : null}
+        {displayedItems.length > 0 ? (
           <>
             <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.bao-gia.priceList.hint')}</Text>
             <GlassCard separated>
-              {items.map((item) => {
+              {displayedItems.map((item) => {
                 const count = countOf(item.id);
+                const priceCaption = t('modules.bao-gia.priceList.item', { price: formatMoney(item.unitPrice), unit: item.unit });
                 return (
-                  <ChoiceRow
-                    key={item.id}
-                    testID={`bao-gia-price-${item.id}`}
-                    title={item.name}
-                    caption={t('modules.bao-gia.priceList.item', { price: formatMoney(item.unitPrice), unit: item.unit })}
-                    trailing={count > 0 ? t('modules.bao-gia.priceList.inQuote', { quantity: formatQuantity(count) }) : undefined}
-                    onPress={() => onPick(item)}
-                  />
+                  <View key={item.id} testID={`bao-gia-price-row-${item.id}`} style={[styles.row, { minHeight: theme.size.twoLineRowMinHeight }]}>
+                    {/* Nửa bên trái: chạm để bớt 1 (−1) */}
+                    <Pressable
+                      testID={`bao-gia-price-minus-${item.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={`−1 ${item.name}`}
+                      onPress={() => onSubtract(item)}
+                      android_ripple={{ color: theme.colors.piggyCoralTint }}
+                      style={[styles.row, styles.halfLeft, { gap: theme.space.sm, paddingVertical: theme.space.xs, paddingRight: theme.space.xs }]}
+                    >
+                      <View
+                        style={[
+                          styles.stepPill,
+                          {
+                            backgroundColor: count > 0 ? theme.colors.piggyCoralTint : theme.liquidGlass.pillFill,
+                            borderRadius: theme.radius.pill,
+                          },
+                        ]}
+                      >
+                        <Text style={[theme.type.bodyStrong, { color: count > 0 ? theme.colors.negative : theme.colors.textSecondary }]}>−</Text>
+                      </View>
+                      <View style={styles.grow}>
+                        <Text style={[theme.type.body, { color: theme.colors.text }]} numberOfLines={2}>
+                          {item.name}
+                        </Text>
+                        <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{priceCaption}</Text>
+                      </View>
+                    </Pressable>
+                    {/* Nửa bên phải: chạm để thêm 1 (+1) */}
+                    <Pressable
+                      testID={`bao-gia-price-${item.id}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={`+1 ${item.name}`}
+                      onPress={() => onPick(item)}
+                      android_ripple={{ color: theme.colors.primaryTint }}
+                      style={[styles.row, styles.halfRight, { gap: theme.space.xs, paddingVertical: theme.space.xs, paddingLeft: theme.space.xs }]}
+                    >
+                      {count > 0 ? (
+                        <Text style={[theme.type.caption, { color: theme.colors.link }]}>
+                          {t('modules.bao-gia.priceList.inQuote', { quantity: formatQuantity(count) })}
+                        </Text>
+                      ) : null}
+                      <View
+                        style={[
+                          styles.stepPill,
+                          {
+                            backgroundColor: theme.colors.primaryTint,
+                            borderRadius: theme.radius.pill,
+                          },
+                        ]}
+                      >
+                        <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>+</Text>
+                      </View>
+                    </Pressable>
+                  </View>
                 );
               })}
             </GlassCard>
@@ -165,34 +245,6 @@ export function PriceListSheet({ visible, items, lines, onPick, onTemplate, onAd
             </Text>
           </LiquidGlassView>
         )}
-        <GroupLabel>{t('modules.bao-gia.priceList.templates')}</GroupLabel>
-        <View style={[styles.row, styles.wrap, { gap: theme.space.sm }]}>
-          {templateIds.map((id) => (
-            <Pressable
-              key={id}
-              testID={`bao-gia-template-${id}`}
-              accessibilityRole="button"
-              onPress={() => onTemplate(id)}
-              style={[
-                styles.center,
-                {
-                  minHeight: theme.size.touchMin,
-                  paddingHorizontal: theme.space.md,
-                  borderRadius: theme.radius.pill,
-                  backgroundColor: theme.liquidGlass.pillFill,
-                  borderWidth: theme.liquidGlass.rimWidth,
-                  borderTopColor: theme.liquidGlass.rimColor,
-                  borderLeftColor: theme.liquidGlass.sideRimColor,
-                  borderRightColor: theme.liquidGlass.sideRimColor,
-                  borderBottomColor: theme.liquidGlass.bottomRimColor,
-                  boxShadow: theme.liquidGlass.pillShadow,
-                },
-              ]}
-            >
-              <Text style={[theme.type.notice, { color: theme.colors.link }]}>{t(templateTitle(id))}</Text>
-            </Pressable>
-          ))}
-        </View>
         <GroupLabel>{t('modules.bao-gia.priceList.new')}</GroupLabel>
         <GlassCard separated>
           <TextField testID="bao-gia-price-name" label={t('modules.bao-gia.priceList.name')} value={form.name} onChangeText={(name) => setForm((prev) => ({ ...prev, name }))} placeholder={t('modules.bao-gia.priceList.namePlaceholder')} />
@@ -210,9 +262,106 @@ export function PriceListSheet({ visible, items, lines, onPick, onTemplate, onAd
             setForm({ name: '', unit: '', price: '' });
           }}
         />
-        <Button testID="bao-gia-price-done" label={t('modules.bao-gia.priceList.done')} onPress={onClose} />
+        <Button testID="bao-gia-price-done" label={t('modules.bao-gia.priceList.done')} onPress={handleClose} />
       </ScrollView>
     </Sheet>
+  );
+}
+
+type PriceManagerSheetProps = {
+  visible: boolean;
+  items: readonly PriceItem[];
+  onSaveItem: (item: PriceItem) => void;
+  onDeleteItem: (id: string) => void;
+  onClose: () => void;
+};
+
+/** Quản lý Bảng giá của tôi từ màn danh sách Báo giá: thêm, sửa, xóa hạng mục. */
+export function PriceManagerSheet({ visible, items, onSaveItem, onDeleteItem, onClose }: PriceManagerSheetProps) {
+  return (
+    <Sheet testID="bao-gia-price-manager-sheet" visible={visible} onClose={onClose} title={t('modules.bao-gia.priceList.title')}>
+      {visible ? <PriceManagerBody items={items} onSaveItem={onSaveItem} onDeleteItem={onDeleteItem} onClose={onClose} /> : null}
+    </Sheet>
+  );
+}
+
+function PriceManagerBody({ items, onSaveItem, onDeleteItem, onClose }: Omit<PriceManagerSheetProps, 'visible'>) {
+  const theme = useTheme();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState({ name: '', unit: '', price: '' });
+  const parsedPrice = parseMoney(form.price);
+  const canSave = form.name.trim() !== '' && parsedPrice !== null;
+
+  const startEdit = (item: PriceItem) => {
+    setEditingId(item.id);
+    setForm({ name: item.name, unit: item.unit, price: formatMoneyInput(String(item.unitPrice)) });
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setForm({ name: '', unit: '', price: '' });
+  };
+
+  return (
+    <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: theme.space.md, paddingBottom: theme.space.sm }}>
+      {items.length > 0 ? (
+        <GlassCard separated testID="bao-gia-manager-list">
+          {items.map((item) => (
+            <View key={item.id} testID={`bao-gia-manager-item-${item.id}`} style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.sm }]}>
+              <View style={styles.grow}>
+                <Text style={[theme.type.body, { color: theme.colors.text }]}>{item.name}</Text>
+                <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                  {t('modules.bao-gia.priceList.item', { price: formatMoney(item.unitPrice), unit: item.unit })}
+                </Text>
+              </View>
+              <Pressable
+                testID={`bao-gia-manager-edit-${item.id}`}
+                accessibilityRole="button"
+                onPress={() => startEdit(item)}
+                style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
+              >
+                <Text style={[theme.type.badge, { color: theme.colors.link }]}>{t('modules.bao-gia.priceList.edit')}</Text>
+              </Pressable>
+              <Pressable
+                testID={`bao-gia-manager-delete-${item.id}`}
+                accessibilityRole="button"
+                onPress={() => {
+                  onDeleteItem(item.id);
+                  if (editingId === item.id) resetForm();
+                }}
+                style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
+              >
+                <Text style={[theme.type.badge, { color: theme.colors.negative }]}>{t('modules.bao-gia.priceList.delete')}</Text>
+              </Pressable>
+            </View>
+          ))}
+        </GlassCard>
+      ) : (
+        <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+          <Text testID="bao-gia-manager-empty" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+            {t('modules.bao-gia.priceList.empty')}
+          </Text>
+        </LiquidGlassView>
+      )}
+      <GroupLabel>{t(editingId ? 'modules.bao-gia.priceList.editTitle' : 'modules.bao-gia.priceList.new')}</GroupLabel>
+      <GlassCard separated>
+        <TextField testID="bao-gia-manager-name" label={t('modules.bao-gia.priceList.name')} value={form.name} onChangeText={(name) => setForm((prev) => ({ ...prev, name }))} placeholder={t('modules.bao-gia.priceList.namePlaceholder')} />
+        <TextField testID="bao-gia-manager-unit" label={t('modules.bao-gia.priceList.unit')} value={form.unit} onChangeText={(unit) => setForm((prev) => ({ ...prev, unit }))} placeholder={t('modules.bao-gia.priceList.unitPlaceholder')} />
+        <MoneyInputRow testID="bao-gia-manager-price" label={t('modules.bao-gia.priceList.price')} value={form.price} onChangeText={(text) => setForm((prev) => ({ ...prev, price: text }))} unit={t('modules.bao-gia.units.dong')} placeholder="0" />
+      </GlassCard>
+      <Button
+        testID="bao-gia-manager-save"
+        label={t(editingId ? 'modules.bao-gia.priceList.saveItem' : 'modules.bao-gia.priceList.addItem')}
+        disabled={!canSave}
+        onPress={() => {
+          if (parsedPrice === null) return;
+          const id = editingId ?? `g-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+          onSaveItem({ id, name: form.name.trim(), unit: form.unit.trim(), unitPrice: parsedPrice });
+          resetForm();
+        }}
+      />
+      <Button testID="bao-gia-manager-done" variant="outline" label={t('modules.bao-gia.priceList.done')} onPress={onClose} />
+    </ScrollView>
   );
 }
 
@@ -279,9 +428,13 @@ function LineForm({ line, inPriceList, onDone, onRemove }: Omit<LineSheetProps, 
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexShrink: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
   wrap: { flexWrap: 'wrap' },
   grow: { flex: 1 },
+  halfLeft: { flex: 1, minHeight: 48 },
+  halfRight: { flex: 0.65, minHeight: 48, justifyContent: 'flex-end' },
+  stepPill: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   right: { textAlign: 'right', paddingVertical: 0 },
   center: { justifyContent: 'center' },
 });
