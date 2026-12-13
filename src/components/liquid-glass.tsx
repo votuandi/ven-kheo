@@ -17,8 +17,9 @@ type Props = {
 };
 
 /**
- * Bề mặt Liquid Glass: kết hợp lớp làm mờ nền (BlurView), ánh phản chiếu đỉnh kính (LinearGradient)
- * và viền sáng hai lớp tạo chiều sâu nổi khối mượt mà trên cả iOS lẫn Android.
+ * Bề mặt Liquid Glass nổi khối 3D có hướng ánh sáng (tham khảo luna-calendar):
+ * viền mảnh 1px sáng ở cạnh trên, mờ nhẹ hai bên, tối nhẹ cạnh đáy kết hợp dải phản chiếu cong phía trên
+ * và bóng đổ mềm tạo chiều sâu mà không cần viền dày.
  */
 export function LiquidGlassView({ children, variant = 'card', radius, style, contentStyle, testID }: Props) {
   const theme = useTheme();
@@ -73,8 +74,11 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
           {
             borderRadius: resolvedRadius,
             backgroundColor: baseFill,
-            borderColor: theme.liquidGlass.rimColor,
             borderWidth: theme.liquidGlass.rimWidth,
+            borderTopColor: theme.liquidGlass.rimColor,
+            borderLeftColor: theme.liquidGlass.sideRimColor,
+            borderRightColor: theme.liquidGlass.sideRimColor,
+            borderBottomColor: theme.liquidGlass.bottomRimColor,
           },
         ]}
       >
@@ -83,11 +87,19 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
         ) : null}
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
-          locations={[0, 0.42, 1]}
-          start={{ x: 0.05, y: 0 }}
-          end={{ x: 0.95, y: 1 }}
+          locations={[0, 0.48, 1]}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
+        />
+        {/* Dải phản chiếu ánh sáng cong trên đỉnh bề mặt kính kiểu luna-calendar */}
+        <LinearGradient
+          colors={[...theme.liquidGlass.topReflectColors]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          pointerEvents="none"
+          style={styles.topReflect}
         />
         <View style={[styles.content, contentStyle]}>{children}</View>
       </View>
@@ -98,5 +110,12 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
 const styles = StyleSheet.create({
   outer: { overflow: 'visible' },
   clip: { overflow: 'hidden' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
   content: { position: 'relative' },
 });

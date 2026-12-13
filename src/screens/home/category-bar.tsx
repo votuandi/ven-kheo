@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -74,23 +73,28 @@ export function CategoryBar({ selected, onSelect }: Props) {
                       {
                         borderRadius: theme.radius.pill,
                         backgroundColor: theme.liquidGlass.pillSelectedFill,
-                        borderColor: theme.liquidGlass.pillSelectedBorder,
-                        borderWidth: 1.75,
+                        borderWidth: theme.liquidGlass.rimWidth,
+                        borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+                        borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+                        borderRightColor: theme.liquidGlass.pillSelectedBorder,
+                        borderBottomColor: theme.liquidGlass.pillSelectedBottomBorder,
                       },
                     ]}
                   >
-                    <BlurView
-                      intensity={theme.liquidGlass.blurPill}
-                      tint="light"
-                      style={StyleSheet.absoluteFill}
-                    />
                     <LinearGradient
                       colors={[...theme.liquidGlass.sheenColors]}
-                      locations={[0, 0.45, 1]}
+                      locations={[0, 0.48, 1]}
                       start={{ x: 0.1, y: 0 }}
                       end={{ x: 0.9, y: 1 }}
                       pointerEvents="none"
                       style={StyleSheet.absoluteFill}
+                    />
+                    <LinearGradient
+                      colors={[...theme.liquidGlass.topReflectColors]}
+                      start={{ x: 0.5, y: 0 }}
+                      end={{ x: 0.5, y: 1 }}
+                      pointerEvents="none"
+                      style={styles.selectedTopReflect}
                     />
                     <View
                       style={[
@@ -145,6 +149,13 @@ const styles = StyleSheet.create({
   },
   selectedClip: {
     overflow: 'hidden',
+  },
+  selectedTopReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 16,
   },
   chipInner: {
     flexDirection: 'row',

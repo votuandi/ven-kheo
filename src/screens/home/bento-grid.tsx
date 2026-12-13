@@ -90,8 +90,8 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
               isFour ? styles.iconBadgeSm : styles.iconBadge,
               {
                 backgroundColor: comingSoon ? theme.colors.goldTint : theme.colors.primaryTint,
-                borderColor: theme.liquidGlass.rimColor,
-                borderWidth: 1.25,
+                borderColor: theme.liquidGlass.sideRimColor,
+                borderWidth: StyleSheet.hairlineWidth,
                 borderRadius: isFour ? theme.radius.button : theme.radius.tile,
               },
             ]}
