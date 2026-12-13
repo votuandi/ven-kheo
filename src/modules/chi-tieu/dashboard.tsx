@@ -83,6 +83,7 @@ export function DashboardView({
           <FilterChip
             key={item}
             testID={`chi-tieu-period-${item}`}
+            accent="green"
             label={t(PERIOD_LABEL_KEYS[item])}
             selected={period === item}
             onPress={() => onChangePeriod(item)}
@@ -91,7 +92,7 @@ export function DashboardView({
       </ScrollView>
 
       <View style={[styles.navRow, { gap: theme.space.sm }]}>
-        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.primaryTint }}>
+        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.freshAccentTint }}>
           <Pressable
             testID="chi-tieu-period-prev"
             accessibilityRole="button"
@@ -104,13 +105,13 @@ export function DashboardView({
               },
             ]}
           >
-            <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.dashboard.prev')}</Text>
+            <Text style={[theme.type.badge, { color: theme.colors.tealText }]}>{t('modules.chi-tieu.dashboard.prev')}</Text>
           </Pressable>
         </LiquidGlassView>
         <Text testID="chi-tieu-period-label" style={[theme.type.bodyStrong, styles.navLabel, { color: theme.colors.text }]}>
           {summary.label}
         </Text>
-        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.primaryTint }}>
+        <LiquidGlassView variant="pill" contentStyle={{ backgroundColor: theme.colors.freshAccentTint }}>
           <Pressable
             testID="chi-tieu-period-next"
             accessibilityRole="button"
@@ -123,7 +124,7 @@ export function DashboardView({
               },
             ]}
           >
-            <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.dashboard.next')}</Text>
+            <Text style={[theme.type.badge, { color: theme.colors.tealText }]}>{t('modules.chi-tieu.dashboard.next')}</Text>
           </Pressable>
         </LiquidGlassView>
       </View>

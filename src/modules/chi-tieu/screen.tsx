@@ -164,6 +164,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
       <View style={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.sm }}>
         <SegmentedControl
           testID="chi-tieu-tabs"
+          accent="green"
           values={[t('modules.chi-tieu.tabs.list'), t('modules.chi-tieu.tabs.dashboard')]}
           selectedIndex={tabs.indexOf(tab)}
           onChange={(event) => {

@@ -107,7 +107,7 @@ function CreateBankFields({ onSubmit }: { onSubmit: (form: CreateBankForm) => Tr
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="heo-dat-create-save" label={t('modules.heo-dat.create.save')} onPress={submit} />
+      <Button testID="heo-dat-create-save" tone="gold" label={t('modules.heo-dat.create.save')} onPress={submit} />
     </ScrollView>
   );
 }
@@ -193,7 +193,7 @@ function DepositFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="heo-dat-deposit-save" label={t('modules.heo-dat.deposit.save')} onPress={submit} />
+      <Button testID="heo-dat-deposit-save" tone="gold" label={t('modules.heo-dat.deposit.save')} onPress={submit} />
     </ScrollView>
   );
 }
@@ -250,7 +250,7 @@ function RenameBankFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="heo-dat-rename-save" label={t('modules.heo-dat.rename.save')} onPress={submit} />
+      <Button testID="heo-dat-rename-save" tone="gold" label={t('modules.heo-dat.rename.save')} onPress={submit} />
     </View>
   );
 }

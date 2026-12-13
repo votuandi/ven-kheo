@@ -183,6 +183,7 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
         <View style={{ gap: theme.space.xs }}>
           <SegmentedControl
             testID="lai-san-platform"
+            accent="green"
             accessibilityLabel={t('modules.lai-san.platformPicker')}
             values={table.platforms.map((p) => p.name)}
             selectedIndex={Math.max(0, table.platforms.findIndex((p) => p.id === platform.id))}

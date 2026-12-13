@@ -184,7 +184,7 @@ function PlatformManagerBody({
         </Text>
       ) : null}
 
-      <Button testID="lai-san-platform-save" label={t(editingId ? `${COPY}.save` : `${COPY}.add`)} onPress={saveForm} />
+      <Button testID="lai-san-platform-save" tone="green" label={t(editingId ? `${COPY}.save` : `${COPY}.add`)} onPress={saveForm} />
       {hasCustom ? (
         <Button testID="lai-san-platform-reset" variant="outline" label={t(`${COPY}.reset`)} onPress={() => { onReset(); resetForm(); }} />
       ) : null}

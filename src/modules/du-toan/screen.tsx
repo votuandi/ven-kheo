@@ -165,21 +165,19 @@ export function DuToanScreen({ recordId }: ModuleScreenProps) {
           title={t('modules.du-toan.title')}
           subtitle={t('modules.du-toan.summary')}
         />
-        <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
-          <SegmentedControl
-            testID="du-toan-kind"
-            accessibilityLabel={t('modules.du-toan.jobPicker')}
-            values={JOB_KINDS.map((k) => t(`modules.du-toan.jobs.${k}`))}
-            selectedIndex={JOB_KINDS.indexOf(kind)}
-            onChange={(event) => {
-              const next = JOB_KINDS[event.nativeEvent.selectedSegmentIndex];
-              if (next) setKind(next);
-            }}
-            tintColor={theme.colors.onPrimary}
-            appearance="light"
-            style={{ minHeight: theme.size.touchMin }}
-          />
-        </LiquidGlassView>
+        <SegmentedControl
+          testID="du-toan-kind"
+          accessibilityLabel={t('modules.du-toan.jobPicker')}
+          values={JOB_KINDS.map((k) => t(`modules.du-toan.jobs.${k}`))}
+          selectedIndex={JOB_KINDS.indexOf(kind)}
+          onChange={(event) => {
+            const next = JOB_KINDS[event.nativeEvent.selectedSegmentIndex];
+            if (next) setKind(next);
+          }}
+          tintColor={theme.colors.onPrimary}
+          appearance="light"
+          style={{ minHeight: theme.size.touchMin }}
+        />
         {sizeGroup ? (
           <>
             <GroupLabel style={{ marginTop: theme.space.sm }}>{t(sizeGroup.label)}</GroupLabel>

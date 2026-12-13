@@ -195,6 +195,7 @@ export function NhapHangScreen({ recordId }: ModuleScreenProps) {
               <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.nhap-hang.items.allocationCaption')}</Text>
               <SegmentedControl
                 testID="nhap-hang-allocation"
+                accent="gold"
                 accessibilityLabel={t('modules.nhap-hang.items.allocation')}
                 values={[t('modules.nhap-hang.items.byValue'), t('modules.nhap-hang.items.byWeight')]}
                 selectedIndex={ALLOCATIONS.indexOf(state.allocation)}

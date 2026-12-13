@@ -156,7 +156,7 @@ function EntryFields({
       {suggestions.length > 0 ? (
         <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.sm, paddingVertical: theme.space.xs }}>
           {suggestions.map((item, index) => (
-            <FilterChip key={item} testID={`so-no-suggest-${index}`} label={item} selected={item === name.trim()} onPress={() => setName(item)} />
+            <FilterChip key={item} testID={`so-no-suggest-${index}`} accent="green" label={item} selected={item === name.trim()} onPress={() => setName(item)} />
           ))}
         </ScrollView>
       ) : null}
@@ -216,7 +216,7 @@ function EntryFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="so-no-entry-save" label={t('modules.so-no.entry.save')} disabled={name.trim() === '' || value <= 0} onPress={submit} />
+      <Button testID="so-no-entry-save" tone="green" label={t('modules.so-no.entry.save')} disabled={name.trim() === '' || value <= 0} onPress={submit} />
     </ScrollView>
   );
 }
@@ -311,7 +311,7 @@ function ScheduleReminderFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="so-no-schedule-save" label={t('modules.so-no.schedule.save')} onPress={handleSave} />
+      <Button testID="so-no-schedule-save" tone="green" label={t('modules.so-no.schedule.save')} onPress={handleSave} />
       {entry.reminderAt ? (
         <Button testID="so-no-schedule-cancel" variant="outline" label={t('modules.so-no.schedule.cancel')} onPress={() => onCancelReminder(entry)} />
       ) : null}
@@ -357,7 +357,7 @@ function RemindFields({ message, onSend, onSendWithQr }: { message: string; onSe
         />
       </GlassCard>
       <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.so-no.remind.hint')}</Text>
-      <Button testID="so-no-remind-send" label={t('modules.so-no.remind.send')} disabled={text.trim() === ''} onPress={() => onSend(text.trim())} />
+      <Button testID="so-no-remind-send" tone="green" label={t('modules.so-no.remind.send')} disabled={text.trim() === ''} onPress={() => onSend(text.trim())} />
       <Button testID="so-no-remind-send-qr" variant="outline" label={t('modules.so-no.remind.sendQr')} onPress={onSendWithQr} />
     </View>
   );

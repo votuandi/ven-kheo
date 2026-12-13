@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
-import { LiquidGlassView } from '@/components/liquid-glass';
 import { ModuleBackdrop } from '@/components/module-backdrop';
 import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { t } from '@/core/i18n';
@@ -70,20 +69,18 @@ export function SoGiaScreen() {
           subtitle={t(`${COPY}.summary`)}
         />
         <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t(`${COPY}.intro`)}</Text>
-        <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
-          <SegmentedControl
-            testID="so-gia-dimension"
-            accessibilityLabel={t(`${COPY}.dimensionPicker`)}
-            values={dimensions.map((d) => t(`${COPY}.dimensions.${d}`))}
-            selectedIndex={dimensions.indexOf(state.dimension)}
-            onChange={(event) => {
-              const next = dimensions[event.nativeEvent.selectedSegmentIndex];
-              if (next) setState((prev) => withDimension(prev, next));
-            }}
-            appearance="light"
-            style={{ minHeight: theme.size.touchMin }}
-          />
-        </LiquidGlassView>
+        <SegmentedControl
+          testID="so-gia-dimension"
+          accessibilityLabel={t(`${COPY}.dimensionPicker`)}
+          values={dimensions.map((d) => t(`${COPY}.dimensions.${d}`))}
+          selectedIndex={dimensions.indexOf(state.dimension)}
+          onChange={(event) => {
+            const next = dimensions[event.nativeEvent.selectedSegmentIndex];
+            if (next) setState((prev) => withDimension(prev, next));
+          }}
+          appearance="light"
+          style={{ minHeight: theme.size.touchMin }}
+        />
         <View style={[styles.cards, { gap: theme.space.sm + 2 }]}>
           {state.options.map((option, index) => (
             <OptionCard

@@ -34,10 +34,10 @@ export function LiquidGlassSwitch({
 
   const activeTrack =
     accent === 'gold'
-      ? theme.colors.gold
+      ? theme.colors.goldSurface
       : accent === 'primary'
         ? theme.colors.primarySurface
-        : theme.colors.freshAccent;
+        : theme.colors.greenSurface;
   const trackBg = value ? activeTrack : theme.liquidGlass.pillFill;
 
   return (

@@ -102,6 +102,7 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
         {state.b ? (
           <SegmentedControl
             testID="lai-vay-slot"
+            accent="gold"
             accessibilityLabel={t(`${COPY}.slotPicker`)}
             values={loanSlots.map((s) => t(`${COPY}.slots.${s}`))}
             selectedIndex={loanSlots.indexOf(state.active)}
@@ -116,7 +117,7 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
         <SegmentedControl
           testID="lai-vay-kind"
           accessibilityLabel={t(`${COPY}.kindPicker`)}
-          accent={state.b ? 'green' : 'primary'}
+          accent={state.b ? 'green' : 'gold'}
           values={loanKinds.map((k) => t(`${COPY}.kinds.${k}`))}
           selectedIndex={loanKinds.indexOf(form.kind)}
           onChange={(event) => {
@@ -146,8 +147,8 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
               placeholder={t(`${COPY}.fields.placeholder`)}
             />
             <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
-              <FilterChip testID="lai-vay-term-month" accent="green" label={t(`${COPY}.fields.unitMonth`)} selected={form.termUnit === 'month'} onPress={() => update({ termUnit: 'month' })} />
-              <FilterChip testID="lai-vay-term-year" accent="green" label={t(`${COPY}.fields.unitYear`)} selected={form.termUnit === 'year'} onPress={() => update({ termUnit: 'year' })} />
+              <FilterChip testID="lai-vay-term-month" accent="gold" label={t(`${COPY}.fields.unitMonth`)} selected={form.termUnit === 'month'} onPress={() => update({ termUnit: 'month' })} />
+              <FilterChip testID="lai-vay-term-year" accent="gold" label={t(`${COPY}.fields.unitYear`)} selected={form.termUnit === 'year'} onPress={() => update({ termUnit: 'year' })} />
             </View>
           </View>
           {form.kind === 'payment' ? (
@@ -202,8 +203,8 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
                   placeholder={t(`${COPY}.fields.placeholder`)}
                 />
                 <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
-                  <FilterChip testID="lai-vay-floating-month" accent="green" label={t(`${COPY}.fields.unitMonth`)} selected={form.floatingTermUnit === 'month'} onPress={() => update({ floatingTermUnit: 'month' })} />
-                  <FilterChip testID="lai-vay-floating-year" accent="green" label={t(`${COPY}.fields.unitYear`)} selected={form.floatingTermUnit === 'year'} onPress={() => update({ floatingTermUnit: 'year' })} />
+                  <FilterChip testID="lai-vay-floating-month" accent="gold" label={t(`${COPY}.fields.unitMonth`)} selected={form.floatingTermUnit === 'month'} onPress={() => update({ floatingTermUnit: 'month' })} />
+                  <FilterChip testID="lai-vay-floating-year" accent="gold" label={t(`${COPY}.fields.unitYear`)} selected={form.floatingTermUnit === 'year'} onPress={() => update({ floatingTermUnit: 'year' })} />
                 </View>
               </View>
               <MoneyInputRow

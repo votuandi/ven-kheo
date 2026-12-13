@@ -350,7 +350,7 @@ function ExpenseFields({
           {t(error)}
         </Text>
       ) : null}
-      <Button testID="chi-tieu-form-save" label={t('modules.chi-tieu.form.save')} onPress={submit} />
+      <Button testID="chi-tieu-form-save" tone="green" label={t('modules.chi-tieu.form.save')} onPress={submit} />
     </ScrollView>
   );
 }
@@ -562,7 +562,7 @@ function TaxonomyFields({
         )}
       </View>
 
-      <Button testID="chi-tieu-taxonomy-done" label={t('modules.chi-tieu.actions.done')} onPress={onClose} />
+      <Button testID="chi-tieu-taxonomy-done" tone="green" label={t('modules.chi-tieu.actions.done')} onPress={onClose} />
     </ScrollView>
   );
 }

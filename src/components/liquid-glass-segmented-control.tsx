@@ -44,11 +44,11 @@ export function LiquidGlassSegmentedControl({
   const theme = useTheme();
   const activeBg =
     accent === 'gold'
-      ? theme.colors.gold
+      ? theme.colors.goldSurface
       : accent === 'green'
-        ? theme.colors.freshAccent
+        ? theme.colors.greenSurface
         : theme.colors.primarySurface;
-  const activeText = accent === 'gold' ? theme.colors.text : theme.colors.onPrimary;
+  const activeText = theme.colors.onPrimary;
 
   return (
     <View

@@ -183,20 +183,18 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
 
         <View style={{ gap: theme.space.sm }}>
           <GroupLabel>{t('modules.bao-gia.status.label')}</GroupLabel>
-          <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
-            <SegmentedControl
-              testID="bao-gia-status"
-              accessibilityLabel={t('modules.bao-gia.status.label')}
-              values={quoteStatuses.map((status) => t(`modules.bao-gia.status.${status}`))}
-              selectedIndex={quoteStatuses.indexOf(quote.status)}
-              onChange={(event) => {
-                const status = quoteStatuses[event.nativeEvent.selectedSegmentIndex];
-                if (status) apply((prev) => setStatus(prev, status, now()));
-              }}
-              appearance="light"
-              style={{ minHeight: theme.size.touchMin }}
-            />
-          </LiquidGlassView>
+          <SegmentedControl
+            testID="bao-gia-status"
+            accessibilityLabel={t('modules.bao-gia.status.label')}
+            values={quoteStatuses.map((status) => t(`modules.bao-gia.status.${status}`))}
+            selectedIndex={quoteStatuses.indexOf(quote.status)}
+            onChange={(event) => {
+              const status = quoteStatuses[event.nativeEvent.selectedSegmentIndex];
+              if (status) apply((prev) => setStatus(prev, status, now()));
+            }}
+            appearance="light"
+            style={{ minHeight: theme.size.touchMin }}
+          />
         </View>
 
         <GlassCard separated testID="bao-gia-customer">
@@ -254,17 +252,15 @@ function Editor({ recordId, initial }: { recordId: string; initial: Quote }) {
             caption={quote.discount.kind === 'percent' && result.discount > 0 ? t('modules.bao-gia.discount.caption', { amount: formatMoney(result.discount) }) : undefined}
             placeholder="0"
           />
-          <LiquidGlassView variant="pill" style={{ marginVertical: theme.space.sm }} contentStyle={{ padding: theme.space.xs }}>
-            <SegmentedControl
-              testID="bao-gia-discount-kind"
-              accessibilityLabel={t('modules.bao-gia.discount.kind')}
-              values={[t('modules.bao-gia.discount.byAmount'), t('modules.bao-gia.discount.byPercent')]}
-              selectedIndex={quote.discount.kind === 'amount' ? 0 : 1}
-              onChange={(event) => setDiscountKind(event.nativeEvent.selectedSegmentIndex === 1 ? 'percent' : 'amount')}
-              appearance="light"
-              style={{ minHeight: theme.size.touchMin }}
-            />
-          </LiquidGlassView>
+          <SegmentedControl
+            testID="bao-gia-discount-kind"
+            accessibilityLabel={t('modules.bao-gia.discount.kind')}
+            values={[t('modules.bao-gia.discount.byAmount'), t('modules.bao-gia.discount.byPercent')]}
+            selectedIndex={quote.discount.kind === 'amount' ? 0 : 1}
+            onChange={(event) => setDiscountKind(event.nativeEvent.selectedSegmentIndex === 1 ? 'percent' : 'amount')}
+            appearance="light"
+            style={{ minHeight: theme.size.touchMin, marginVertical: theme.space.sm }}
+          />
           <MoneyInputRow
             testID="bao-gia-valid-days"
             kind="quantity"

@@ -186,6 +186,7 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
             <View style={{ paddingHorizontal: theme.space.screenX }}>
               <SegmentedControl
                 testID="mung-cuoi-tab"
+                accent="gold"
                 accessibilityLabel={t('modules.mung-cuoi.tabLabel')}
                 values={tabs.map((item) => t(`modules.mung-cuoi.tab.${item}`))}
                 selectedIndex={tabs.indexOf(tab)}

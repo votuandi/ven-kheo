@@ -95,6 +95,7 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
         />
         <SegmentedControl
           testID="luong-gross-net-direction"
+          accent="green"
           accessibilityLabel={t(`${COPY}.directionPicker`)}
           values={directions.map((d) => t(`${COPY}.directions.${d}`))}
           selectedIndex={directions.indexOf(state.direction)}
@@ -283,14 +284,14 @@ function StepButton({ label, sign, disabled, onPress, testID }: StepProps) {
           width: theme.size.touchMin,
           height: theme.size.touchMin,
           borderRadius: theme.size.touchMin / 2,
-          backgroundColor: theme.colors.primaryTint,
+          backgroundColor: theme.colors.freshAccentTint,
           borderWidth: theme.liquidGlass.rimWidth,
           borderColor: theme.liquidGlass.rimColor,
           opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
       ]}
     >
-      <Text style={[theme.type.rowValue, { color: theme.colors.primary }]}>{sign}</Text>
+      <Text style={[theme.type.rowValue, { color: theme.colors.tealText }]}>{sign}</Text>
     </Pressable>
   );
 }

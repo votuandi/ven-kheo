@@ -226,6 +226,7 @@ export function SoNoScreen(_props: ModuleScreenProps) {
           <View style={{ paddingHorizontal: theme.space.screenX }}>
             <SegmentedControl
               testID="so-no-direction"
+              accent="green"
               accessibilityLabel={t('modules.so-no.directionLabel')}
               values={directions.map((item) => t(`modules.so-no.direction.${item}`))}
               selectedIndex={directions.indexOf(direction)}

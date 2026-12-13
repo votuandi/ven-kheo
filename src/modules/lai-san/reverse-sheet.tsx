@@ -66,6 +66,7 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
       <Text style={[theme.type.body, { color: theme.colors.textSecondary }]}>{t('modules.lai-san.reverse.intro')}</Text>
       <SegmentedControl
         testID="reverse-mode"
+        accent="green"
         accessibilityLabel={t('modules.lai-san.reverse.modePicker')}
         values={MODES.map((m) => t(m === 'margin' ? 'modules.lai-san.reverse.byMargin' : 'modules.lai-san.reverse.byProfit'))}
         selectedIndex={MODES.indexOf(mode)}
@@ -96,7 +97,7 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
                       borderLeftColor: selected ? theme.liquidGlass.pillSelectedBorder : theme.liquidGlass.sideRimColor,
                       borderRightColor: selected ? theme.liquidGlass.pillSelectedBorder : theme.liquidGlass.sideRimColor,
                       borderBottomColor: selected ? theme.liquidGlass.pillSelectedBottomBorder : theme.liquidGlass.bottomRimColor,
-                      backgroundColor: selected ? theme.colors.primarySurface : theme.liquidGlass.pillFill,
+                      backgroundColor: selected ? theme.colors.greenSurface : theme.liquidGlass.pillFill,
                       boxShadow: selected ? theme.liquidGlass.pillSelectedShadow : theme.liquidGlass.pillShadow,
                     },
                   ]}
@@ -139,7 +140,7 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
         testID="reverse-result"
         accessibilityLiveRegion="polite"
         style={{
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.greenSurface,
           borderRadius: theme.radius.card,
           borderWidth: theme.liquidGlass.rimWidth,
           borderTopColor: theme.liquidGlass.rimColor,

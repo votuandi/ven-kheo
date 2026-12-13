@@ -20,11 +20,11 @@ export function FilterChip({ label, selected, onPress, testID, accent = 'blue' }
   const theme = useTheme();
   const activeBg =
     accent === 'green'
-      ? theme.colors.freshAccent
+      ? theme.colors.greenSurface
       : accent === 'gold'
-        ? theme.colors.gold
+        ? theme.colors.goldSurface
         : theme.colors.primarySurface;
-  const activeText = accent === 'gold' ? theme.colors.text : theme.colors.onPrimary;
+  const activeText = theme.colors.onPrimary;
   const idleSideRim =
     accent === 'green'
       ? theme.colors.freshAccentTint

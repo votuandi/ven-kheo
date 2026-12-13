@@ -56,7 +56,7 @@ function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props
       {sorted.length > 0 ? (
         <View style={[styles.wrap, { gap: theme.space.sm }]}>
           {sorted.map((event) => (
-            <FilterChip key={event.id} testID={`mung-cuoi-event-${event.id}`} label={eventLabel(event)} selected={event.id === selectedId} onPress={() => onSelect(event.id)} />
+            <FilterChip key={event.id} testID={`mung-cuoi-event-${event.id}`} accent="gold" label={eventLabel(event)} selected={event.id === selectedId} onPress={() => onSelect(event.id)} />
           ))}
         </View>
       ) : null}
@@ -69,7 +69,7 @@ function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props
             <FilterChip
               key={item}
               testID={`mung-cuoi-kind-${item}`}
-              accent="green"
+              accent="gold"
               label={chipLabel}
               selected={isSelected}
               onPress={() => {
@@ -117,7 +117,7 @@ function EventFields({ events, selectedId, now, onSelect, onCreate }: Omit<Props
           {t('modules.mung-cuoi.eventSheet.badDate')}
         </Text>
       ) : null}
-      <Button testID="mung-cuoi-event-create" label={t('modules.mung-cuoi.eventSheet.create')} onPress={create} />
+      <Button testID="mung-cuoi-event-create" tone="gold" label={t('modules.mung-cuoi.eventSheet.create')} onPress={create} />
     </ScrollView>
   );
 }

@@ -195,6 +195,7 @@ export function KhuyenMaiScreen({ recordId, params }: ModuleScreenProps) {
         ) : null}
         <SegmentedControl
           testID="khuyen-mai-type"
+          accent="gold"
           accessibilityLabel={t('modules.khuyen-mai.typePicker')}
           values={DISCOUNT_TYPES.map((item) => t(item.label))}
           selectedIndex={typeIndex}

@@ -220,6 +220,7 @@ export function GiaVonMonScreen({ recordId }: ModuleScreenProps) {
             <Text style={[theme.type.body, styles.root, { color: theme.colors.text }]}>{t('modules.gia-von-mon.fields.channel')}</Text>
             <LiquidGlassSwitch
               testID="gia-von-mon-channel-switch"
+              accent="gold"
               accessibilityLabel={t('modules.gia-von-mon.fields.channel')}
               value={state.channel}
               onValueChange={(channel) => setState((prev) => ({ ...prev, channel }))}
@@ -232,6 +233,7 @@ export function GiaVonMonScreen({ recordId }: ModuleScreenProps) {
           {row('yieldSize', { caption: t('modules.gia-von-mon.fields.yieldCaption'), unit: describeAmount(null, state.yieldUnit) })}
           <SegmentedControl
             testID="gia-von-mon-yield-unit"
+            accent="gold"
             accessibilityLabel={t('modules.gia-von-mon.fields.yieldUnit')}
             values={UNITS.map((unit) => describeAmount(null, unit))}
             selectedIndex={UNITS.indexOf(state.yieldUnit)}

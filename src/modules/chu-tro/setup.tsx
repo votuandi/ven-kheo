@@ -176,20 +176,18 @@ export function SetupView({ onDone }: { onDone: () => void }) {
           />
           <View style={{ paddingVertical: theme.space.sm, gap: theme.space.xs }}>
             <Text style={[theme.type.body, { color: theme.colors.textTertiary }]}>{t('modules.chu-tro.setup.waterMode')}</Text>
-            <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
-              <SegmentedControl
-                testID="chu-tro-water-mode"
-                accessibilityLabel={t('modules.chu-tro.setup.waterMode')}
-                values={[t('modules.chu-tro.setup.waterPerson'), t('modules.chu-tro.setup.waterCubic')]}
-                selectedIndex={waterModes.indexOf(setup.waterMode)}
-                onChange={(event) => {
-                  const mode = waterModes[event.nativeEvent.selectedSegmentIndex];
-                  if (mode) save((prev) => ({ ...prev, waterMode: mode }));
-                }}
-                appearance="light"
-                style={{ minHeight: theme.size.touchMin }}
-              />
-            </LiquidGlassView>
+            <SegmentedControl
+              testID="chu-tro-water-mode"
+              accessibilityLabel={t('modules.chu-tro.setup.waterMode')}
+              values={[t('modules.chu-tro.setup.waterPerson'), t('modules.chu-tro.setup.waterCubic')]}
+              selectedIndex={waterModes.indexOf(setup.waterMode)}
+              onChange={(event) => {
+                const mode = waterModes[event.nativeEvent.selectedSegmentIndex];
+                if (mode) save((prev) => ({ ...prev, waterMode: mode }));
+              }}
+              appearance="light"
+              style={{ minHeight: theme.size.touchMin }}
+            />
           </View>
           <MoneyInputRow
             testID="chu-tro-water-rate"
