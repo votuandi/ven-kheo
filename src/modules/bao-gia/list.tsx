@@ -15,9 +15,23 @@ import { t } from '@/core/i18n';
 import { usePreference, useRecordQuota, useRecords, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
-import { computeQuote, filterQuotes, formatQuoteNumber, newQuote, nextQuoteNumber, readPriceList, removePriceItem, renumberDuplicates, upsertPriceItem } from './quote';
+import {
+  clearItemCategory,
+  computeQuote,
+  filterQuotes,
+  formatQuoteNumber,
+  newQuote,
+  nextQuoteNumber,
+  readPriceCategories,
+  readPriceList,
+  removePriceCategory,
+  removePriceItem,
+  renumberDuplicates,
+  upsertPriceCategory,
+  upsertPriceItem,
+} from './quote';
 import { draftOf, quoteOfRecord } from './record';
-import { COUNTER_KEY, MODULE_ID, PRICE_LIST_KEY, quoteStatuses, type QuoteLine, type QuoteStatus } from './schema';
+import { COUNTER_KEY, MODULE_ID, PRICE_CATEGORIES_KEY, PRICE_LIST_KEY, quoteStatuses, type QuoteLine, type QuoteStatus } from './schema';
 import { PriceManagerSheet } from './sheets';
 
 const lastIssuedOf = (value: unknown) => (typeof value === 'number' && Number.isSafeInteger(value) ? value : 0);
@@ -37,6 +51,7 @@ export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHa
   const [query, setQuery] = useState('');
   const [priceManagerOpen, setPriceManagerOpen] = useState(false);
   const priceList = readPriceList(usePreference(PRICE_LIST_KEY));
+  const priceCategories = readPriceCategories(usePreference(PRICE_CATEGORIES_KEY));
 
   const quotes = useMemo(
     () => saved.filter((record) => record.moduleId === MODULE_ID).map((record) => ({ record, quote: quoteOfRecord(record) })),
@@ -180,8 +195,16 @@ export function QuoteList({ incoming = null }: { incoming?: readonly QuoteLineHa
       <PriceManagerSheet
         visible={priceManagerOpen}
         items={priceList}
+        categories={priceCategories}
         onSaveItem={(item) => preferences.set(PRICE_LIST_KEY, upsertPriceItem(readPriceList(preferences.get(PRICE_LIST_KEY)), item))}
         onDeleteItem={(id) => preferences.set(PRICE_LIST_KEY, removePriceItem(readPriceList(preferences.get(PRICE_LIST_KEY)), id))}
+        onSaveCategory={(category) =>
+          preferences.set(PRICE_CATEGORIES_KEY, upsertPriceCategory(readPriceCategories(preferences.get(PRICE_CATEGORIES_KEY)), category))
+        }
+        onDeleteCategory={(id) => {
+          preferences.set(PRICE_CATEGORIES_KEY, removePriceCategory(readPriceCategories(preferences.get(PRICE_CATEGORIES_KEY)), id));
+          preferences.set(PRICE_LIST_KEY, clearItemCategory(readPriceList(preferences.get(PRICE_LIST_KEY)), id));
+        }}
         onClose={() => setPriceManagerOpen(false)}
       />
     </View>
