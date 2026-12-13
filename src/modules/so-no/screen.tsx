@@ -358,7 +358,7 @@ export function SoNoScreen(_props: ModuleScreenProps) {
             },
           ]}
         >
-          <Button testID="so-no-add-debt" label={t('modules.so-no.addDebt')} onPress={() => setEntry({ kind: 'debt', name: '' })} style={styles.grow} />
+          <Button testID="so-no-add-debt" tone="green" label={t('modules.so-no.addDebt')} onPress={() => setEntry({ kind: 'debt', name: '' })} style={styles.grow} />
           <Button testID="so-no-add-payment" variant="outline" label={t('modules.so-no.addPayment')} onPress={() => setEntry({ kind: 'payment', name: '' })} style={styles.grow} />
         </View>
       )}

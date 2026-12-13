@@ -9,6 +9,7 @@ export const chiTieu: ModuleDefinition = {
   title: 'modules.chi-tieu.title',
   summary: 'modules.chi-tieu.summary',
   icon: { ios: 'chart.bar.doc.horizontal', android: 'receipt_long' },
+  tone: 'green',
   trades: ['lam-ca', 'ban-hang', 'quan-an'],
   status: 'available',
   Screen: ChiTieuScreen,

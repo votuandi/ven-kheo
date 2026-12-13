@@ -15,8 +15,18 @@ type Props = {
 /** Thẻ module trong lưới "Của bạn". */
 export function ModuleTile({ module, featured = false, onPress }: Props) {
   const theme = useTheme();
+  const tone = module.tone ?? 'blue';
+  const featuredBg =
+    tone === 'green' ? theme.colors.greenSurface : tone === 'gold' ? theme.colors.goldSurface : theme.colors.primarySurface;
+  const iconColor = featured
+    ? theme.colors.onPrimary
+    : tone === 'green'
+      ? theme.colors.tealText
+      : tone === 'gold'
+        ? theme.colors.goldText
+        : theme.colors.primary;
   const surface = featured
-    ? { backgroundColor: theme.colors.primarySurface, boxShadow: theme.elevation.raised }
+    ? { backgroundColor: featuredBg, boxShadow: theme.elevation.raised }
     : {
         backgroundColor: Platform.OS === 'android' ? theme.glass.solidFill : theme.glass.fill,
         borderColor: theme.glass.borderColor,
@@ -40,7 +50,7 @@ export function ModuleTile({ module, featured = false, onPress }: Props) {
         pressed && Platform.OS === 'ios' ? { opacity: 0.85 } : null,
       ]}
     >
-      <ModuleIcon icon={module.icon} color={featured ? theme.colors.onPrimary : theme.colors.primary} />
+      <ModuleIcon icon={module.icon} color={iconColor} />
       <View style={{ gap: theme.space.xxs }}>
         <Text style={[theme.type.tileTitle, { color: titleColor }]}>{t(module.title)}</Text>
         <Text style={[theme.type.tileSummary, { color: summaryColor }]}>{t(module.summary)}</Text>

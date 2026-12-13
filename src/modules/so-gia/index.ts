@@ -9,6 +9,7 @@ export const soGia: ModuleDefinition = {
   title: 'modules.so-gia.title',
   summary: 'modules.so-gia.summary',
   icon: { ios: 'scalemass', android: 'scale' },
+  tone: 'blue',
   // Người đi chợ; chưa có nghề gia đình nên đặt cạnh Lãi vay thật và Sổ mừng cưới.
   trades: ['lam-ca'],
   status: 'available',

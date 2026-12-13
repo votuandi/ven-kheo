@@ -9,6 +9,7 @@ export const chiaTienTro: ModuleDefinition = {
   title: 'modules.chia-tien-tro.title',
   summary: 'modules.chia-tien-tro.summary',
   icon: { ios: 'person.3', android: 'groups' },
+  tone: 'blue',
   trades: ['lam-ca'],
   status: 'available',
   Screen: ChiaTienTroScreen,

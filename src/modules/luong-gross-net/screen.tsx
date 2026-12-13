@@ -318,7 +318,7 @@ function ResultBlock({ state, result, hint, bottomInset, saved, onSave, onShare 
       style={[
         styles.resultPanel,
         {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.greenSurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

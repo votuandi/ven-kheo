@@ -49,7 +49,7 @@ export function DetailView({ person, entries, onBack, onAdd, onRemind, onSchedul
         </Text>
       </LiquidGlassView>
       <View style={[styles.row, { gap: theme.space.sm }]}>
-        <Button testID="so-no-detail-add-debt" label={t('modules.so-no.detail.addDebt')} onPress={() => onAdd('debt')} style={styles.grow} />
+        <Button testID="so-no-detail-add-debt" tone="green" label={t('modules.so-no.detail.addDebt')} onPress={() => onAdd('debt')} style={styles.grow} />
         <Button testID="so-no-detail-add-payment" variant="outline" label={t('modules.so-no.detail.addPayment')} onPress={() => onAdd('payment')} style={styles.grow} />
       </View>
       {person.direction === 'owedToMe' && balance > 0 ? (

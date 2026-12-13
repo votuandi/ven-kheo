@@ -10,6 +10,7 @@ export const giaVonMon: ModuleDefinition = {
   title: 'modules.gia-von-mon.title',
   summary: 'modules.gia-von-mon.summary',
   icon: { ios: 'fork.knife', android: 'restaurant' },
+  tone: 'gold',
   trades: ['quan-an'],
   status: 'available',
   Screen: GiaVonMonScreen,

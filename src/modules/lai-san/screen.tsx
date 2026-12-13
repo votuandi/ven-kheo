@@ -395,6 +395,7 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines, acti
     return (
       <ResultPanel
         testID="lai-san-result"
+        accent="green"
         label={t('modules.lai-san.result.profit')}
         message={t('modules.lai-san.result.needPrice')}
         actions={actions}
@@ -407,6 +408,7 @@ function Result({ result, rows, texts, hasResult, showLines, onToggleLines, acti
     <ResultPanel
       testID="lai-san-result"
       tone={result.isLoss ? 'negative' : 'default'}
+      accent="green"
       label={t(result.isLoss ? 'modules.lai-san.result.loss' : 'modules.lai-san.result.profit')}
       value={formatSignedMoney(result.profit)}
       secondary={{ label: t('modules.lai-san.result.margin'), value: margin }}

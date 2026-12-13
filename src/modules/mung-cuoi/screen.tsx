@@ -208,7 +208,7 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
                   padding: theme.space.lg,
                   gap: theme.space.md,
                   borderRadius: theme.radius.card,
-                  backgroundColor: theme.colors.primarySurface,
+                  backgroundColor: theme.colors.goldSurface,
                   borderWidth: theme.liquidGlass.rimWidth,
                   borderTopColor: theme.liquidGlass.rimColor,
                   borderLeftColor: theme.liquidGlass.sideRimColor,

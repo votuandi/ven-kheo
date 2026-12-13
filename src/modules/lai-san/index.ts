@@ -10,6 +10,7 @@ export const laiSan: ModuleDefinition = {
   title: 'modules.lai-san.title',
   summary: 'modules.lai-san.summary',
   icon: { ios: 'chart.line.uptrend.xyaxis', android: 'trending_up' },
+  tone: 'green',
   trades: ['ban-hang'],
   status: 'available',
   Screen: LaiSanScreen,

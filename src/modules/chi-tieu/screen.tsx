@@ -218,6 +218,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
             <View style={styles.grow}>
               <Button
                 testID="chi-tieu-add-expense"
+                tone="green"
                 label={t('modules.chi-tieu.actions.addExpense')}
                 onPress={() => {
                   setEditing(null);

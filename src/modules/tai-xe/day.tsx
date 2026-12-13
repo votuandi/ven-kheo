@@ -255,6 +255,7 @@ export function DayView({ day, today, apps, vehicle, days, onChangeDay, onOpenVe
           }
           value={profitText(result.profit)}
           tone={result.profit < 0 ? 'negative' : 'default'}
+          accent="green"
           summary={
             chart.average !== null ? (
               <Text testID="tai-xe-average" style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>
@@ -284,7 +285,7 @@ export function DayView({ day, today, apps, vehicle, days, onChangeDay, onOpenVe
           }
         />
       ) : (
-        <ResultPanel testID="tai-xe-result" label={t('modules.tai-xe.result.labelToday')} message={t('modules.tai-xe.result.need')} />
+        <ResultPanel testID="tai-xe-result" accent="green" label={t('modules.tai-xe.result.labelToday')} message={t('modules.tai-xe.result.need')} />
       )}
     </KeyboardAvoidingView>
   );

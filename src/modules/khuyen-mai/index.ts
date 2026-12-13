@@ -9,6 +9,7 @@ export const khuyenMai: ModuleDefinition = {
   title: 'modules.khuyen-mai.title',
   summary: 'modules.khuyen-mai.summary',
   icon: { ios: 'tag', android: 'sell' },
+  tone: 'gold',
   trades: ['ban-hang'],
   status: 'available',
   Screen: KhuyenMaiScreen,

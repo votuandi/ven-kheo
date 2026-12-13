@@ -10,6 +10,7 @@ export const baoGia: ModuleDefinition = {
   title: 'modules.bao-gia.title',
   summary: 'modules.bao-gia.summary',
   icon: { ios: 'doc.text', android: 'request_quote' },
+  tone: 'blue',
   trades: ['tho'],
   status: 'available',
   Screen: BaoGiaScreen,

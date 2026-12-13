@@ -156,11 +156,11 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
             subtitle={t('modules.heo-dat.summary')}
           />
 
-          <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
-            <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>
+          <LiquidGlassView variant="hero" tone="gold" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
+            <Text style={[theme.type.resultLabel, { color: theme.colors.goldText }]}>
               {t('modules.heo-dat.overview.totalLabel')}
             </Text>
-            <Text testID="heo-dat-total" style={[theme.type.display, { color: theme.colors.tealText }]}>
+            <Text testID="heo-dat-total" style={[theme.type.display, { color: theme.colors.goldText }]}>
               {formatMoney(total.total)}
             </Text>
             <Text testID="heo-dat-summary" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
@@ -168,7 +168,7 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
             </Text>
           </LiquidGlassView>
 
-          <Button testID="heo-dat-add-bank" label={t('modules.heo-dat.actions.createBank')} onPress={() => setCreating(true)} />
+          <Button testID="heo-dat-add-bank" tone="gold" label={t('modules.heo-dat.actions.createBank')} onPress={() => setCreating(true)} />
 
           <View style={{ gap: theme.space.sm }}>
             <GroupLabel>{t('modules.heo-dat.list.title')}</GroupLabel>
@@ -191,7 +191,7 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
                         style={styles.grow}
                       >
                         <Text style={[theme.type.rowTitle, { color: theme.colors.text }]}>{bank.name}</Text>
-                        <Text testID={`heo-dat-balance-${bank.id}`} style={[theme.type.rowValue, { color: theme.colors.primary, marginTop: theme.space.xxs }]}>
+                        <Text testID={`heo-dat-balance-${bank.id}`} style={[theme.type.rowValue, { color: theme.colors.goldDeep, marginTop: theme.space.xxs }]}>
                           {formatMoney(balance)}
                         </Text>
                         <Text style={[theme.type.caption, { color: theme.colors.textSecondary, marginTop: theme.space.xxs }]}>
@@ -207,20 +207,20 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
                         style={[
                           styles.quickBtn,
                           {
-                            backgroundColor: theme.liquidGlass.pillFill,
+                            backgroundColor: theme.liquidGlass.goldFill,
                             borderRadius: theme.radius.pill,
                             borderWidth: theme.liquidGlass.rimWidth,
                             borderTopColor: theme.liquidGlass.rimColor,
-                            borderLeftColor: theme.liquidGlass.sideRimColor,
-                            borderRightColor: theme.liquidGlass.sideRimColor,
-                            borderBottomColor: theme.liquidGlass.bottomRimColor,
-                            boxShadow: theme.liquidGlass.pillShadow,
+                            borderLeftColor: theme.liquidGlass.goldSideRimColor,
+                            borderRightColor: theme.liquidGlass.goldSideRimColor,
+                            borderBottomColor: theme.liquidGlass.goldBottomRimColor,
+                            boxShadow: theme.liquidGlass.goldShadow,
                             paddingHorizontal: theme.space.md,
                             minHeight: theme.size.touchMin,
                           },
                         ]}
                       >
-                        <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>
+                        <Text style={[theme.type.badge, { color: theme.colors.goldText }]}>
                           {t('modules.heo-dat.actions.depositShort')}
                         </Text>
                       </Pressable>

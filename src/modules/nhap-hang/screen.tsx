@@ -352,7 +352,7 @@ function Result({ result, state, hasResult, itemName, bottomInset, saved, onSave
       style={[
         styles.resultPanel,
         {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.goldSurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

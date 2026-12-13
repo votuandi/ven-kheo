@@ -5,40 +5,54 @@ import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewS
 import { useTheme, type Theme } from '@/theme';
 
 export type ButtonVariant = 'primary' | 'accent' | 'outlineOnPrimary' | 'outline';
+export type ButtonTone = 'blue' | 'green' | 'gold';
 
 type Props = {
   label: string;
   onPress: () => void;
   /**
-   * primary: nút chính Liquid Glass xanh dương nổi khối (cao 54).
+   * primary: nút chính Liquid Glass nổi khối theo tông màu tiện ích (mặc định xanh dương, cao 54).
    * accent: nút Liquid Glass vàng cam đồng tiền nổi khối trong khối kết quả (Lưu).
    * outlineOnPrimary: nút kính mờ viền sáng trong khối kết quả (Chia sẻ, Tính ngược).
    * outline: nút phụ kính mờ trong suốt trên nền màn, đi cùng nút primary.
    */
   variant?: ButtonVariant;
+  /** Tông màu của nút `primary` (xanh dương, xanh lá, vàng cam). */
+  tone?: ButtonTone;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
-function variantStyle(theme: Theme, variant: ButtonVariant) {
+function variantStyle(theme: Theme, variant: ButtonVariant, tone: ButtonTone) {
   switch (variant) {
-    case 'primary':
+    case 'primary': {
+      const surface =
+        tone === 'green' ? theme.colors.greenSurface : tone === 'gold' ? theme.colors.goldSurface : theme.colors.primarySurface;
+      const ripple =
+        tone === 'green' ? theme.colors.greenDeep : tone === 'gold' ? theme.colors.goldDeep : theme.colors.primaryDeep;
+      const shadow =
+        tone === 'green'
+          ? theme.liquidGlass.greenShadow
+          : tone === 'gold'
+            ? theme.liquidGlass.goldShadow
+            : theme.liquidGlass.pillSelectedShadow;
       return {
         container: {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: surface,
           minHeight: theme.size.primaryButtonHeight,
           borderWidth: theme.liquidGlass.rimWidth,
           borderTopColor: theme.liquidGlass.rimColor,
           borderLeftColor: theme.liquidGlass.sideRimColor,
           borderRightColor: theme.liquidGlass.sideRimColor,
           borderBottomColor: theme.liquidGlass.bottomRimColor,
-          boxShadow: theme.liquidGlass.pillSelectedShadow,
+          boxShadow: shadow,
         },
         text: { ...theme.type.buttonLarge, color: theme.colors.onPrimary },
-        ripple: theme.colors.primaryDeep,
+        ripple,
         blur: false,
       };
+    }
     case 'accent':
       return {
         container: {
@@ -89,9 +103,9 @@ function variantStyle(theme: Theme, variant: ButtonVariant) {
   }
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled = false, style, testID }: Props) {
+export function Button({ label, onPress, variant = 'primary', tone = 'blue', disabled = false, style, testID }: Props) {
   const theme = useTheme();
-  const v = variantStyle(theme, variant);
+  const v = variantStyle(theme, variant, tone);
 
   return (
     <Pressable

@@ -16,6 +16,8 @@ type Props = {
   message?: string;
   /** `negative`: kết quả lỗ, nền đổi sang màu cảnh báo. Lỗ còn phải có chữ và dấu trừ, không chỉ màu. */
   tone?: 'default' | 'negative';
+  /** Tông màu chủ đạo của tiện ích khi `tone` là `default` (xanh dương, xanh lá hoặc vàng cam). */
+  accent?: 'blue' | 'green' | 'gold';
   /** Chạm phần số và tóm tắt, ví dụ để mở từng dòng cộng trừ. */
   onPress?: () => void;
   /** Đang mở phần `details`; báo cho trình đọc màn hình. */
@@ -37,6 +39,7 @@ export function ResultPanel({
   value,
   message,
   tone = 'default',
+  accent = 'blue',
   onPress,
   expanded,
   details,
@@ -89,7 +92,14 @@ export function ResultPanel({
       style={[
         styles.panel,
         {
-          backgroundColor: tone === 'negative' ? theme.colors.negative : theme.colors.primarySurface,
+          backgroundColor:
+            tone === 'negative'
+              ? theme.colors.negative
+              : accent === 'green'
+                ? theme.colors.greenSurface
+                : accent === 'gold'
+                  ? theme.colors.goldSurface
+                  : theme.colors.primarySurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

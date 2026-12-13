@@ -6,7 +6,7 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { useTheme } from '@/theme';
 
 export type LiquidGlassVariant = 'card' | 'pill' | 'dock' | 'hero';
-export type LiquidGlassTone = 'clear' | 'green';
+export type LiquidGlassTone = 'clear' | 'blue' | 'green' | 'gold';
 
 type Props = {
   children: ReactNode;
@@ -25,7 +25,6 @@ type Props = {
  */
 export function LiquidGlassView({ children, variant = 'card', tone = 'clear', radius, style, contentStyle, testID }: Props) {
   const theme = useTheme();
-  const isGreen = tone === 'green';
   const resolvedRadius =
     radius ??
     (variant === 'dock' || variant === 'pill'
@@ -43,26 +42,51 @@ export function LiquidGlassView({ children, variant = 'card', tone = 'clear', ra
           ? theme.liquidGlass.blurPill
           : theme.liquidGlass.blurCard;
 
-  const boxShadow = isGreen
-    ? theme.liquidGlass.greenShadow
-    : variant === 'dock'
-      ? theme.tabBar.dockShadow
-      : variant === 'hero'
-        ? theme.liquidGlass.heroShadow
-        : variant === 'pill'
-          ? theme.liquidGlass.pillShadow
-          : theme.liquidGlass.cardShadow;
+  const boxShadow =
+    tone === 'green'
+      ? theme.liquidGlass.greenShadow
+      : tone === 'gold'
+        ? theme.liquidGlass.goldShadow
+        : tone === 'blue'
+          ? theme.liquidGlass.blueShadow
+          : variant === 'dock'
+            ? theme.tabBar.dockShadow
+            : variant === 'hero'
+              ? theme.liquidGlass.heroShadow
+              : variant === 'pill'
+                ? theme.liquidGlass.pillShadow
+                : theme.liquidGlass.cardShadow;
 
-  const baseFill = isGreen
-    ? theme.liquidGlass.greenFill
-    : variant === 'dock'
-      ? theme.tabBar.dockFill
-      : variant === 'pill'
-        ? theme.liquidGlass.pillFill
-        : theme.liquidGlass.cardFill;
+  const baseFill =
+    tone === 'green'
+      ? theme.liquidGlass.greenFill
+      : tone === 'gold'
+        ? theme.liquidGlass.goldFill
+        : tone === 'blue'
+          ? theme.liquidGlass.blueFill
+          : variant === 'dock'
+            ? theme.tabBar.dockFill
+            : variant === 'pill'
+              ? theme.liquidGlass.pillFill
+              : theme.liquidGlass.cardFill;
 
-  const sideRim = isGreen ? theme.liquidGlass.greenSideRimColor : theme.liquidGlass.sideRimColor;
-  const bottomRim = isGreen ? theme.liquidGlass.greenBottomRimColor : theme.liquidGlass.bottomRimColor;
+  const sideRim =
+    tone === 'green'
+      ? theme.liquidGlass.greenSideRimColor
+      : tone === 'gold'
+        ? theme.liquidGlass.goldSideRimColor
+        : tone === 'blue'
+          ? theme.liquidGlass.blueSideRimColor
+          : theme.liquidGlass.sideRimColor;
+
+  const bottomRim =
+    tone === 'green'
+      ? theme.liquidGlass.greenBottomRimColor
+      : tone === 'gold'
+        ? theme.liquidGlass.goldBottomRimColor
+        : tone === 'blue'
+          ? theme.liquidGlass.blueBottomRimColor
+          : theme.liquidGlass.bottomRimColor;
 
   return (
     <View

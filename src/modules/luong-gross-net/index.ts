@@ -10,6 +10,7 @@ export const luongGrossNet: ModuleDefinition = {
   title: 'modules.luong-gross-net.title',
   summary: 'modules.luong-gross-net.summary',
   icon: { ios: 'banknote', android: 'payments' },
+  tone: 'green',
   trades: ['lam-ca'],
   status: 'available',
   Screen: LuongGrossNetScreen,

@@ -384,12 +384,11 @@ function Compare({ result, type }: { result: KhuyenMaiResult; type: DiscountType
   const profitColor = result.isLoss ? theme.colors.negative : theme.colors.tealText;
 
   return (
-    <GlassCard testID="khuyen-mai-compare">
-      <View style={{ paddingVertical: theme.space.md, gap: theme.space.sm }}>
+    <LiquidGlassView variant="hero" tone="gold" testID="khuyen-mai-compare" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.sm }}>
         <View style={styles.row}>
           <View style={styles.labelCell} />
           <Text style={[header, { color: theme.colors.textSecondary }]}>{t('modules.khuyen-mai.compare.before')}</Text>
-          <Text style={[header, { color: theme.colors.link }]}>{t('modules.khuyen-mai.compare.after')}</Text>
+          <Text style={[header, { color: theme.colors.goldText }]}>{t('modules.khuyen-mai.compare.after')}</Text>
         </View>
         <View style={styles.row}>
           <Text style={label}>{t(bundle ? 'modules.khuyen-mai.compare.orderRevenue' : 'modules.khuyen-mai.compare.price')}</Text>
@@ -409,8 +408,7 @@ function Compare({ result, type }: { result: KhuyenMaiResult; type: DiscountType
           <Text testID="khuyen-mai-margin-before" style={before}>{margin(result.marginBeforePercent)}</Text>
           <Text testID="khuyen-mai-margin-after" style={after}>{margin(result.marginAfterPercent)}</Text>
         </View>
-      </View>
-    </GlassCard>
+    </LiquidGlassView>
   );
 }
 

@@ -345,7 +345,7 @@ function Prices({ result, hasResult, texts, bottomInset, saved, onSave, onShare,
       testID="gia-handmade-result"
       accessibilityLiveRegion="polite"
       style={{
-        backgroundColor: theme.colors.primarySurface,
+        backgroundColor: theme.colors.goldSurface,
         borderTopLeftRadius: theme.radius.resultPanelTop,
         borderTopRightRadius: theme.radius.resultPanelTop,
         borderTopWidth: theme.liquidGlass.rimWidth,

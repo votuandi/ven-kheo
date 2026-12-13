@@ -72,12 +72,12 @@ export function DetailView({
         </View>
       </LiquidGlassView>
 
-      <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
+      <LiquidGlassView variant="hero" tone="gold" contentStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
         <Text testID="heo-dat-detail-name" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
           {bank.name}
         </Text>
-        <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
-        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.tealText }]}>
+        <Text style={[theme.type.resultLabel, { color: theme.colors.goldText }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
+        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.goldText }]}>
           {formatMoney(balance)}
         </Text>
         <View style={[styles.metaRow, { gap: theme.space.lg, marginTop: theme.space.xs }]}>
@@ -96,7 +96,7 @@ export function DetailView({
         </View>
       </LiquidGlassView>
 
-      <Button testID="heo-dat-detail-deposit" label={t('modules.heo-dat.actions.deposit')} onPress={onDeposit} />
+      <Button testID="heo-dat-detail-deposit" tone="gold" label={t('modules.heo-dat.actions.deposit')} onPress={onDeposit} />
 
       <View style={{ gap: theme.space.sm }}>
         <GroupLabel>{t('modules.heo-dat.detail.auditTitle', { count: deposits.length })}</GroupLabel>

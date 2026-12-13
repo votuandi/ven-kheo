@@ -132,7 +132,7 @@ export function DashboardView({
         style={[
           styles.heroCard,
           {
-            backgroundColor: theme.colors.primarySurface,
+            backgroundColor: theme.colors.greenSurface,
             borderRadius: theme.radius.card,
             borderWidth: theme.liquidGlass.rimWidth,
             borderTopColor: theme.liquidGlass.rimColor,

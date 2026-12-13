@@ -58,6 +58,21 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
     const tileTestId = `${comingSoon ? 'explore-tile' : testIDPrefix}-${module.id}`;
     const accessibilityLabel = `${t(module.title)}. ${comingSoon ? t('home.comingSoon') : t(module.summary)}`;
     const isFour = columns === 4;
+    const tone = module.tone ?? 'blue';
+    const badgeBg = comingSoon
+      ? theme.colors.goldTint
+      : tone === 'green'
+        ? theme.colors.freshAccentTint
+        : tone === 'gold'
+          ? theme.colors.goldTint
+          : theme.colors.primaryTint;
+    const iconColor = comingSoon
+      ? theme.colors.goldText
+      : tone === 'green'
+        ? theme.colors.tealText
+        : tone === 'gold'
+          ? theme.colors.goldText
+          : theme.colors.primaryDeep;
 
     return (
       <Pressable
@@ -89,7 +104,7 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
             style={[
               isFour ? styles.iconBadgeSm : styles.iconBadge,
               {
-                backgroundColor: comingSoon ? theme.colors.goldTint : theme.colors.primaryTint,
+                backgroundColor: badgeBg,
                 borderColor: theme.liquidGlass.sideRimColor,
                 borderWidth: StyleSheet.hairlineWidth,
                 borderRadius: isFour ? theme.radius.button : theme.radius.tile,
@@ -99,7 +114,7 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
             <ModuleIcon
               icon={module.icon}
               size={isFour ? 19 : 22}
-              color={comingSoon ? theme.colors.goldText : theme.colors.primaryDeep}
+              color={iconColor}
             />
           </View>
 

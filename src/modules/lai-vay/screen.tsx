@@ -388,7 +388,7 @@ function ResultBlock({ form, view, compare, bottomInset, saved, onSave, onToggle
       style={[
         styles.resultPanel,
         {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.goldSurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,

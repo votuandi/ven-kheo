@@ -342,7 +342,7 @@ function Result({ result, state, hasResult, bottomInset, saved, onSave, onShare 
       style={[
         styles.panel,
         {
-          backgroundColor: theme.colors.primarySurface,
+          backgroundColor: theme.colors.goldSurface,
           borderTopLeftRadius: theme.radius.resultPanelTop,
           borderTopRightRadius: theme.radius.resultPanelTop,
           borderTopWidth: theme.liquidGlass.rimWidth,
