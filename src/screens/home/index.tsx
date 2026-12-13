@@ -1,7 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AdSlot } from '@/components/ad-slot';
 import { GroupLabel } from '@/components/group-label';
@@ -26,23 +34,28 @@ import { useTheme } from '@/theme';
 import { BentoGrid } from './bento-grid';
 import { CategoryBar, type CategoryFilter } from './category-bar';
 import { FeeBanner } from './fee-banner';
-import { HeroSlider } from './hero-slider';
+import { getHeroHeight, HeroSlider } from './hero-slider';
 import { QuickPiggySheet } from './quick-piggy-sheet';
 import { RecentList } from './recent-list';
 
 const RECENT_LIMIT = 3;
 const LAYER3_OVERLAP = 28;
 const LAYER3_RADIUS = 34;
+const CATEGORY_BAR_HEIGHT = 58;
+const LAYER3_CAP_HEIGHT = 22;
 
 /**
- * Trang chủ Vén Khéo 3 lớp Liquid Glass:
- * - Layer 1: Slider hero full-width chiếm ~65% chiều cao màn hình (Chào hỏi, Dashboard chi tiêu, Heo đất nhanh)
- * - Layer 2: Dải phân loại category đặt đè (absolute) lên vùng dưới Layer 1 với nền kính mờ
- * - Layer 3: Khối bo góc trên nổi phủ lên mép dưới Layer 1, chứa các thẻ Bento Grid trong suốt nổi khối kiểu iOS 27
+ * Trang chủ Vén Khéo 3 lớp Clear Liquid Glass:
+ * - Layer 1: Slider hero full-width chiếm ~65% chiều cao màn hình
+ * - Layer 2: Dải nút Category nổi trên vùng dưới Layer 1; khi cuộn lên tới đỉnh màn hình sẽ dừng lại,
+ *   không cuộn qua khỏi Category buttons — cuộn tiếp chỉ cuộn nội dung trong Layer 3
+ * - Layer 3: Khối bo góc trên đồng tông Hero 1 chứa Bento Grid 3–4 thẻ/hàng trong suốt nổi khối
  */
 export function Home() {
   const theme = useTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const { modules, analytics, preferences, notices, now } = useServices();
   const trades = useTradeSelection();
   const sellerProfile = useSellerProfile();
@@ -56,6 +69,37 @@ export function Home() {
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(null);
   const [piggySheetOpen, setPiggySheetOpen] = useState(false);
+
+  const topSafe = Math.max(insets.top, theme.space.md);
+  const heroHeight = getHeroHeight(windowHeight);
+  const initialCategoryTop = heroHeight - LAYER3_OVERLAP - CATEGORY_BAR_HEIGHT - 4;
+  const pinnedCategoryTop = topSafe + 2;
+  const pinThreshold = Math.max(initialCategoryTop - pinnedCategoryTop, 1);
+
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  // Thanh Category trượt theo Hero cho tới khi chạm đỉnh rồi dừng hẳn tại đó.
+  const stickyCategoryStyle = useAnimatedStyle(() => {
+    const top = Math.max(pinnedCategoryTop, initialCategoryTop - scrollY.value);
+    return {
+      transform: [{ translateY: top }],
+    };
+  });
+
+  // Khi cuộn chạm ngưỡng dừng, hiện phần nền + mép bo trên cố định để Layer 3 cuộn gọn bên dưới Category buttons.
+  const pinnedMaskStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      scrollY.value,
+      [Math.max(pinThreshold - 16, 0), pinThreshold],
+      [0, 1],
+      Extrapolation.CLAMP,
+    ),
+  }));
 
   const { yours, explore } = homeSections(modules, trades);
   const filteredModules = useMemo(() => {
@@ -112,30 +156,26 @@ export function Home() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-      <ScrollView
+    <View style={[styles.root, { backgroundColor: theme.colors.freshStart }]}>
+      <Animated.ScrollView
         testID="home-scroll"
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={onScroll}
         contentContainerStyle={{ paddingBottom: theme.space.xxl * 4 }}
       >
-        {/* LAYER 1 (Hero full-width ~65% màn) + LAYER 2 (Category mờ đè absolute lên vùng dưới Layer 1) */}
-        <View style={styles.heroStage}>
-          <HeroSlider
-            userName={sellerProfile?.name ?? ''}
-            expenseBook={expenseBook}
-            piggyBook={piggyBook}
-            now={now()}
-            onOpenExpense={() => router.push({ pathname: '/module/[id]', params: { id: EXPENSE_MODULE_ID } })}
-            onOpenPiggy={() => router.push({ pathname: '/module/[id]', params: { id: PIGGY_MODULE_ID } })}
-            onQuickDeposit={() => setPiggySheetOpen(true)}
-          />
+        {/* LAYER 1: Hero full-width ~65% màn hình */}
+        <HeroSlider
+          userName={sellerProfile?.name ?? ''}
+          expenseBook={expenseBook}
+          piggyBook={piggyBook}
+          now={now()}
+          onOpenExpense={() => router.push({ pathname: '/module/[id]', params: { id: EXPENSE_MODULE_ID } })}
+          onOpenPiggy={() => router.push({ pathname: '/module/[id]', params: { id: PIGGY_MODULE_ID } })}
+          onQuickDeposit={() => setPiggySheetOpen(true)}
+        />
 
-          <View style={[styles.categoryOverlay, { bottom: LAYER3_OVERLAP + 6 }]}>
-            <CategoryBar selected={selectedCategory} onSelect={setSelectedCategory} />
-          </View>
-        </View>
-
-        {/* LAYER 3: Khối bo góc trên chứa Bento Grid với nền ánh màu mềm giúp thẻ Liquid Glass trong suốt nổi khối */}
+        {/* LAYER 3: Khối bo góc trên đồng tông Hero 1 chứa Bento Grid 3–4 thẻ/hàng */}
         <View
           testID="home-layer-3"
           style={[
@@ -158,9 +198,10 @@ export function Home() {
                 borderLeftWidth: StyleSheet.hairlineWidth,
                 borderRightWidth: StyleSheet.hairlineWidth,
                 borderColor: theme.liquidGlass.rimColor,
-                backgroundColor: theme.liquidGlass.sheetFill,
+                backgroundColor: theme.colors.freshStart,
                 paddingTop: theme.space.sm,
                 paddingBottom: theme.space.xl,
+                minHeight: Math.max(windowHeight - (pinnedCategoryTop + CATEGORY_BAR_HEIGHT), 480),
               },
             ]}
           >
@@ -184,7 +225,6 @@ export function Home() {
               style={[styles.orb, styles.orbBottomRight, { backgroundColor: theme.colors.canvasOrbGold }]}
             />
 
-            {/* Thanh kéo mảnh gợi ý mặt kính bo góc trên */}
             <View style={styles.handleWrap}>
               <View style={[styles.handle, { backgroundColor: theme.colors.primaryTint }]} />
             </View>
@@ -234,7 +274,48 @@ export function Home() {
             </View>
           </View>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      {/* Lớp nền + mép bo trên cố định khi đã cuộn chạm đỉnh: giữ Category buttons đứng yên, chỉ Layer 3 cuộn bên dưới */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.pinnedMask,
+          {
+            height: pinnedCategoryTop + CATEGORY_BAR_HEIGHT + LAYER3_CAP_HEIGHT + 4,
+            backgroundColor: theme.colors.freshStart,
+          },
+          pinnedMaskStyle,
+        ]}
+      >
+        <View style={{ height: pinnedCategoryTop + CATEGORY_BAR_HEIGHT + 4 }} />
+        <View
+          style={[
+            styles.pinnedCap,
+            {
+              height: LAYER3_CAP_HEIGHT,
+              borderTopLeftRadius: LAYER3_RADIUS,
+              borderTopRightRadius: LAYER3_RADIUS,
+              borderTopWidth: theme.liquidGlass.rimWidth,
+              borderLeftWidth: StyleSheet.hairlineWidth,
+              borderRightWidth: StyleSheet.hairlineWidth,
+              borderColor: theme.liquidGlass.rimColor,
+              backgroundColor: theme.colors.freshStart,
+              boxShadow: theme.liquidGlass.sheetShadow,
+            },
+          ]}
+        >
+          <View style={[styles.handle, { backgroundColor: theme.colors.primaryTint }]} />
+        </View>
+      </Animated.View>
+
+      {/* LAYER 2: Category buttons dừng ở đỉnh màn hình khi cuộn tới */}
+      <Animated.View
+        pointerEvents="box-none"
+        style={[styles.stickyCategoryOverlay, stickyCategoryStyle]}
+      >
+        <CategoryBar selected={selectedCategory} onSelect={setSelectedCategory} />
+      </Animated.View>
 
       {piggySheetOpen ? (
         <QuickPiggySheet
@@ -250,12 +331,24 @@ export function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  heroStage: { position: 'relative' },
-  categoryOverlay: {
+  pinnedMask: {
     position: 'absolute',
+    top: 0,
     left: 0,
     right: 0,
-    zIndex: 15,
+    zIndex: 30,
+  },
+  pinnedCap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  stickyCategoryOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 35,
   },
   layer3Outer: {
     zIndex: 20,
@@ -278,7 +371,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: 999,
   },
-  orbTopRight: { width: 250, height: 250, top: -30, right: -70 },
-  orbMidLeft: { width: 260, height: 260, top: 210, left: -90 },
-  orbBottomRight: { width: 240, height: 240, bottom: 80, right: -60 },
+  orbTopRight: { width: 260, height: 260, top: -30, right: -70 },
+  orbMidLeft: { width: 270, height: 270, top: 210, left: -90 },
+  orbBottomRight: { width: 250, height: 250, bottom: 80, right: -60 },
 });

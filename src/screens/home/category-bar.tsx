@@ -1,3 +1,5 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
@@ -23,9 +25,8 @@ type Props = {
 };
 
 /**
- * Layer 2 — Các nút phân loại trong suốt nổi khối phong cách Clear Liquid Glass iOS 27,
- * nổi trực tiếp trên Layer 1 (không có dải nền mờ bọc phía sau).
- * Mặc định không chọn nhóm nào (hiện tất cả); chạm lại nhóm đang chọn để bỏ lọc.
+ * Layer 2 — Các nút phân loại Clear Liquid Glass nổi khối luôn ghim trên cùng khi cuộn.
+ * Không có nút "Tất cả"; trạng thái đang chọn vẫn trong suốt dạng kính mờ và đổi màu viền nổi bật.
  */
 export function CategoryBar({ selected, onSelect }: Props) {
   const theme = useTheme();
@@ -60,25 +61,55 @@ export function CategoryBar({ selected, onSelect }: Props) {
               {active ? (
                 <View
                   style={[
-                    styles.chipInner,
+                    styles.selectedOuter,
                     {
                       borderRadius: theme.radius.pill,
-                      backgroundColor: theme.colors.primary,
-                      borderColor: theme.liquidGlass.rimColor,
-                      borderWidth: 1.5,
-                      minHeight: theme.size.touchMin - 2,
-                      paddingHorizontal: theme.space.md + 4,
-                      gap: theme.space.xs + 2,
-                      boxShadow: theme.elevation.raised,
+                      boxShadow: theme.liquidGlass.pillSelectedShadow,
                     },
                   ]}
                 >
-                  <SymbolView
-                    name={{ ios: meta.ios, android: meta.android }}
-                    size={15}
-                    tintColor={theme.colors.onPrimary}
-                  />
-                  <Text style={[theme.type.badge, { color: theme.colors.onPrimary }]}>{label}</Text>
+                  <View
+                    style={[
+                      styles.selectedClip,
+                      {
+                        borderRadius: theme.radius.pill,
+                        backgroundColor: theme.liquidGlass.pillSelectedFill,
+                        borderColor: theme.liquidGlass.pillSelectedBorder,
+                        borderWidth: 1.75,
+                      },
+                    ]}
+                  >
+                    <BlurView
+                      intensity={theme.liquidGlass.blurPill}
+                      tint="light"
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <LinearGradient
+                      colors={[...theme.liquidGlass.sheenColors]}
+                      locations={[0, 0.45, 1]}
+                      start={{ x: 0.1, y: 0 }}
+                      end={{ x: 0.9, y: 1 }}
+                      pointerEvents="none"
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <View
+                      style={[
+                        styles.chipInner,
+                        {
+                          minHeight: theme.size.touchMin - 2,
+                          paddingHorizontal: theme.space.md + 4,
+                          gap: theme.space.xs + 2,
+                        },
+                      ]}
+                    >
+                      <SymbolView
+                        name={{ ios: meta.ios, android: meta.android }}
+                        size={15}
+                        tintColor={theme.colors.primaryDeep}
+                      />
+                      <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{label}</Text>
+                    </View>
+                  </View>
                 </View>
               ) : (
                 <LiquidGlassView
@@ -109,6 +140,12 @@ export function CategoryBar({ selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
+  selectedOuter: {
+    overflow: 'visible',
+  },
+  selectedClip: {
+    overflow: 'hidden',
+  },
   chipInner: {
     flexDirection: 'row',
     alignItems: 'center',

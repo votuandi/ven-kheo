@@ -1,4 +1,3 @@
-import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -7,29 +6,38 @@ import { t } from '@/core/i18n';
 import type { ModuleDefinition } from '@/core/module-registry';
 import { useTheme } from '@/theme';
 
-type BentoRow =
-  | { kind: 'wide'; item: ModuleDefinition }
-  | { kind: 'pair'; left: ModuleDefinition; right?: ModuleDefinition };
+type BentoRow = {
+  columns: 2 | 3 | 4;
+  items: readonly ModuleDefinition[];
+};
 
 /**
- * Chia danh sách module thành bố cục Bento Grid bất đối xứng cân mắt:
- * [Thẻ rộng 2 cột] -> [Cặp 2 thẻ vuông] -> [Cặp 2 thẻ vuông] -> lặp lại.
- * Mọi thẻ (kể cả thẻ đầu) đều dùng chung chất liệu Clear Liquid Glass trong suốt nổi khối đồng nhất.
+ * Chia danh sách module thành Bento Grid dày gọn 3–4 thẻ mỗi hàng xen kẽ hàng 2 thẻ:
+ * [3 thẻ] -> [4 thẻ] -> [2 thẻ lớn] -> lặp lại, tự cân bằng phần dư cuối danh sách.
  */
 export function buildBentoRows(items: readonly ModuleDefinition[]): BentoRow[] {
   const rows: BentoRow[] = [];
+  const pattern: (2 | 3 | 4)[] = [3, 4, 2, 3];
   let i = 0;
-  let blockIndex = 0;
+  let step = 0;
+
   while (i < items.length) {
     const remaining = items.length - i;
-    if (remaining === 1 || blockIndex % 3 === 0) {
-      rows.push({ kind: 'wide', item: items[i] as ModuleDefinition });
-      i += 1;
+    let take: 2 | 3 | 4;
+
+    if (remaining <= 4) {
+      take = remaining <= 2 ? 2 : (remaining as 3 | 4);
+    } else if (remaining === 5) {
+      take = 3;
+    } else if (remaining === 6) {
+      take = 3;
     } else {
-      rows.push({ kind: 'pair', left: items[i] as ModuleDefinition, right: items[i + 1] });
-      i += 2;
+      take = pattern[step % pattern.length] as 2 | 3 | 4;
     }
-    blockIndex += 1;
+
+    rows.push({ columns: take, items: items.slice(i, i + take) });
+    i += take;
+    step += 1;
   }
   return rows;
 }
@@ -44,10 +52,12 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
   const theme = useTheme();
   const rows = buildBentoRows(items);
 
-  const renderTile = (module: ModuleDefinition, wide: boolean) => {
+  const renderTile = (module: ModuleDefinition, columns: 2 | 3 | 4) => {
     const comingSoon = module.status === 'coming-soon';
     const tileTestId = `${comingSoon ? 'explore-tile' : testIDPrefix}-${module.id}`;
     const accessibilityLabel = `${t(module.title)}. ${comingSoon ? t('home.comingSoon') : t(module.summary)}`;
+    const compact = columns >= 3;
+    const ultraCompact = columns === 4;
 
     return (
       <Pressable
@@ -57,42 +67,43 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
         accessibilityLabel={accessibilityLabel}
         onPress={() => onOpen(module)}
         style={({ pressed }) => [
-          wide ? styles.wideOuter : styles.halfOuter,
-          pressed ? { opacity: 0.88, transform: [{ scale: 0.98 }] } : null,
+          styles.cell,
+          pressed ? { opacity: 0.86, transform: [{ scale: 0.96 }] } : null,
         ]}
       >
         <LiquidGlassView
           variant="card"
-          radius={theme.radius.card + 4}
+          radius={ultraCompact ? theme.radius.tile + 4 : theme.radius.card + 2}
           style={comingSoon ? { opacity: 0.8 } : undefined}
           contentStyle={[
-            wide ? styles.wideGlassContent : styles.halfGlassContent,
+            compact ? styles.compactContent : styles.wideContent,
             {
-              padding: theme.space.cardX + 3,
-              gap: theme.space.sm + 2,
-              minHeight: wide ? 88 : 126,
+              paddingHorizontal: ultraCompact ? theme.space.xs + 2 : compact ? theme.space.sm + 2 : theme.space.cardX + 2,
+              paddingVertical: ultraCompact ? theme.space.sm + 4 : compact ? theme.space.md : theme.space.cardX + 2,
+              gap: ultraCompact ? theme.space.xs + 2 : theme.space.sm,
+              minHeight: ultraCompact ? 96 : compact ? 108 : 116,
             },
           ]}
         >
-          <View style={wide ? styles.wideIconRow : styles.halfTopRow}>
+          <View style={compact ? styles.compactIconRow : styles.wideTopRow}>
             <View
               style={[
-                styles.iconBadge,
+                ultraCompact ? styles.iconBadgeSm : styles.iconBadge,
                 {
                   backgroundColor: comingSoon ? theme.colors.goldTint : theme.colors.primaryTint,
                   borderColor: theme.liquidGlass.rimColor,
-                  borderWidth: 1,
-                  borderRadius: theme.radius.tile,
+                  borderWidth: 1.25,
+                  borderRadius: ultraCompact ? theme.radius.button : theme.radius.tile,
                 },
               ]}
             >
               <ModuleIcon
                 icon={module.icon}
-                size={22}
+                size={ultraCompact ? 19 : 22}
                 color={comingSoon ? theme.colors.goldText : theme.colors.primaryDeep}
               />
             </View>
-            {comingSoon ? (
+            {comingSoon && !compact ? (
               <View
                 style={[
                   styles.soonBadge,
@@ -104,57 +115,63 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
             ) : null}
           </View>
 
-          <View style={{ flex: wide ? 1 : undefined, gap: theme.space.xxs }}>
-            <Text numberOfLines={1} style={[theme.type.tileTitle, { color: theme.colors.text }]}>
-              {t(module.title)}
-            </Text>
+          <View style={compact ? styles.compactTextWrap : { gap: theme.space.xxs }}>
             <Text
-              numberOfLines={2}
+              numberOfLines={compact ? 2 : 1}
               style={[
-                theme.type.tileSummary,
-                { color: comingSoon ? theme.colors.goldText : theme.colors.textSecondary },
+                ultraCompact ? theme.type.tabLabel : compact ? theme.type.badge : theme.type.tileTitle,
+                {
+                  color: theme.colors.text,
+                  textAlign: compact ? 'center' : 'left',
+                },
               ]}
             >
-              {comingSoon ? t('home.comingSoon') : t(module.summary)}
+              {t(module.title)}
             </Text>
+            {!compact ? (
+              <Text
+                numberOfLines={2}
+                style={[
+                  theme.type.tileSummary,
+                  { color: comingSoon ? theme.colors.goldText : theme.colors.textSecondary },
+                ]}
+              >
+                {comingSoon ? t('home.comingSoon') : t(module.summary)}
+              </Text>
+            ) : comingSoon ? (
+              <Text numberOfLines={1} style={[theme.type.tabLabel, { color: theme.colors.goldText, textAlign: 'center' }]}>
+                {t('home.comingSoon')}
+              </Text>
+            ) : null}
           </View>
-
-          {wide && !comingSoon ? (
-            <SymbolView
-              name={{ ios: 'chevron.right', android: 'chevron_right' }}
-              size={16}
-              tintColor={theme.colors.textSecondary}
-            />
-          ) : null}
         </LiquidGlassView>
       </Pressable>
     );
   };
 
   return (
-    <View style={{ gap: theme.space.cardGap + 2 }} testID="home-bento-grid">
-      {rows.map((row) =>
-        row.kind === 'wide' ? (
-          renderTile(row.item, true)
-        ) : (
-          <View key={row.left.id} style={[styles.pairRow, { gap: theme.space.cardGap + 2 }]}>
-            {renderTile(row.left, false)}
-            {row.right ? renderTile(row.right, false) : <View style={styles.halfOuter} />}
-          </View>
-        ),
-      )}
+    <View style={{ gap: theme.space.cardGap }} testID="home-bento-grid">
+      {rows.map((row) => (
+        <View
+          key={row.items.map((item) => item.id).join('-')}
+          style={[styles.row, { gap: row.columns === 4 ? theme.space.sm : theme.space.cardGap }]}
+        >
+          {row.items.map((item) => renderTile(item, row.columns))}
+        </View>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wideOuter: { width: '100%' },
-  halfOuter: { flex: 1 },
-  pairRow: { flexDirection: 'row' },
-  wideGlassContent: { flexDirection: 'row', alignItems: 'center' },
-  halfGlassContent: { justifyContent: 'space-between' },
-  wideIconRow: { flexDirection: 'row', alignItems: 'center' },
-  halfTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconBadge: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row' },
+  cell: { flex: 1 },
+  wideContent: { justifyContent: 'space-between' },
+  compactContent: { alignItems: 'center', justifyContent: 'center' },
+  wideTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  compactIconRow: { alignItems: 'center', justifyContent: 'center' },
+  compactTextWrap: { alignItems: 'center', gap: 2 },
+  iconBadge: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  iconBadgeSm: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
   soonBadge: { paddingHorizontal: 8, paddingVertical: 3 },
 });

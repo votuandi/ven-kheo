@@ -30,7 +30,11 @@ const HERO_CHI_TIEU = require('../../../assets/mascots/hero-chi-tieu.jpg');
 const HERO_HEO_DAT = require('../../../assets/mascots/hero-heo-dat.jpg');
 
 /** Khoảng trống cuối Layer 1 để Layer 2 (Category overlay) và viền bo trên Layer 3 không che nội dung. */
-export const HERO_BOTTOM_OVERLAY_RESERVE = 112;
+export const HERO_BOTTOM_OVERLAY_RESERVE = 116;
+
+export function getHeroHeight(windowHeight: number): number {
+  return Math.min(Math.max(Math.round(windowHeight * 0.65), 490), 620);
+}
 
 type Props = {
   userName: string;
@@ -64,7 +68,7 @@ export function HeroSlider({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const slideWidth = Math.max(windowWidth, 320);
-  const heroHeight = Math.min(Math.max(Math.round(windowHeight * 0.65), 490), 620);
+  const heroHeight = getHeroHeight(windowHeight);
   const topInset = Math.max(insets.top, theme.space.md) + theme.space.sm;
 
   const expenseSummary = useMemo(

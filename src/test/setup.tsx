@@ -48,3 +48,17 @@ jest.mock('react-native-svg', () => {
   const Stub = ({ children, ...props }: { children?: React.ReactNode }) => <View {...props}>{children}</View>;
   return { __esModule: true, default: Stub, Svg: Stub, Circle: Stub, G: Stub, Path: Stub, Rect: Stub };
 });
+
+jest.mock('react-native-reanimated', () => {
+  const { ScrollView, View } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    __esModule: true,
+    default: { View, ScrollView },
+    Extrapolation: { CLAMP: 'clamp' },
+    interpolate: (_value: number, _input: number[], output: number[]) => output[0] ?? 0,
+    useSharedValue: <T,>(initial: T) => ({ value: initial }),
+    useAnimatedStyle: (factory: () => object) => factory(),
+    useAnimatedScrollHandler: () => undefined,
+    withSpring: <T,>(value: T) => value,
+  };
+});
