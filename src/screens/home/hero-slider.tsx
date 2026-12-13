@@ -1,7 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import {
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -11,15 +10,6 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -31,11 +21,8 @@ import { savingsTotal } from '@/modules/heo-dat/calc';
 import type { PiggyBook } from '@/modules/heo-dat/schema';
 import { useTheme } from '@/theme';
 
+import { ExpenseSauStage, HelloMascotStage, PiggyShoeStage } from './hero-mascots';
 import { MiniDonutChart, type DonutSlice } from './mini-donut-chart';
-
-const HERO_HELLO = require('../../../assets/mascots/hero-hello.jpg');
-const HERO_CHI_TIEU = require('../../../assets/mascots/hero-chi-tieu.jpg');
-const HERO_HEO_DAT = require('../../../assets/mascots/hero-heo-dat.jpg');
 
 /** Khoảng trống cuối Layer 1 để Layer 2 (Category overlay) và viền bo trên Layer 3 không che nội dung. */
 export const HERO_BOTTOM_OVERLAY_RESERVE = 116;
@@ -55,10 +42,10 @@ type Props = {
 };
 
 /**
- * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình đồng nhất bố cục:
- * 1) Hello: Shoe (cầm xu) & Sâu (cầm máy tính) full-layer
- * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ (donut, xu hướng cột, nhóm chi) + Sâu lớn ở dưới; chạm mở module
- * 3) Heo đất: Shoe bỏ tiền vào heo đất full-layer đồng bố cục Hero 1; chạm mở bỏ ống heo nhanh
+ * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình có hoạt cảnh độc lập:
+ * 1) Hello: Shoe tung nhẹ đồng xu vàng & Sâu nhấn máy tính độc lập trên nền đồi cỏ tĩnh
+ * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
+ * 3) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
  */
 export function HeroSlider({
   userName,
@@ -79,69 +66,6 @@ export function HeroSlider({
   const heroHeight = getHeroHeight(windowHeight);
   const topInset = Math.max(insets.top, theme.space.md) + theme.space.sm;
   const fullArtHeight = Math.round(slideWidth * (4 / 3));
-  const reducedMotion = useReducedMotion();
-
-  // Chuyển động nhẹ sinh động trên UI thread cho Shoe & Sâu ở cả 3 màn hình hero.
-  const helloBob = useSharedValue(0);
-  const sauFloat = useSharedValue(0);
-  const sauTilt = useSharedValue(0);
-  const piggyBounce = useSharedValue(0);
-
-  useEffect(() => {
-    if (reducedMotion) {
-      helloBob.value = 0;
-      sauFloat.value = 0;
-      sauTilt.value = 0;
-      piggyBounce.value = 0;
-      return;
-    }
-
-    const smooth = Easing.inOut(Easing.sin);
-    helloBob.value = withRepeat(
-      withSequence(
-        withTiming(-7, { duration: 1500, easing: smooth }),
-        withTiming(0, { duration: 1500, easing: smooth }),
-      ),
-      -1,
-      false,
-    );
-    sauFloat.value = withRepeat(
-      withSequence(
-        withTiming(-9, { duration: 1300, easing: smooth }),
-        withTiming(0, { duration: 1300, easing: smooth }),
-      ),
-      -1,
-      false,
-    );
-    sauTilt.value = withRepeat(
-      withSequence(
-        withTiming(-2.6, { duration: 1100, easing: smooth }),
-        withTiming(2.6, { duration: 1100, easing: smooth }),
-      ),
-      -1,
-      true,
-    );
-    piggyBounce.value = withRepeat(
-      withSequence(
-        withTiming(-8, { duration: 1200, easing: smooth }),
-        withTiming(0, { duration: 1200, easing: smooth }),
-      ),
-      -1,
-      false,
-    );
-  }, [helloBob, piggyBounce, reducedMotion, sauFloat, sauTilt]);
-
-  const helloMascotStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: helloBob.value }, { scale: 1 + (-helloBob.value / 7) * 0.014 }],
-  }));
-
-  const sauMascotStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: sauFloat.value }, { rotate: `${sauTilt.value}deg` }],
-  }));
-
-  const piggyMascotStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: piggyBounce.value }, { rotate: `${(piggyBounce.value / -8) * 1.4 - 0.7}deg` }],
-  }));
 
   const expenseSummary = useMemo(
     () =>
@@ -199,7 +123,7 @@ export function HeroSlider({
         onMomentumScrollEnd={handleScrollEnd}
         testID="home-hero-pager"
       >
-        {/* SLIDE 1: HELLO + SHOE (CẦM XU) & SÂU (CẦM MÁY TÍNH) FULL-BLEED */}
+        {/* SLIDE 1: HELLO — SHOE & SÂU HOẠT ĐỘNG ĐỘC LẬP TRÊN NỀN ĐỒI CỎ TĨNH */}
         <View testID="hero-slide-hello" style={{ width: slideWidth, height: heroHeight }}>
           <LinearGradient
             colors={[...theme.gradients.helloHero]}
@@ -207,21 +131,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: 'absolute',
-                  bottom: 24,
-                  left: 0,
-                  width: slideWidth,
-                  height: fullArtHeight,
-                },
-                helloMascotStyle,
-              ]}
-            >
-              <Image source={HERO_HELLO} resizeMode="contain" style={styles.fullArtImg} />
-            </Animated.View>
+            <HelloMascotStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} />
             <View
               style={{
                 paddingHorizontal: theme.space.screenX,
@@ -239,7 +149,7 @@ export function HeroSlider({
           </LinearGradient>
         </View>
 
-        {/* SLIDE 2: CHI TIÊU THÁNG NÀY CỦA BẠN (3 BIỂU ĐỒ + SÂU LỚN Ở DƯỚI, CHẠM MỞ QUẢN LÝ CHI TIÊU) */}
+        {/* SLIDE 2: CHI TIÊU THÁNG NÀY CỦA BẠN — 3 BIỂU ĐỒ + SÂU NHẤN MÁY TÍNH */}
         <Pressable
           testID="hero-slide-chi-tieu"
           accessibilityRole="button"
@@ -253,13 +163,7 @@ export function HeroSlider({
             end={{ x: 1, y: 1 }}
             style={styles.heroInner}
           >
-            {/* Sâu lớn đặt sát vùng dưới tương đương vị trí mèo ở Hero 1 */}
-            <Animated.View
-              pointerEvents="none"
-              style={[styles.sauStage, { bottom: HERO_BOTTOM_OVERLAY_RESERVE - 12 }, sauMascotStyle]}
-            >
-              <Image source={HERO_CHI_TIEU} resizeMode="contain" style={styles.sauLargeArt} />
-            </Animated.View>
+            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} />
 
             <View
               style={{
@@ -285,9 +189,7 @@ export function HeroSlider({
                 </LiquidGlassView>
               </View>
 
-              {/* Dashboard 3 biểu đồ: Donut + Xu hướng cột + Tỷ trọng nhóm chi */}
               <View style={[styles.chartsGrid, { gap: theme.space.sm }]}>
-                {/* Chart 1: Pie / Donut */}
                 <LiquidGlassView
                   variant="card"
                   radius={theme.radius.card}
@@ -304,7 +206,6 @@ export function HeroSlider({
                   />
                 </LiquidGlassView>
 
-                {/* Chart 2: Biểu đồ cột xu hướng 6 kỳ */}
                 <LiquidGlassView
                   variant="card"
                   radius={theme.radius.card}
@@ -340,7 +241,6 @@ export function HeroSlider({
                 </LiquidGlassView>
               </View>
 
-              {/* Chart 3: Thanh tỷ trọng các nhóm chi chính (nằm gọn phía trái, nhường chỗ cho Sâu bên phải/dưới) */}
               <LiquidGlassView
                 variant="card"
                 radius={theme.radius.card}
@@ -384,7 +284,7 @@ export function HeroSlider({
           </LinearGradient>
         </Pressable>
 
-        {/* SLIDE 3: HEO ĐẤT FULL-LAYER ĐỒNG BỐ CỤC HERO 1, CHẠM ĐỂ BỎ ỐNG HEO */}
+        {/* SLIDE 3: HEO ĐẤT — SHOE TUNG XU VÀO HEO ĐẤT LÀM HEO NẢY VUI */}
         <Pressable
           testID="hero-slide-heo-dat"
           accessibilityRole="button"
@@ -398,21 +298,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <Animated.View
-              pointerEvents="none"
-              style={[
-                {
-                  position: 'absolute',
-                  bottom: 24,
-                  left: 0,
-                  width: slideWidth,
-                  height: fullArtHeight,
-                },
-                piggyMascotStyle,
-              ]}
-            >
-              <Image source={HERO_HEO_DAT} resizeMode="contain" style={styles.fullArtImg} />
-            </Animated.View>
+            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} />
 
             <View
               style={{
@@ -497,7 +383,6 @@ export function HeroSlider({
 const styles = StyleSheet.create({
   container: { width: '100%', position: 'relative' },
   heroInner: { flex: 1 },
-  fullArtImg: { width: '100%', height: '100%' },
   expenseTitleRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
   chartsGrid: { flexDirection: 'row', alignItems: 'stretch' },
   chartCardHalf: { flex: 1 },
@@ -506,8 +391,6 @@ const styles = StyleSheet.create({
   trendTrack: { height: 48, width: '100%', alignItems: 'center', justifyContent: 'flex-end' },
   catBarLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   catTrack: { height: 5, width: '100%', borderRadius: 999, overflow: 'hidden' },
-  sauStage: { position: 'absolute', right: 6, width: 176, height: 176, alignItems: 'center', justifyContent: 'flex-end' },
-  sauLargeArt: { width: 176, height: 176, borderRadius: 32 },
   piggyMetaRow: { flexDirection: 'row', alignItems: 'center' },
   piggyStatPill: { flexDirection: 'row', alignItems: 'center' },
   paginationOverlay: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 10 },
