@@ -3,10 +3,11 @@
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { GroupLabel } from '@/components/group-label';
 import { LiquidGlassView } from '@/components/liquid-glass';
 import { ModuleBackdrop } from '@/components/module-backdrop';
@@ -301,12 +302,11 @@ function RoomEditor({ state, onChange }: { state: RoomState; onChange: (update: 
             <Text style={[theme.type.body, { color: theme.colors.text }]}>{t('modules.chu-tro.skip')}</Text>
             <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chu-tro.skipCaption')}</Text>
           </View>
-          <Switch
+          <LiquidGlassSwitch
             testID="chu-tro-skip"
             accessibilityLabel={t('modules.chu-tro.skip')}
             value={entry.skipped}
             onValueChange={(skipped) => onChange((prev) => ({ ...prev, skipped }))}
-            trackColor={{ true: theme.colors.primary }}
           />
         </View>
       </GlassCard>

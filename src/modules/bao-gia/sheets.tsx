@@ -1,9 +1,10 @@
 // Ba tấm trượt của màn Báo giá: chọn khách, bảng giá của tôi, sửa một hạng mục.
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { GroupLabel } from '@/components/group-label';
 import { LiquidGlassView } from '@/components/liquid-glass';
 import { MoneyInputRow } from '@/components/money-input-row';
@@ -254,13 +255,11 @@ function LineForm({ line, inPriceList, onDone, onRemove }: Omit<LineSheetProps, 
               <Text style={[theme.type.body, { color: theme.colors.text }]}>{t('modules.bao-gia.line.updateList')}</Text>
               <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.bao-gia.line.updateListCaption')}</Text>
             </View>
-            <Switch
+            <LiquidGlassSwitch
               testID="bao-gia-line-update-list"
               accessibilityLabel={t('modules.bao-gia.line.updateList')}
               value={updateList}
               onValueChange={setUpdateList}
-              trackColor={{ false: theme.colors.divider, true: theme.colors.primary }}
-              thumbColor={theme.colors.onPrimary}
             />
           </View>
         ) : null}

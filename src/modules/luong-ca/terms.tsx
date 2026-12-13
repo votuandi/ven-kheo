@@ -1,5 +1,5 @@
 // Lương và hệ số của Lương ca (US-20): thiết lập lần đầu, và sửa từ tháng đang xem trở đi (AC 4).
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 

@@ -1,11 +1,12 @@
 // Thiết lập dãy trọ một lần (US-17): giá điện nước, khoản cố định, danh sách phòng, lịch nhắc chốt số.
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { GroupLabel } from '@/components/group-label';
 import { LiquidGlassView } from '@/components/liquid-glass';
 import { ModuleBackdrop } from '@/components/module-backdrop';
@@ -220,12 +221,11 @@ export function SetupView({ onDone }: { onDone: () => void }) {
         <GlassCard separated>
           <View style={rowStyle}>
             <Text style={[theme.type.body, styles.grow, { color: theme.colors.text }]}>{t('modules.chu-tro.setup.reminder')}</Text>
-            <Switch
+            <LiquidGlassSwitch
               testID="chu-tro-reminder"
               accessibilityLabel={t('modules.chu-tro.setup.reminder')}
               value={setup.reminder !== null}
               onValueChange={toggleReminder}
-              trackColor={{ true: theme.colors.primary }}
             />
           </View>
           {setup.reminder ? (

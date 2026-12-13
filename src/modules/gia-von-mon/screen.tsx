@@ -1,12 +1,13 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { MaterialSheet, type MaterialSheetFollowUp } from '@/components/material-sheet';
 import { ModuleBackdrop } from '@/components/module-backdrop';
 import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
@@ -217,13 +218,11 @@ export function GiaVonMonScreen({ recordId }: ModuleScreenProps) {
         <GlassCard separated testID="gia-von-mon-channel">
           <View style={[styles.row, { minHeight: theme.size.rowMinHeight, gap: theme.space.md }]}>
             <Text style={[theme.type.body, styles.root, { color: theme.colors.text }]}>{t('modules.gia-von-mon.fields.channel')}</Text>
-            <Switch
+            <LiquidGlassSwitch
               testID="gia-von-mon-channel-switch"
               accessibilityLabel={t('modules.gia-von-mon.fields.channel')}
               value={state.channel}
               onValueChange={(channel) => setState((prev) => ({ ...prev, channel }))}
-              trackColor={{ false: theme.colors.divider, true: theme.colors.primary }}
-              thumbColor={theme.colors.onPrimary}
             />
           </View>
           {state.channel ? row('commission', { unit: '%' }) : null}

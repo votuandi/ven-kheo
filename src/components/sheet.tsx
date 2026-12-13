@@ -1,3 +1,5 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,8 +17,8 @@ type Props = {
 };
 
 /**
- * Tấm trượt từ đáy màn cho thao tác ngắn (đặt tên, chọn thao tác trên bản ghi). Không dùng hộp thoại giữa
- * màn; bàn phím đẩy tấm lên để ô nhập luôn thấy được.
+ * Tấm trượt Liquid Glass từ đáy màn cho thao tác ngắn (đặt tên, chọn thao tác trên bản ghi).
+ * Bàn phím đẩy tấm lên để ô nhập luôn thấy được.
  */
 export function Sheet({ visible, onClose, title, children, testID }: Props) {
   const theme = useTheme();
@@ -38,18 +40,41 @@ export function Sheet({ visible, onClose, title, children, testID }: Props) {
           style={[
             styles.panel,
             {
-              backgroundColor: theme.colors.background,
+              backgroundColor: theme.liquidGlass.sheetFill,
               borderTopLeftRadius: theme.radius.resultPanelTop,
               borderTopRightRadius: theme.radius.resultPanelTop,
+              borderTopWidth: theme.liquidGlass.rimWidth,
+              borderLeftWidth: StyleSheet.hairlineWidth,
+              borderRightWidth: StyleSheet.hairlineWidth,
+              borderTopColor: theme.liquidGlass.rimColor,
+              borderLeftColor: theme.liquidGlass.sideRimColor,
+              borderRightColor: theme.liquidGlass.sideRimColor,
               paddingHorizontal: theme.space.screenX,
               paddingTop: theme.space.sm,
               paddingBottom: Math.max(theme.space.xl, insets.bottom + theme.space.md),
               gap: theme.space.md,
-              boxShadow: theme.elevation.raised,
+              boxShadow: theme.liquidGlass.sheetShadow,
             },
           ]}
         >
-          <View style={[styles.grabber, { backgroundColor: theme.colors.divider, borderRadius: theme.radius.pill }]} />
+          {Platform.OS === 'ios' ? (
+            <BlurView intensity={theme.liquidGlass.blurHero} tint="light" style={StyleSheet.absoluteFill} />
+          ) : null}
+          <LinearGradient
+            colors={[...theme.gradients.canvas]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, styles.tintLayer]}
+          />
+          <LinearGradient
+            colors={[...theme.liquidGlass.topReflectColors]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            pointerEvents="none"
+            style={styles.topReflect}
+          />
+          <View style={[styles.grabber, { backgroundColor: theme.colors.primaryTint, borderRadius: theme.radius.pill }]} />
           <Text accessibilityRole="header" numberOfLines={2} style={[theme.type.screenTitle, { color: theme.colors.text }]}>
             {title}
           </Text>
@@ -62,6 +87,8 @@ export function Sheet({ visible, onClose, title, children, testID }: Props) {
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  panel: { marginTop: 'auto' },
-  grabber: { alignSelf: 'center', width: 36, height: 5 },
+  panel: { marginTop: 'auto', overflow: 'hidden', position: 'relative' },
+  tintLayer: { opacity: 0.72 },
+  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 22 },
+  grabber: { alignSelf: 'center', width: 38, height: 5 },
 });

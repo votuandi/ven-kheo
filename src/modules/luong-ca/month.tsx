@@ -1,6 +1,6 @@
 // Màn tháng của Lương ca (mockup 20): lịch tháng tô màu theo ca, chạm một ngày để chấm, dải lương dự kiến ở đáy.
 // Mọi thay đổi lưu ngay vào sổ chấm ca.
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useState } from 'react';

@@ -1,9 +1,10 @@
 // Tấm thêm hoặc sửa một người ở của Chia tiền trọ: tên, số ngày ở, số phần khi chia theo tỷ lệ, đứng tên phòng.
 import { useState } from 'react';
-import { StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t } from '@/core/i18n';
@@ -125,12 +126,11 @@ function PersonForm({
             <Text style={[theme.type.body, { color: theme.colors.text }]}>{t('modules.chia-tien-tro.person.holder')}</Text>
             <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chia-tien-tro.person.holderCaption')}</Text>
           </View>
-          <Switch
+          <LiquidGlassSwitch
             testID="chia-tien-tro-person-holder"
             accessibilityLabel={t('modules.chia-tien-tro.person.holder')}
             value={holder}
             onValueChange={setHolder}
-            trackColor={{ true: theme.colors.primary }}
           />
         </View>
       </GlassCard>

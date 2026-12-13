@@ -1,6 +1,6 @@
 // Màn chính Quản lý chi tiêu: chuyển đổi giữa danh sách Khoản chi (lọc nhóm/tag, thêm/sửa/xóa)
 // và Dashboard thống kê, so sánh, đối chiếu (ngày, tuần, tháng, quý, năm).
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

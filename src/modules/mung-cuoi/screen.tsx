@@ -1,6 +1,6 @@
 // Màn Sổ mừng cưới (US-27): hai tab Đã nhận và Đã đi, tổng ở đầu mỗi tab, tìm theo tên, nhập liên tiếp ở đáy màn;
 // mở một người thấy cả khoản đã nhận và đã đi qua các sự kiện.
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';

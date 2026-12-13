@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassSwitch } from '@/components/liquid-glass-switch';
 import { GroupLabel } from '@/components/group-label';
 import { ModuleIcon } from '@/components/module-icon';
 import { ANALYTICS_CONSENT_KEY, analyticsAllowed } from '@/core/analytics';
@@ -227,13 +228,11 @@ export function Settings() {
             title={t('settings.analytics')}
             hint={t('settings.analyticsHint')}
             trailing={
-              <Switch
+              <LiquidGlassSwitch
                 testID="settings-analytics"
                 accessibilityLabel={t('settings.analytics')}
                 value={analyticsOn}
                 onValueChange={(on) => preferences.set(ANALYTICS_CONSENT_KEY, on)}
-                trackColor={{ false: theme.colors.divider, true: theme.colors.primary }}
-                thumbColor={theme.colors.onPrimary}
               />
             }
           />

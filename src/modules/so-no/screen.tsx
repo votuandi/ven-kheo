@@ -1,6 +1,6 @@
 // Màn Sổ nợ (US-26): tổng đang nợ, danh sách người xếp theo số tiền, ghi nợ, ghi trả, nhắc nợ; mở một người
 // thấy lịch sử ghi và xóa dòng có hoàn tác.
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
