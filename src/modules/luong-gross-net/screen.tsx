@@ -23,7 +23,7 @@ import { useTheme } from '@/theme';
 
 import type { SalaryBreakdown } from './calc';
 import { computeLuong, draftOf, effectiveDateOf, fromRecordInputs, toRecordInputs, withOneMoreDependant } from './record';
-import { directions, EMPTY_STATE, MAX_DEPENDANTS, MODULE_ID, type Direction, type LuongState } from './schema';
+import { directions, EMPTY_STATE, insuranceModes, MAX_DEPENDANTS, MODULE_ID, type Direction, type InsuranceMode, type LuongState } from './schema';
 import { luongShare } from './share';
 
 const COPY = 'modules.luong-gross-net';
@@ -123,6 +123,36 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
             </Text>
             <StepButton testID="luong-gross-net-dependants-plus" label={t(`${COPY}.fields.moreDependants`)} sign="+" disabled={state.dependants >= MAX_DEPENDANTS} onPress={() => setDependants(state.dependants + 1)} />
           </View>
+          <View style={{ paddingVertical: theme.space.sm, gap: theme.space.xs }}>
+            <Text style={[theme.type.body, { color: theme.colors.text }]}>{t(`${COPY}.fields.insuranceMode`)}</Text>
+            <SegmentedControl
+              testID="luong-gross-net-insurance-mode"
+              accessibilityLabel={t(`${COPY}.fields.insuranceMode`)}
+              accent="green"
+              values={insuranceModes.map((m) => t(`${COPY}.insuranceModes.${m}`))}
+              selectedIndex={insuranceModes.indexOf(state.insuranceMode ?? 'full')}
+              onChange={(event) => {
+                const next: InsuranceMode | undefined = insuranceModes[event.nativeEvent.selectedSegmentIndex];
+                if (next) setState((prev) => ({ ...prev, insuranceMode: next }));
+              }}
+              style={{ minHeight: theme.size.touchMin }}
+            />
+            {state.insuranceMode === 'minimum' ? (
+              <Text testID="luong-gross-net-insurance-min-hint" style={[theme.type.caption, muted]}>
+                {t(`${COPY}.fields.insuranceMinHint`, { amount: formatMoney(params.minimumInsuranceBase) })}
+              </Text>
+            ) : null}
+          </View>
+          {state.insuranceMode === 'custom' ? (
+            <MoneyInputRow
+              testID="luong-gross-net-insurance-base"
+              label={t(`${COPY}.fields.insuranceBase`)}
+              caption={t(`${COPY}.fields.insuranceBaseHint`, { min: formatMoney(params.minimumInsuranceBase) })}
+              value={state.insuranceBase ?? ''}
+              onChangeText={(insuranceBase) => setState((prev) => ({ ...prev, insuranceBase }))}
+              placeholder={t(`${COPY}.fields.placeholder`)}
+            />
+          ) : null}
         </GlassCard>
         {result ? (
           <>
@@ -132,7 +162,13 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
               <Line
                 testID="luong-gross-net-insurance"
                 label={t(`${COPY}.lines.insurance`)}
-                caption={result.insuranceCapped ? t(`${COPY}.lines.insuranceCapped`) : t(`${COPY}.lines.insuranceRate`, { rate: formatPercent(result.insuranceRate) })}
+                caption={
+                  (state.insuranceMode ?? 'full') !== 'full'
+                    ? t(`${COPY}.lines.insuranceOnBase`, { amount: formatMoney(result.insuranceBase) })
+                    : result.insuranceCapped
+                      ? t(`${COPY}.lines.insuranceCapped`)
+                      : t(`${COPY}.lines.insuranceRate`, { rate: formatPercent(result.insuranceRate) })
+                }
                 value={formatSignedMoney(-result.insurance)}
               />
               <Line testID="luong-gross-net-before-tax" label={t(`${COPY}.lines.beforeTax`)} value={formatMoney(result.incomeBeforeTax)} />

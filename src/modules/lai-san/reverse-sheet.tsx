@@ -64,18 +64,14 @@ function ReverseForm({ costs, onUse, onClose }: { costs: LaiSanCosts; onUse: (pr
   return (
     <View style={{ gap: theme.space.lg }}>
       <Text style={[theme.type.body, { color: theme.colors.textSecondary }]}>{t('modules.lai-san.reverse.intro')}</Text>
-      <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
-        <SegmentedControl
-          testID="reverse-mode"
-          accessibilityLabel={t('modules.lai-san.reverse.modePicker')}
-          values={MODES.map((m) => t(m === 'margin' ? 'modules.lai-san.reverse.byMargin' : 'modules.lai-san.reverse.byProfit'))}
-          selectedIndex={MODES.indexOf(mode)}
-          onChange={(event) => setMode(MODES[event.nativeEvent.selectedSegmentIndex] ?? 'margin')}
-          tintColor={theme.colors.onPrimary}
-          appearance="light"
-          style={{ minHeight: theme.size.touchMin }}
-        />
-      </LiquidGlassView>
+      <SegmentedControl
+        testID="reverse-mode"
+        accessibilityLabel={t('modules.lai-san.reverse.modePicker')}
+        values={MODES.map((m) => t(m === 'margin' ? 'modules.lai-san.reverse.byMargin' : 'modules.lai-san.reverse.byProfit'))}
+        selectedIndex={MODES.indexOf(mode)}
+        onChange={(event) => setMode(MODES[event.nativeEvent.selectedSegmentIndex] ?? 'margin')}
+        style={{ minHeight: theme.size.touchMin }}
+      />
       {mode === 'margin' ? (
         <View style={{ gap: theme.space.sm }}>
           <MarginInput value={marginText} onChangeText={setMarginText} />

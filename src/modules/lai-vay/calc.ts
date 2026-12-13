@@ -14,7 +14,17 @@ const MAX_SOLVED_RATE = 1000;
 const MAX_ITERATIONS = 300;
 
 export type LoanInput =
-  | { kind: 'flat' | 'reducing'; principal: number; months: number; monthlyRate: number; fees: number }
+  | {
+      kind: 'flat' | 'reducing';
+      principal: number;
+      months: number;
+      monthlyRate: number;
+      fees: number;
+      /** Số tháng cuối áp dụng lãi thả nổi (tùy chọn, 0..months). */
+      floatingMonths?: number;
+      /** Lãi suất tháng dự kiến ở giai đoạn thả nổi (tỷ lệ thập phân). */
+      floatingMonthlyRate?: number;
+    }
   | { kind: 'payment'; principal: number; months: number; payment: number; fees: number };
 
 export type LoanError =
@@ -33,7 +43,11 @@ export type LoanError =
   /** Tổng tiền trả ít hơn tiền vay. */
   | 'paymentTooLow'
   /** Lãi thực vượt mức giải được. */
-  | 'tooHigh';
+  | 'tooHigh'
+  /** Thời gian thả nổi không hợp lệ hoặc vượt quá kỳ hạn. */
+  | 'floatingMonths'
+  /** Lãi thả nổi dự kiến âm hoặc từ 100% mỗi tháng. */
+  | 'floatingRate';
 
 export type ScheduleRow = {
   month: number;
@@ -133,10 +147,20 @@ function effective(monthlyRate: number): EffectiveRate {
   };
 }
 
-function flatSchedule(principal: number, months: number, monthlyRate: number): ScheduleRow[] {
-  const totalInterest = Math.round(principal * monthlyRate * months);
+function flatSchedule(
+  principal: number,
+  months: number,
+  monthlyRate: number,
+  floatingMonths = 0,
+  floatingMonthlyRate = monthlyRate,
+): ScheduleRow[] {
+  const fixedMonths = months - floatingMonths;
+  const fixedInterest = Math.round(principal * monthlyRate * fixedMonths);
+  const floatInterest = Math.round(principal * floatingMonthlyRate * floatingMonths);
   const principals = split(principal, months);
-  const interests = split(totalInterest, months);
+  const fixedInterests = fixedMonths > 0 ? split(fixedInterest, fixedMonths) : [];
+  const floatInterests = floatingMonths > 0 ? split(floatInterest, floatingMonths) : [];
+  const interests = [...fixedInterests, ...floatInterests];
   let balance = principal;
   return principals.map((p, i) => {
     const interest = interests[i] ?? 0;
@@ -145,10 +169,18 @@ function flatSchedule(principal: number, months: number, monthlyRate: number): S
   });
 }
 
-function reducingSchedule(principal: number, months: number, monthlyRate: number): ScheduleRow[] {
+function reducingSchedule(
+  principal: number,
+  months: number,
+  monthlyRate: number,
+  floatingMonths = 0,
+  floatingMonthlyRate = monthlyRate,
+): ScheduleRow[] {
+  const fixedMonths = months - floatingMonths;
   let balance = principal;
   return split(principal, months).map((p, i) => {
-    const interest = Math.round(balance * monthlyRate);
+    const rate = i < fixedMonths ? monthlyRate : floatingMonthlyRate;
+    const interest = Math.round(balance * rate);
     balance -= p;
     return { month: i + 1, payment: p + interest, principal: p, interest, balance };
   });
@@ -173,8 +205,15 @@ export function calcLoan(input: LoanInput): LoanOutcome {
   if (!Number.isInteger(months) || months < 1 || months > MAX_MONTHS) return fail('months');
   if (input.kind === 'payment') {
     if (!isMoney(input.payment) || input.payment <= 0 || !isMoney(input.payment * months)) return fail('payment');
-  } else if (!Number.isFinite(input.monthlyRate) || input.monthlyRate < 0 || input.monthlyRate >= 1) {
-    return fail('rate');
+  } else {
+    if (!Number.isFinite(input.monthlyRate) || input.monthlyRate < 0 || input.monthlyRate >= 1) return fail('rate');
+    if (input.floatingMonths !== undefined) {
+      if (!Number.isInteger(input.floatingMonths) || input.floatingMonths < 0 || input.floatingMonths > months) return fail('floatingMonths');
+    }
+    if (input.floatingMonths && input.floatingMonths > 0) {
+      const fr = input.floatingMonthlyRate;
+      if (fr === undefined || !Number.isFinite(fr) || fr < 0 || fr >= 1) return fail('floatingRate');
+    }
   }
   if (!isMoney(fees) || fees < 0 || fees >= principal) return fail('fees');
   if (input.kind !== 'payment' && principal < months) return fail('principalTooSmall');
@@ -188,7 +227,12 @@ export function calcLoan(input: LoanInput): LoanOutcome {
     beforeRate = solveMonthlyRate(principal, payments);
     schedule = beforeRate === null ? [] : paymentSchedule(principal, months, input.payment, beforeRate);
   } else {
-    schedule = input.kind === 'flat' ? flatSchedule(principal, months, input.monthlyRate) : reducingSchedule(principal, months, input.monthlyRate);
+    const fm = input.floatingMonths ?? 0;
+    const fr = fm > 0 ? (input.floatingMonthlyRate ?? input.monthlyRate) : input.monthlyRate;
+    schedule =
+      input.kind === 'flat'
+        ? flatSchedule(principal, months, input.monthlyRate, fm, fr)
+        : reducingSchedule(principal, months, input.monthlyRate, fm, fr);
     payments = schedule.map((row) => row.payment);
     beforeRate = solveMonthlyRate(principal, payments);
   }

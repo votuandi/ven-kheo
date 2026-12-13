@@ -5,6 +5,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -134,15 +135,21 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
             emphasis="primary"
             placeholder={t(`${COPY}.fields.placeholder`)}
           />
-          <MoneyInputRow
-            testID="lai-vay-months"
-            kind="quantity"
-            label={t(`${COPY}.fields.months`)}
-            unit={t(`${COPY}.fields.monthsUnit`)}
-            value={form.months}
-            onChangeText={(months) => update({ months })}
-            placeholder={t(`${COPY}.fields.placeholder`)}
-          />
+          <View style={{ paddingBottom: theme.space.xs }}>
+            <MoneyInputRow
+              testID="lai-vay-months"
+              kind="quantity"
+              label={t(`${COPY}.fields.months`)}
+              unit={t(form.termUnit === 'year' ? `${COPY}.fields.yearsUnit` : `${COPY}.fields.monthsUnit`)}
+              value={form.months}
+              onChangeText={(months) => update({ months })}
+              placeholder={t(`${COPY}.fields.placeholder`)}
+            />
+            <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+              <FilterChip testID="lai-vay-term-month" accent="green" label={t(`${COPY}.fields.unitMonth`)} selected={form.termUnit === 'month'} onPress={() => update({ termUnit: 'month' })} />
+              <FilterChip testID="lai-vay-term-year" accent="green" label={t(`${COPY}.fields.unitYear`)} selected={form.termUnit === 'year'} onPress={() => update({ termUnit: 'year' })} />
+            </View>
+          </View>
           {form.kind === 'payment' ? (
             <MoneyInputRow
               testID="lai-vay-payment"
@@ -153,16 +160,22 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
               placeholder={t(`${COPY}.fields.placeholder`)}
             />
           ) : (
-            <MoneyInputRow
-              testID="lai-vay-rate"
-              kind="percent"
-              label={t(`${COPY}.fields.rate`)}
-              caption={t(reducing ? `${COPY}.fields.rateReducingHint` : `${COPY}.fields.rateFlatHint`)}
-              unit={t(`${COPY}.fields.rateUnit`)}
-              value={form.rate}
-              onChangeText={(rate) => update({ rate })}
-              placeholder={t(`${COPY}.fields.placeholder`)}
-            />
+            <View style={{ paddingBottom: theme.space.xs }}>
+              <MoneyInputRow
+                testID="lai-vay-rate"
+                kind="percent"
+                label={t(`${COPY}.fields.rate`)}
+                caption={t(reducing ? `${COPY}.fields.rateReducingHint` : `${COPY}.fields.rateFlatHint`)}
+                unit={t(form.rateUnit === 'year' ? `${COPY}.fields.rateAnnualUnit` : `${COPY}.fields.rateUnit`)}
+                value={form.rate}
+                onChangeText={(rate) => update({ rate })}
+                placeholder={t(`${COPY}.fields.placeholder`)}
+              />
+              <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+                <FilterChip testID="lai-vay-rate-month" accent="gold" label={t(`${COPY}.fields.unitPercentMonth`)} selected={form.rateUnit === 'month'} onPress={() => update({ rateUnit: 'month' })} />
+                <FilterChip testID="lai-vay-rate-year" accent="gold" label={t(`${COPY}.fields.unitPercentYear`)} selected={form.rateUnit === 'year'} onPress={() => update({ rateUnit: 'year' })} />
+              </View>
+            </View>
           )}
           <MoneyInputRow
             testID="lai-vay-fees"
@@ -173,6 +186,39 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
             placeholder={t(`${COPY}.fields.placeholder`)}
           />
         </GlassCard>
+        {form.kind !== 'payment' ? (
+          <>
+            <GroupLabel style={{ marginTop: theme.space.xs }}>{t(`${COPY}.fields.floatingGroup`)}</GroupLabel>
+            <GlassCard separated testID="lai-vay-floating">
+              <View style={{ paddingBottom: theme.space.xs }}>
+                <MoneyInputRow
+                  testID="lai-vay-floating-term"
+                  kind="quantity"
+                  label={t(`${COPY}.fields.floatingTerm`)}
+                  caption={t(`${COPY}.fields.floatingTermHint`)}
+                  unit={t(form.floatingTermUnit === 'year' ? `${COPY}.fields.yearsUnit` : `${COPY}.fields.monthsUnit`)}
+                  value={form.floatingTerm}
+                  onChangeText={(floatingTerm) => update({ floatingTerm })}
+                  placeholder={t(`${COPY}.fields.placeholder`)}
+                />
+                <View style={[styles.row, { gap: theme.space.xs, paddingBottom: theme.space.xs }]}>
+                  <FilterChip testID="lai-vay-floating-month" accent="green" label={t(`${COPY}.fields.unitMonth`)} selected={form.floatingTermUnit === 'month'} onPress={() => update({ floatingTermUnit: 'month' })} />
+                  <FilterChip testID="lai-vay-floating-year" accent="green" label={t(`${COPY}.fields.unitYear`)} selected={form.floatingTermUnit === 'year'} onPress={() => update({ floatingTermUnit: 'year' })} />
+                </View>
+              </View>
+              <MoneyInputRow
+                testID="lai-vay-floating-rate"
+                kind="percent"
+                label={t(`${COPY}.fields.floatingRate`)}
+                caption={t(`${COPY}.fields.floatingRateHint`)}
+                unit={t(form.rateUnit === 'year' ? `${COPY}.fields.rateAnnualUnit` : `${COPY}.fields.rateUnit`)}
+                value={form.floatingRate}
+                onChangeText={(floatingRate) => update({ floatingRate })}
+                placeholder={t(`${COPY}.fields.placeholder`)}
+              />
+            </GlassCard>
+          </>
+        ) : null}
         {'ok' in view && !view.ok ? (
           <LiquidGlassView
             variant="card"
