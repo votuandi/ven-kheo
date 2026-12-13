@@ -72,12 +72,12 @@ export function DetailView({
         </View>
       </LiquidGlassView>
 
-      <LiquidGlassView variant="hero" contentStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
+      <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
         <Text testID="heo-dat-detail-name" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
           {bank.name}
         </Text>
-        <Text style={[theme.type.resultLabel, { color: theme.colors.textSecondary }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
-        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.primaryDeep }]}>
+        <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
+        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.tealText }]}>
           {formatMoney(balance)}
         </Text>
         <View style={[styles.metaRow, { gap: theme.space.lg, marginTop: theme.space.xs }]}>

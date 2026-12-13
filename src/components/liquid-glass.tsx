@@ -6,10 +6,12 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { useTheme } from '@/theme';
 
 export type LiquidGlassVariant = 'card' | 'pill' | 'dock' | 'hero';
+export type LiquidGlassTone = 'clear' | 'green';
 
 type Props = {
   children: ReactNode;
   variant?: LiquidGlassVariant;
+  tone?: LiquidGlassTone;
   radius?: number;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
@@ -18,17 +20,18 @@ type Props = {
 
 /**
  * Bề mặt Liquid Glass nổi khối 3D có hướng ánh sáng (tham khảo luna-calendar):
- * viền mảnh 1px sáng ở cạnh trên, mờ nhẹ hai bên, tối nhẹ cạnh đáy kết hợp dải phản chiếu cong phía trên
- * và bóng đổ mềm tạo chiều sâu mà không cần viền dày.
+ * viền mảnh 1px sáng ở cạnh trên, mờ nhẹ hai bên, tối nhẹ cạnh đáy kết hợp ánh phản chiếu đỉnh
+ * và bóng đổ mềm tạo chiều sâu tự nhiên.
  */
-export function LiquidGlassView({ children, variant = 'card', radius, style, contentStyle, testID }: Props) {
+export function LiquidGlassView({ children, variant = 'card', tone = 'clear', radius, style, contentStyle, testID }: Props) {
   const theme = useTheme();
+  const isGreen = tone === 'green';
   const resolvedRadius =
     radius ??
     (variant === 'dock' || variant === 'pill'
       ? theme.radius.pill
       : variant === 'hero'
-        ? theme.radius.resultPanelTop
+        ? theme.radius.card
         : theme.radius.card);
 
   const blurIntensity =
@@ -40,8 +43,9 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
           ? theme.liquidGlass.blurPill
           : theme.liquidGlass.blurCard;
 
-  const boxShadow =
-    variant === 'dock'
+  const boxShadow = isGreen
+    ? theme.liquidGlass.greenShadow
+    : variant === 'dock'
       ? theme.tabBar.dockShadow
       : variant === 'hero'
         ? theme.liquidGlass.heroShadow
@@ -49,12 +53,16 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
           ? theme.liquidGlass.pillShadow
           : theme.liquidGlass.cardShadow;
 
-  const baseFill =
-    variant === 'dock'
+  const baseFill = isGreen
+    ? theme.liquidGlass.greenFill
+    : variant === 'dock'
       ? theme.tabBar.dockFill
       : variant === 'pill'
         ? theme.liquidGlass.pillFill
         : theme.liquidGlass.cardFill;
+
+  const sideRim = isGreen ? theme.liquidGlass.greenSideRimColor : theme.liquidGlass.sideRimColor;
+  const bottomRim = isGreen ? theme.liquidGlass.greenBottomRimColor : theme.liquidGlass.bottomRimColor;
 
   return (
     <View
@@ -76,9 +84,9 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
             backgroundColor: baseFill,
             borderWidth: theme.liquidGlass.rimWidth,
             borderTopColor: theme.liquidGlass.rimColor,
-            borderLeftColor: theme.liquidGlass.sideRimColor,
-            borderRightColor: theme.liquidGlass.sideRimColor,
-            borderBottomColor: theme.liquidGlass.bottomRimColor,
+            borderLeftColor: sideRim,
+            borderRightColor: sideRim,
+            borderBottomColor: bottomRim,
           },
         ]}
       >
@@ -87,19 +95,15 @@ export function LiquidGlassView({ children, variant = 'card', radius, style, con
         ) : null}
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
-          locations={[0, 0.48, 1]}
-          start={{ x: 0.1, y: 0 }}
-          end={{ x: 0.9, y: 1 }}
-          pointerEvents="none"
-          style={StyleSheet.absoluteFill}
-        />
-        {/* Dải phản chiếu ánh sáng cong trên đỉnh bề mặt kính kiểu luna-calendar */}
-        <LinearGradient
-          colors={[...theme.liquidGlass.topReflectColors]}
+          locations={[0, 0.45, 1]}
           start={{ x: 0.5, y: 0 }}
           end={{ x: 0.5, y: 1 }}
           pointerEvents="none"
-          style={styles.topReflect}
+          style={StyleSheet.absoluteFill}
+        />
+        <View
+          pointerEvents="none"
+          style={[styles.topReflect, { backgroundColor: theme.liquidGlass.rimColor }]}
         />
         <View style={[styles.content, contentStyle]}>{children}</View>
       </View>
@@ -113,9 +117,10 @@ const styles = StyleSheet.create({
   topReflect: {
     position: 'absolute',
     top: 0,
-    left: 0,
-    right: 0,
-    height: 18,
+    left: 16,
+    right: 16,
+    height: 1,
+    opacity: 0.7,
   },
   content: { position: 'relative' },
 });

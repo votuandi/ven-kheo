@@ -1,7 +1,6 @@
 // Màn chính Quản lý chi tiêu: chuyển đổi giữa danh sách Khoản chi (lọc nhóm/tag, thêm/sửa/xóa)
 // và Dashboard thống kê, so sánh, đối chiếu (ngày, tuần, tháng, quý, năm).
 import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +8,7 @@ import { Button } from '@/components/button';
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { ModuleBackdrop } from '@/components/module-backdrop';
 import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
@@ -202,48 +202,17 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
             subtitle={t('modules.chi-tieu.summary')}
           />
 
-          <View
-            style={[
-              styles.summaryCard,
-              {
-                backgroundColor: theme.colors.primarySurface,
-                borderRadius: theme.radius.card,
-                borderWidth: theme.liquidGlass.rimWidth,
-                borderTopColor: theme.liquidGlass.rimColor,
-                borderLeftColor: theme.liquidGlass.sideRimColor,
-                borderRightColor: theme.liquidGlass.sideRimColor,
-                borderBottomColor: theme.liquidGlass.bottomRimColor,
-                padding: theme.space.lg,
-                gap: theme.space.xs,
-                boxShadow: theme.liquidGlass.heroShadow,
-              },
-            ]}
-          >
-            <LinearGradient
-              colors={[...theme.liquidGlass.sheenColors]}
-              locations={[0, 0.45, 1]}
-              start={{ x: 0.1, y: 0 }}
-              end={{ x: 0.9, y: 1 }}
-              pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-            />
-            <LinearGradient
-              colors={[...theme.liquidGlass.topReflectColors]}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              pointerEvents="none"
-              style={styles.topReflect}
-            />
-            <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>
+          <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
+            <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>
               {t('modules.chi-tieu.list.monthTotalLabel', { month: monthSummary.label })}
             </Text>
-            <Text testID="chi-tieu-month-total" style={[theme.type.display, { color: theme.colors.onPrimary }]}>
+            <Text testID="chi-tieu-month-total" style={[theme.type.display, { color: theme.colors.tealText }]}>
               {formatMoney(monthSummary.total)}
             </Text>
-            <Text style={[theme.type.caption, { color: theme.colors.onPrimaryMuted }]}>
+            <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
               {t('modules.chi-tieu.list.monthSummary', { count: monthSummary.count })}
             </Text>
-          </View>
+          </LiquidGlassView>
 
           <View style={[styles.actionRow, { gap: theme.space.sm }]}>
             <View style={styles.grow}>

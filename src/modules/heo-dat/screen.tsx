@@ -156,11 +156,11 @@ export function HeoDatScreen(_props: ModuleScreenProps) {
             subtitle={t('modules.heo-dat.summary')}
           />
 
-          <LiquidGlassView variant="hero" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
-            <Text style={[theme.type.resultLabel, { color: theme.colors.textSecondary }]}>
+          <LiquidGlassView variant="hero" tone="green" contentStyle={{ padding: theme.space.lg, gap: theme.space.xs }}>
+            <Text style={[theme.type.resultLabel, { color: theme.colors.tealText }]}>
               {t('modules.heo-dat.overview.totalLabel')}
             </Text>
-            <Text testID="heo-dat-total" style={[theme.type.display, { color: theme.colors.primaryDeep }]}>
+            <Text testID="heo-dat-total" style={[theme.type.display, { color: theme.colors.tealText }]}>
               {formatMoney(total.total)}
             </Text>
             <Text testID="heo-dat-summary" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
