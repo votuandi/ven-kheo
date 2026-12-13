@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -58,6 +58,7 @@ export function Saved() {
   const records = useRecords();
   const gateSave = useSaveGate();
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<SavedRecord | null>(null);
   const [renaming, setRenaming] = useState<SavedRecord | null>(null);
@@ -71,12 +72,22 @@ export function Saved() {
   }, [undo]);
 
   // Bộ lọc chỉ gồm module đang có bản ghi, theo thứ tự trong sổ module (AC 7).
-  const withRecords = modules.all.filter((module) => records.some((record) => record.moduleId === module.id));
+  const withRecords = useMemo(
+    () => modules.all.filter((module) => records.some((record) => record.moduleId === module.id)),
+    [modules.all, records],
+  );
   const activeFilter = filter !== null && withRecords.some((m) => m.id === filter) ? filter : null;
-  const groups: Group[] = withRecords
-    .filter((module) => activeFilter === null || module.id === activeFilter)
-    .map((module) => ({ module, records: records.filter((r) => r.moduleId === module.id && matchesRecordName(r.name, query)) }))
-    .filter((group) => group.records.length > 0);
+  const groups: Group[] = useMemo(
+    () =>
+      withRecords
+        .filter((module) => activeFilter === null || module.id === activeFilter)
+        .map((module) => ({
+          module,
+          records: records.filter((r) => r.moduleId === module.id && matchesRecordName(r.name, deferredQuery)),
+        }))
+        .filter((group) => group.records.length > 0),
+    [activeFilter, deferredQuery, records, withRecords],
+  );
 
   const open = (record: SavedRecord) =>
     router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } });
@@ -102,7 +113,7 @@ export function Saved() {
   const fullModule = withRecords.find((module) => quotaOf(module.id)?.full);
 
   const empty = records.length === 0;
-  const firstModule = homeSections(modules, trades).yours[0];
+  const firstModule = useMemo(() => homeSections(modules, trades).yours[0], [modules, trades]);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: theme.colors.background }]}>
@@ -110,6 +121,7 @@ export function Saved() {
         testID="saved-screen"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        removeClippedSubviews={Platform.OS === 'android'}
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.lg, paddingBottom: theme.space.xxl * 3 }}
       >
         <Text accessibilityRole="header" style={[theme.type.screenTitleLarge, { color: theme.colors.text }]}>

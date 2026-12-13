@@ -1,9 +1,13 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
+
+const SHEEN_LOCATIONS = [0, 0.45, 1] as const;
+const GRADIENT_START = { x: 0.5, y: 0 } as const;
+const GRADIENT_END = { x: 0.5, y: 1 } as const;
 
 export type LiquidGlassVariant = 'card' | 'pill' | 'dock' | 'hero';
 export type LiquidGlassTone = 'clear' | 'blue' | 'green' | 'gold';
@@ -23,7 +27,15 @@ type Props = {
  * viền mảnh 1px sáng ở cạnh trên, mờ nhẹ hai bên, tối nhẹ cạnh đáy kết hợp ánh phản chiếu đỉnh
  * và bóng đổ mềm tạo chiều sâu tự nhiên.
  */
-export function LiquidGlassView({ children, variant = 'card', tone = 'clear', radius, style, contentStyle, testID }: Props) {
+export const LiquidGlassView = memo(function LiquidGlassView({
+  children,
+  variant = 'card',
+  tone = 'clear',
+  radius,
+  style,
+  contentStyle,
+  testID,
+}: Props) {
   const theme = useTheme();
   const resolvedRadius =
     radius ??
@@ -65,7 +77,9 @@ export function LiquidGlassView({ children, variant = 'card', tone = 'clear', ra
         : tone === 'blue'
           ? theme.liquidGlass.blueFill
           : variant === 'dock'
-            ? theme.tabBar.dockFill
+            ? Platform.OS === 'ios'
+              ? theme.tabBar.dockFill
+              : theme.liquidGlass.sheetFill
             : variant === 'pill'
               ? theme.liquidGlass.pillFill
               : theme.liquidGlass.cardFill;
@@ -114,14 +128,14 @@ export function LiquidGlassView({ children, variant = 'card', tone = 'clear', ra
           },
         ]}
       >
-        {Platform.OS === 'ios' || variant === 'dock' ? (
+        {Platform.OS === 'ios' ? (
           <BlurView intensity={blurIntensity} tint="light" style={StyleSheet.absoluteFill} />
         ) : null}
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
-          locations={[0, 0.45, 1]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 1 }}
+          locations={SHEEN_LOCATIONS}
+          start={GRADIENT_START}
+          end={GRADIENT_END}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
@@ -133,7 +147,7 @@ export function LiquidGlassView({ children, variant = 'card', tone = 'clear', ra
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   outer: { overflow: 'visible' },

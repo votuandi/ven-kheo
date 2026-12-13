@@ -131,7 +131,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <HelloMascotStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} />
+            <HelloMascotStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 0} />
             <View
               style={{
                 paddingHorizontal: theme.space.screenX,
@@ -163,7 +163,7 @@ export function HeroSlider({
             end={{ x: 1, y: 1 }}
             style={styles.heroInner}
           >
-            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} />
+            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} active={activeIndex === 1} />
 
             <View
               style={{
@@ -298,7 +298,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} />
+            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 2} />
 
             <View
               style={{

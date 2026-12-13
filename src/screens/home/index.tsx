@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -121,17 +121,23 @@ export function Home() {
     return [...yours, ...explore].filter((m) => m.trades.includes(selectedCategory));
   }, [explore, selectedCategory, yours]);
 
-  const openModule = (module: ModuleDefinition) => {
-    if (module.status === 'available') {
-      router.push({ pathname: '/module/[id]', params: { id: module.id } });
-      return;
-    }
-    analytics.track('module_interest', { module: module.id });
-    router.push({ pathname: '/coming-soon/[id]', params: { id: module.id } });
-  };
+  const openModule = useCallback(
+    (module: ModuleDefinition) => {
+      if (module.status === 'available') {
+        router.push({ pathname: '/module/[id]', params: { id: module.id } });
+        return;
+      }
+      analytics.track('module_interest', { module: module.id });
+      router.push({ pathname: '/coming-soon/[id]', params: { id: module.id } });
+    },
+    [analytics, router],
+  );
 
-  const openRecord = (record: SavedRecord) =>
-    router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } });
+  const openRecord = useCallback(
+    (record: SavedRecord) =>
+      router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } }),
+    [router],
+  );
 
   const handleQuickDeposit = ({ bankId, amount, note }: { bankId: string | null; amount: number; note: string }) => {
     const timestamp = now();
@@ -175,6 +181,7 @@ export function Home() {
         testID="home-scroll"
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
+        removeClippedSubviews={Platform.OS === 'android'}
         onScroll={onScroll}
         contentContainerStyle={{ paddingBottom: theme.space.xxl * 4 }}
       >
