@@ -6,6 +6,7 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import type { DriverDefaults } from '@/core/fee-table';
@@ -60,7 +61,8 @@ export function VehicleView({ vehicle, apps, defaults, usedIds, onSave, onCancel
     );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         testID="tai-xe-vehicle"
         style={styles.grow}

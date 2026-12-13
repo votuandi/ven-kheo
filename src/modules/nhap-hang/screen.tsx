@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -130,13 +133,21 @@ export function NhapHangScreen({ recordId }: ModuleScreenProps) {
   const unit = (key: 'piece' | 'cny' | 'dong' | 'kg' | 'cm' | 'perKg') => t(`modules.nhap-hang.units.${key}`);
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="sau"
+          motion="calc"
+          mood={hasResult ? 'positive' : 'default'}
+          title={t('modules.nhap-hang.title')}
+          subtitle={t('modules.nhap-hang.summary')}
+        />
         <GlassCard separated testID="nhap-hang-items">
           {state.items.map((item, index) => (
             <View key={index} testID={`nhap-hang-item-${index}`}>
@@ -338,17 +349,41 @@ function Result({ result, state, hasResult, itemName, bottomInset, saved, onSave
     <View
       testID="nhap-hang-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.resultPanel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {!hasResult ? (
         <Text testID="nhap-hang-need-inputs" style={[theme.type.bodyStrong, { color: theme.colors.onPrimary }]}>
           {t(multi && !result.allocationReady ? 'modules.nhap-hang.result.needWeights' : 'modules.nhap-hang.result.needInputs')}
@@ -433,4 +468,12 @@ const styles = StyleSheet.create({
   baseline: { alignItems: 'flex-end' },
   end: { alignItems: 'flex-end' },
   number: { fontVariant: ['tabular-nums'] },
+  resultPanel: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });

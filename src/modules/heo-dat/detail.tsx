@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { t } from '@/core/i18n';
 import { formatMoney, formatSignedMoney } from '@/core/money';
 import { useTheme } from '@/theme';
@@ -42,7 +43,7 @@ export function DetailView({
         gap: theme.space.lg,
       }}
     >
-      <View style={[styles.topRow, { gap: theme.space.sm }]}>
+      <LiquidGlassView variant="pill" contentStyle={[styles.topRow, { paddingHorizontal: theme.space.md, gap: theme.space.sm }]}>
         <Pressable
           testID="heo-dat-detail-back"
           accessibilityRole="button"
@@ -69,31 +70,31 @@ export function DetailView({
             <Text style={[theme.type.body, { color: theme.colors.negative }]}>{t('modules.heo-dat.detail.deleteBank')}</Text>
           </Pressable>
         </View>
-      </View>
+      </LiquidGlassView>
 
-      <View style={[styles.heroCard, { backgroundColor: theme.colors.primarySurface, borderRadius: theme.radius.card, padding: theme.space.lg, gap: theme.space.sm }]}>
-        <Text testID="heo-dat-detail-name" style={[theme.type.screenTitle, { color: theme.colors.onPrimary }]}>
+      <LiquidGlassView variant="hero" contentStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
+        <Text testID="heo-dat-detail-name" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
           {bank.name}
         </Text>
-        <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
-        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.onPrimary }]}>
+        <Text style={[theme.type.resultLabel, { color: theme.colors.textSecondary }]}>{t('modules.heo-dat.detail.currentBalance')}</Text>
+        <Text testID="heo-dat-detail-balance" style={[theme.type.display, { color: theme.colors.primaryDeep }]}>
           {formatMoney(balance)}
         </Text>
         <View style={[styles.metaRow, { gap: theme.space.lg, marginTop: theme.space.xs }]}>
           <View>
-            <Text style={[theme.type.caption, { color: theme.colors.onPrimaryMuted }]}>{t('modules.heo-dat.detail.initialAmount')}</Text>
-            <Text testID="heo-dat-detail-initial" style={[theme.type.moneyStrong, { color: theme.colors.onPrimary }]}>
+            <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.heo-dat.detail.initialAmount')}</Text>
+            <Text testID="heo-dat-detail-initial" style={[theme.type.moneyStrong, { color: theme.colors.text }]}>
               {formatMoney(bank.initialAmount)}
             </Text>
           </View>
           <View>
-            <Text style={[theme.type.caption, { color: theme.colors.onPrimaryMuted }]}>{t('modules.heo-dat.detail.addedTotal')}</Text>
-            <Text testID="heo-dat-detail-added" style={[theme.type.moneyStrong, { color: theme.colors.onPrimaryHighlight }]}>
+            <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.heo-dat.detail.addedTotal')}</Text>
+            <Text testID="heo-dat-detail-added" style={[theme.type.moneyStrong, { color: theme.colors.positive }]}>
               {formatSignedMoney(added)}
             </Text>
           </View>
         </View>
-      </View>
+      </LiquidGlassView>
 
       <Button testID="heo-dat-detail-deposit" label={t('modules.heo-dat.actions.deposit')} onPress={onDeposit} />
 

@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -79,13 +83,21 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
   const reducing = form.kind === 'reducing';
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.piggyStart }]}>
+      <ModuleBackdrop variant="warm" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="shoe"
+          motion="coin"
+          mood={result ? 'positive' : 'default'}
+          title={t('modules.lai-vay.title')}
+          subtitle={t('modules.lai-vay.summary')}
+        />
         {state.b ? (
           <SegmentedControl
             testID="lai-vay-slot"
@@ -161,9 +173,18 @@ export function LaiVayScreen({ recordId }: ModuleScreenProps) {
           />
         </GlassCard>
         {'ok' in view && !view.ok ? (
-          <Text testID="lai-vay-error" accessibilityRole="alert" style={[theme.type.bodyStrong, { color: theme.colors.negative, marginHorizontal: theme.space.sm }]}>
-            {t(`${COPY}.errors.${view.error}`)}
-          </Text>
+          <LiquidGlassView
+            variant="card"
+            contentStyle={{
+              backgroundColor: theme.colors.piggyCoralTint,
+              paddingHorizontal: theme.space.cardX,
+              paddingVertical: theme.space.sm,
+            }}
+          >
+            <Text testID="lai-vay-error" accessibilityRole="alert" style={[theme.type.bodyStrong, { color: theme.colors.negative }]}>
+              {t(`${COPY}.errors.${view.error}`)}
+            </Text>
+          </LiquidGlassView>
         ) : null}
         {result ? (
           <>
@@ -317,17 +338,41 @@ function ResultBlock({ form, view, compare, bottomInset, saved, onSave, onToggle
     <View
       testID="lai-vay-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.resultPanel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {result ? (
         <View style={{ gap: theme.space.xxs }}>
           <Text style={[theme.type.resultLabel, muted]}>{t(`${COPY}.result.annual`)}</Text>
@@ -402,4 +447,12 @@ const styles = StyleSheet.create({
   number: { fontVariant: ['tabular-nums'] },
   barLabel: { width: 86 },
   save: { flexBasis: 96, flexGrow: 0 },
+  resultPanel: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });

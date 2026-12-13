@@ -1,11 +1,15 @@
 // Màn Sổ mừng cưới (US-27): hai tab Đã nhận và Đã đi, tổng ở đầu mỗi tab, tìm theo tên, nhập liên tiếp ở đáy màn;
 // mở một người thấy cả khoản đã nhận và đã đi qua các sự kiện.
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
 import { datedFileName } from '@/core/backup';
 import { t } from '@/core/i18n';
@@ -102,9 +106,11 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
   };
 
   const profilePerson = profileId ? book.people.find((person) => person.id === profileId) : undefined;
+  const hasEntries = book.events.length > 0 || book.gifts.length > 0;
 
   return (
-    <View style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.grow, { backgroundColor: theme.colors.piggyStart }]}>
+      <ModuleBackdrop variant="warm" />
       {profilePerson ? (
         <ProfileView
           key={profilePerson.id}
@@ -123,18 +129,32 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
           >
-            <Pressable
-              testID="mung-cuoi-event"
-              accessibilityRole="button"
-              accessibilityLabel={event ? t('modules.mung-cuoi.eventChange', { event: eventLabel(event) }) : t('modules.mung-cuoi.eventCreate')}
-              onPress={() => setEventSheet(true)}
-              style={[styles.row, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.screenX, gap: theme.space.xs }]}
-            >
-              <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>
-                {event ? eventLabel(event) : `${t('modules.mung-cuoi.noEvent')} · ${t('modules.mung-cuoi.eventCreate')}`}
-              </Text>
-              <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>›</Text>
-            </Pressable>
+            <View style={{ paddingHorizontal: theme.space.screenX }}>
+              <ModuleMascotBanner
+                mascot="both"
+                motion="cheer"
+                mood={hasEntries ? 'positive' : 'default'}
+                title={t('modules.mung-cuoi.title')}
+                subtitle={t('modules.mung-cuoi.summary')}
+              />
+            </View>
+
+            <View style={{ paddingHorizontal: theme.space.screenX, alignItems: 'flex-start' }}>
+              <LiquidGlassView variant="pill">
+                <Pressable
+                  testID="mung-cuoi-event"
+                  accessibilityRole="button"
+                  accessibilityLabel={event ? t('modules.mung-cuoi.eventChange', { event: eventLabel(event) }) : t('modules.mung-cuoi.eventCreate')}
+                  onPress={() => setEventSheet(true)}
+                  style={[styles.row, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.lg, gap: theme.space.xs }]}
+                >
+                  <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>
+                    {event ? eventLabel(event) : `${t('modules.mung-cuoi.noEvent')} · ${t('modules.mung-cuoi.eventCreate')}`}
+                  </Text>
+                  <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>›</Text>
+                </Pressable>
+              </LiquidGlassView>
+            </View>
 
             <View style={{ paddingHorizontal: theme.space.screenX }}>
               <SegmentedControl
@@ -155,9 +175,37 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
               testID="mung-cuoi-summary"
               style={[
                 styles.summary,
-                { marginHorizontal: theme.space.screenX, padding: theme.space.lg, gap: theme.space.md, borderRadius: theme.radius.card, backgroundColor: theme.colors.primarySurface },
+                styles.summaryCard,
+                {
+                  marginHorizontal: theme.space.screenX,
+                  padding: theme.space.lg,
+                  gap: theme.space.md,
+                  borderRadius: theme.radius.card,
+                  backgroundColor: theme.colors.primarySurface,
+                  borderWidth: theme.liquidGlass.rimWidth,
+                  borderTopColor: theme.liquidGlass.rimColor,
+                  borderLeftColor: theme.liquidGlass.sideRimColor,
+                  borderRightColor: theme.liquidGlass.sideRimColor,
+                  borderBottomColor: theme.liquidGlass.bottomRimColor,
+                  boxShadow: theme.elevation.raised,
+                },
               ]}
             >
+              <LinearGradient
+                colors={[...theme.liquidGlass.sheenColors]}
+                locations={[0, 0.45, 1]}
+                start={{ x: 0.1, y: 0 }}
+                end={{ x: 0.9, y: 1 }}
+                pointerEvents="none"
+                style={StyleSheet.absoluteFill}
+              />
+              <LinearGradient
+                colors={[...theme.liquidGlass.topReflectColors]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                pointerEvents="none"
+                style={styles.topReflect}
+              />
               <View style={styles.grow}>
                 <Text style={[theme.type.caption, { color: theme.colors.onPrimaryMuted }]}>{t(`modules.mung-cuoi.total.${tab}`)}</Text>
                 <Text testID="mung-cuoi-total" style={[theme.type.display, { color: theme.colors.onPrimary, fontVariant: ['tabular-nums'] }]}>
@@ -226,17 +274,19 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
 
           <View style={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.lg, gap: theme.space.sm }}>
             {suggestion && value !== suggestion.amount ? (
-              <Pressable
-                testID="mung-cuoi-suggest"
-                accessibilityRole="button"
-                onPress={() => setAmount(formatMoneyInput(String(suggestion.amount)))}
-                style={[styles.row, { minHeight: theme.size.touchMin, gap: theme.space.sm }]}
-              >
-                <Text style={[theme.type.caption, styles.grow, { color: theme.colors.textSecondary }]}>
-                  {t('modules.mung-cuoi.suggest', { name: suggestion.name, amount: formatMoney(suggestion.amount) })}
-                </Text>
-                <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.mung-cuoi.suggestUse')}</Text>
-              </Pressable>
+              <LiquidGlassView variant="pill">
+                <Pressable
+                  testID="mung-cuoi-suggest"
+                  accessibilityRole="button"
+                  onPress={() => setAmount(formatMoneyInput(String(suggestion.amount)))}
+                  style={[styles.row, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.md, gap: theme.space.sm }]}
+                >
+                  <Text style={[theme.type.caption, styles.grow, { color: theme.colors.textSecondary }]}>
+                    {t('modules.mung-cuoi.suggest', { name: suggestion.name, amount: formatMoney(suggestion.amount) })}
+                  </Text>
+                  <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.mung-cuoi.suggestUse')}</Text>
+                </Pressable>
+              </LiquidGlassView>
             ) : null}
             <GlassCard>
               <View style={[styles.row, { gap: theme.space.sm, paddingVertical: theme.space.sm }]}>
@@ -316,4 +366,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   right: { textAlign: 'right' },
   summary: { flexDirection: 'row', alignItems: 'flex-end' },
+  summaryCard: { overflow: 'hidden', position: 'relative' },
+  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 18 },
 });

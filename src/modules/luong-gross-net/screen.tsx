@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -75,13 +78,21 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
   const muted = { color: theme.colors.textSecondary };
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.grow}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="both"
+          motion="calc"
+          mood={result ? 'positive' : 'default'}
+          title={t('modules.luong-gross-net.title')}
+          subtitle={t('modules.luong-gross-net.summary')}
+        />
         <SegmentedControl
           testID="luong-gross-net-direction"
           accessibilityLabel={t(`${COPY}.directionPicker`)}
@@ -235,6 +246,8 @@ function StepButton({ label, sign, disabled, onPress, testID }: StepProps) {
           height: theme.size.touchMin,
           borderRadius: theme.size.touchMin / 2,
           backgroundColor: theme.colors.primaryTint,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderColor: theme.liquidGlass.rimColor,
           opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
         },
       ]}
@@ -264,17 +277,41 @@ function ResultBlock({ state, result, hint, bottomInset, saved, onSave, onShare 
     <View
       testID="luong-gross-net-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.resultPanel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {result ? (
         <>
           <View style={[styles.row, styles.bottom, { gap: theme.space.md }]}>
@@ -325,4 +362,12 @@ const styles = StyleSheet.create({
   number: { fontVariant: ['tabular-nums'] },
   count: { minWidth: 28, textAlign: 'center' },
   step: { alignItems: 'center', justifyContent: 'center' },
+  resultPanel: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });

@@ -5,6 +5,9 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { ResultPanel } from '@/components/result-panel';
@@ -149,7 +152,8 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
 
   return (
     // Bàn phím đẩy khối kết quả lên, để con số luôn thấy được khi đang nhập.
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
@@ -161,20 +165,30 @@ export function LaiSanScreen({ recordId, params }: ModuleScreenProps) {
           gap: theme.space.md,
         }}
       >
-        {feeNotice ? <FeeChangedNotice notice={feeNotice} /> : null}
-        <SegmentedControl
-          testID="lai-san-platform"
-          accessibilityLabel={t('modules.lai-san.platformPicker')}
-          values={table.platforms.map((p) => p.name)}
-          selectedIndex={table.platforms.findIndex((p) => p.id === platform.id)}
-          onChange={(event) => {
-            const next = table.platforms[event.nativeEvent.selectedSegmentIndex];
-            if (next) setPlatformId(next.id);
-          }}
-          tintColor={theme.colors.onPrimary}
-          appearance="light"
-          style={{ minHeight: theme.size.touchMin }}
+        <ModuleMascotBanner
+          mascot="both"
+          motion="cheer"
+          mood={hasResult ? (result.profit < 0 ? 'negative' : 'positive') : 'default'}
+          title={t('modules.lai-san.title')}
+          subtitle={t('modules.lai-san.summary')}
+          badge={platform.name}
         />
+        {feeNotice ? <FeeChangedNotice notice={feeNotice} /> : null}
+        <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
+          <SegmentedControl
+            testID="lai-san-platform"
+            accessibilityLabel={t('modules.lai-san.platformPicker')}
+            values={table.platforms.map((p) => p.name)}
+            selectedIndex={table.platforms.findIndex((p) => p.id === platform.id)}
+            onChange={(event) => {
+              const next = table.platforms[event.nativeEvent.selectedSegmentIndex];
+              if (next) setPlatformId(next.id);
+            }}
+            tintColor={theme.colors.onPrimary}
+            appearance="light"
+            style={{ minHeight: theme.size.touchMin }}
+          />
+        </LiquidGlassView>
         <GlassCard separated testID="lai-san-inputs">
           {FIELDS.map((field) => (
             <MoneyInputRow
@@ -307,22 +321,23 @@ function FeeChangedNotice({ notice }: { notice: FeeChangeNotice }) {
   const theme = useTheme();
   const delta = notice.after - notice.before;
   return (
-    <View
-      testID="lai-san-fee-changed"
-      accessibilityRole="alert"
-      style={{ backgroundColor: theme.colors.goldTint, borderRadius: theme.radius.button, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}
-    >
-      <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>{t('modules.lai-san.feeChanged.title')}</Text>
-      <Text testID="lai-san-fee-changed-delta" style={[theme.type.notice, { color: theme.colors.goldText }]}>
-        {delta === 0
-          ? t('modules.lai-san.feeChanged.same')
-          : t('modules.lai-san.feeChanged.delta', {
-              delta: formatSignedMoney(delta),
-              before: formatSignedMoney(notice.before),
-              after: formatSignedMoney(notice.after),
-            })}
-      </Text>
-    </View>
+    <LiquidGlassView testID="lai-san-fee-changed" variant="card" radius={theme.radius.button}>
+      <View
+        accessibilityRole="alert"
+        style={{ backgroundColor: theme.colors.goldTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}
+      >
+        <Text style={[theme.type.notice, { fontFamily: fontFamilies[600], color: theme.colors.goldText }]}>{t('modules.lai-san.feeChanged.title')}</Text>
+        <Text testID="lai-san-fee-changed-delta" style={[theme.type.notice, { color: theme.colors.goldText }]}>
+          {delta === 0
+            ? t('modules.lai-san.feeChanged.same')
+            : t('modules.lai-san.feeChanged.delta', {
+                delta: formatSignedMoney(delta),
+                before: formatSignedMoney(notice.before),
+                after: formatSignedMoney(notice.after),
+              })}
+        </Text>
+      </View>
+    </LiquidGlassView>
   );
 }
 

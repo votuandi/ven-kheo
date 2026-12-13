@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t } from '@/core/i18n';
@@ -157,9 +158,11 @@ export function PriceListSheet({ visible, items, lines, onPick, onTemplate, onAd
             </GlassCard>
           </>
         ) : (
-          <Text testID="bao-gia-price-empty" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
-            {t('modules.bao-gia.priceList.empty')}
-          </Text>
+          <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md }}>
+            <Text testID="bao-gia-price-empty" style={[theme.type.body, { color: theme.colors.textSecondary }]}>
+              {t('modules.bao-gia.priceList.empty')}
+            </Text>
+          </LiquidGlassView>
         )}
         <GroupLabel>{t('modules.bao-gia.priceList.templates')}</GroupLabel>
         <View style={[styles.row, styles.wrap, { gap: theme.space.sm }]}>
@@ -169,7 +172,21 @@ export function PriceListSheet({ visible, items, lines, onPick, onTemplate, onAd
               testID={`bao-gia-template-${id}`}
               accessibilityRole="button"
               onPress={() => onTemplate(id)}
-              style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.md, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.primaryTint }]}
+              style={[
+                styles.center,
+                {
+                  minHeight: theme.size.touchMin,
+                  paddingHorizontal: theme.space.md,
+                  borderRadius: theme.radius.pill,
+                  backgroundColor: theme.liquidGlass.pillFill,
+                  borderWidth: theme.liquidGlass.rimWidth,
+                  borderTopColor: theme.liquidGlass.rimColor,
+                  borderLeftColor: theme.liquidGlass.sideRimColor,
+                  borderRightColor: theme.liquidGlass.sideRimColor,
+                  borderBottomColor: theme.liquidGlass.bottomRimColor,
+                  boxShadow: theme.liquidGlass.pillShadow,
+                },
+              ]}
             >
               <Text style={[theme.type.notice, { color: theme.colors.link }]}>{t(templateTitle(id))}</Text>
             </Pressable>

@@ -8,6 +8,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { ResultPanel } from '@/components/result-panel';
 import { Sheet } from '@/components/sheet';
@@ -66,34 +69,48 @@ export function MonthView({ month, today, terms, onChangeMonth, onOpenTerms, onO
   );
 
   const label = month === today ? t('modules.luong-ca.result.labelCurrent') : t('modules.luong-ca.result.label', { month: monthLabel(month) });
+  const hasSalary = Object.keys(data.days).length > 0 && result.pay.status === 'ok' && result.pay.total > 0;
+  const mascotMood: MascotMood = hasSalary ? 'positive' : 'default';
 
   return (
-    <View style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         testID="luong-ca-month"
         style={styles.grow}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
-        <View style={[styles.row, { paddingHorizontal: theme.space.screenX - theme.space.sm }]}>
-          {chevron(-1)}
-          <View style={styles.grow}>
-            <Text testID="luong-ca-rate" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-              {rate === null ? t('modules.luong-ca.headerInvalid') : t('modules.luong-ca.header', { rate: formatMoney(rate) })}
-            </Text>
-            <Text testID="luong-ca-month-title" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
-              {t('modules.luong-ca.month', { month: monthLabel(month) })}
-            </Text>
-          </View>
-          {chevron(1)}
-          <Pressable
-            testID="luong-ca-open-terms"
-            accessibilityRole="button"
-            onPress={onOpenTerms}
-            style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
-          >
-            <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.luong-ca.openTerms')}</Text>
-          </Pressable>
+        <View style={{ paddingHorizontal: theme.space.screenX }}>
+          <ModuleMascotBanner
+            mascot="sau"
+            motion="tally"
+            mood={mascotMood}
+            title={t('modules.luong-ca.title')}
+            subtitle={t('modules.luong-ca.summary')}
+          />
+        </View>
+        <View style={{ paddingHorizontal: theme.space.screenX }}>
+          <LiquidGlassView variant="card" contentStyle={[styles.row, { paddingHorizontal: theme.space.xs, paddingVertical: theme.space.xs }]}>
+            {chevron(-1)}
+            <View style={styles.grow}>
+              <Text testID="luong-ca-rate" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+                {rate === null ? t('modules.luong-ca.headerInvalid') : t('modules.luong-ca.header', { rate: formatMoney(rate) })}
+              </Text>
+              <Text testID="luong-ca-month-title" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
+                {t('modules.luong-ca.month', { month: monthLabel(month) })}
+              </Text>
+            </View>
+            {chevron(1)}
+            <Pressable
+              testID="luong-ca-open-terms"
+              accessibilityRole="button"
+              onPress={onOpenTerms}
+              style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
+            >
+              <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.luong-ca.openTerms')}</Text>
+            </Pressable>
+          </LiquidGlassView>
         </View>
 
         <View style={{ paddingHorizontal: theme.space.screenX }}>
@@ -259,13 +276,18 @@ function Legend() {
     ['unmarked', 'modules.luong-ca.legend.unmarked'],
   ];
   return (
-    <View style={[styles.row, styles.wrap, { paddingHorizontal: theme.space.screenX + theme.space.xs, columnGap: theme.space.md + 2, rowGap: theme.space.xs + 2 }]}>
-      {items.map(([look, key]) => (
-        <View key={key} style={[styles.row, { gap: theme.space.xs + 2 }]}>
-          {swatch(look)}
-          <Text style={[theme.type.caption, { color: theme.colors.textTertiary }]}>{t(key)}</Text>
-        </View>
-      ))}
+    <View style={{ paddingHorizontal: theme.space.screenX }}>
+      <LiquidGlassView
+        variant="card"
+        contentStyle={[styles.row, styles.wrap, { paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm + 2, columnGap: theme.space.md + 2, rowGap: theme.space.xs + 2 }]}
+      >
+        {items.map(([look, key]) => (
+          <View key={key} style={[styles.row, { gap: theme.space.xs + 2 }]}>
+            {swatch(look)}
+            <Text style={[theme.type.caption, { color: theme.colors.textTertiary }]}>{t(key)}</Text>
+          </View>
+        ))}
+      </LiquidGlassView>
     </View>
   );
 }

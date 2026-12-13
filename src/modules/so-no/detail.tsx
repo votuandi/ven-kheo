@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
 import { t } from '@/core/i18n';
 import { formatMoney, formatSignedMoney } from '@/core/money';
 import { useTheme } from '@/theme';
@@ -35,7 +36,7 @@ export function DetailView({ person, entries, onBack, onAdd, onRemind, onRemove 
       <Pressable testID="so-no-detail-back" accessibilityRole="button" onPress={onBack} style={[styles.row, { minHeight: theme.size.touchMin }]}>
         <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{`‹ ${t('modules.so-no.detail.back')}`}</Text>
       </Pressable>
-      <View>
+      <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.lg, paddingVertical: theme.space.md, gap: theme.space.xxs }}>
         <Text accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
           {person.name}
         </Text>
@@ -45,7 +46,7 @@ export function DetailView({ person, entries, onBack, onAdd, onRemind, onRemove 
         <Text testID="so-no-detail-balance" style={[theme.type.display, { color: theme.colors.text, fontVariant: ['tabular-nums'] }]}>
           {formatMoney(balance)}
         </Text>
-      </View>
+      </LiquidGlassView>
       <View style={[styles.row, { gap: theme.space.sm }]}>
         <Button testID="so-no-detail-add-debt" label={t('modules.so-no.detail.addDebt')} onPress={() => onAdd('debt')} style={styles.grow} />
         <Button testID="so-no-detail-add-payment" variant="outline" label={t('modules.so-no.detail.addPayment')} onPress={() => onAdd('payment')} style={styles.grow} />

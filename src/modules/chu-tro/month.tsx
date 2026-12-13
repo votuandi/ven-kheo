@@ -8,6 +8,9 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { ResultPanel } from '@/components/result-panel';
 import { toDocumentParams } from '@/core/document';
@@ -58,7 +61,8 @@ export function MonthView({ initialMonth, onOpenSetup }: { initialMonth: string;
   );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         testID="chu-tro-month"
         style={styles.grow}
@@ -66,22 +70,34 @@ export function MonthView({ initialMonth, onOpenSetup }: { initialMonth: string;
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
-        <View style={[styles.row, { paddingHorizontal: theme.space.screenX - theme.space.sm }]}>
-          {chevron(-1)}
-          <View style={styles.grow}>
-            <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chu-tro.header', { count: setup.rooms.length })}</Text>
-            <Text testID="chu-tro-month-title" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
-              {t('modules.chu-tro.month', { month: monthLabel(month) })}
+        <View style={{ paddingHorizontal: theme.space.screenX, gap: theme.space.md }}>
+          <ModuleMascotBanner
+            mascot="both"
+            motion="tally"
+            mood={summary.paidCount > 0 ? 'positive' : 'default'}
+            title={t('modules.chu-tro.title')}
+            subtitle={t('modules.chu-tro.summary')}
+            badge={t('modules.chu-tro.month', { month: monthLabel(month) })}
+          />
+          <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.sm, paddingVertical: theme.space.sm, gap: theme.space.xs }}>
+            <View style={styles.row}>
+              {chevron(-1)}
+              <View style={styles.grow}>
+                <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chu-tro.header', { count: setup.rooms.length })}</Text>
+                <Text testID="chu-tro-month-title" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
+                  {t('modules.chu-tro.month', { month: monthLabel(month) })}
+                </Text>
+              </View>
+              {chevron(1)}
+              <Pressable testID="chu-tro-open-setup" accessibilityRole="button" onPress={onOpenSetup} style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}>
+                <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.chu-tro.setup.open')}</Text>
+              </Pressable>
+            </View>
+            <Text testID="chu-tro-collected" style={[theme.type.notice, { color: theme.colors.tealText, paddingHorizontal: theme.space.sm, fontFamily: fontFamilies[600] }]}>
+              {t('modules.chu-tro.collected', { paid: summary.paidCount, left: summary.unpaidCount })}
             </Text>
-          </View>
-          {chevron(1)}
-          <Pressable testID="chu-tro-open-setup" accessibilityRole="button" onPress={onOpenSetup} style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}>
-            <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.chu-tro.setup.open')}</Text>
-          </Pressable>
+          </LiquidGlassView>
         </View>
-        <Text testID="chu-tro-collected" style={[theme.type.notice, { color: theme.colors.tealText, paddingHorizontal: theme.space.screenX, fontFamily: fontFamilies[600] }]}>
-          {t('modules.chu-tro.collected', { paid: summary.paidCount, left: summary.unpaidCount })}
-        </Text>
 
         <ScrollView
           horizontal
@@ -144,8 +160,24 @@ function Tile({ id, title, status, selected, onPress }: { id: string; title: str
           gap: theme.space.xxs,
         },
         selected
-          ? { backgroundColor: theme.colors.primary, borderWidth: theme.glass.borderWidth, borderColor: theme.colors.primaryDeep }
-          : { backgroundColor: theme.glass.fill, borderWidth: theme.glass.borderWidth, borderColor: theme.glass.borderColor },
+          ? {
+              backgroundColor: theme.colors.primary,
+              borderWidth: theme.liquidGlass.rimWidth,
+              borderTopColor: theme.liquidGlass.pillSelectedTopBorder,
+              borderLeftColor: theme.liquidGlass.pillSelectedBorder,
+              borderRightColor: theme.liquidGlass.pillSelectedBorder,
+              borderBottomColor: theme.liquidGlass.pillSelectedBottomBorder,
+              boxShadow: theme.liquidGlass.pillSelectedShadow,
+            }
+          : {
+              backgroundColor: theme.liquidGlass.pillFill,
+              borderWidth: theme.liquidGlass.rimWidth,
+              borderTopColor: theme.liquidGlass.rimColor,
+              borderLeftColor: theme.liquidGlass.sideRimColor,
+              borderRightColor: theme.liquidGlass.sideRimColor,
+              borderBottomColor: theme.liquidGlass.bottomRimColor,
+              boxShadow: theme.liquidGlass.pillShadow,
+            },
       ]}
     >
       <Text style={[theme.type.rowValue, { color: selected ? theme.colors.onPrimary : theme.colors.text }]}>{title}</Text>
@@ -391,9 +423,13 @@ function MonthSummaryView({ states, month, onOpenRoom }: { states: readonly Room
         </View>
       </GlassCard>
       {summary.notEntered > 0 ? (
-        <Text testID="chu-tro-summary-not-entered" style={[theme.type.caption, { color: theme.colors.goldText }]}>
-          {t('modules.chu-tro.overview.notEntered', { count: summary.notEntered })}
-        </Text>
+        <LiquidGlassView variant="card" radius={theme.radius.button}>
+          <View style={{ backgroundColor: theme.colors.goldTint, paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm }}>
+            <Text testID="chu-tro-summary-not-entered" style={[theme.type.caption, { color: theme.colors.goldText }]}>
+              {t('modules.chu-tro.overview.notEntered', { count: summary.notEntered })}
+            </Text>
+          </View>
+        </LiquidGlassView>
       ) : null}
       {skipped > 0 ? (
         <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chu-tro.overview.skipped', { count: skipped })}</Text>

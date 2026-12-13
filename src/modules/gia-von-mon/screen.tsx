@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -7,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { MaterialSheet, type MaterialSheetFollowUp } from '@/components/material-sheet';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { NameSheet } from '@/components/name-sheet';
 import { useSaveGate } from '@/hooks/use-save-gate';
@@ -55,6 +58,10 @@ export function GiaVonMonScreen({ recordId }: ModuleScreenProps) {
   // Tính lại ngay trong lần vẽ khi thêm, sửa, xóa dòng hay đổi một ô.
   const result = computeGiaVonMon(state);
   const hasResult = result.unitCost > 0;
+  const hasPrice = (readField(state.texts, 'price') ?? 0) > 0;
+  const isLoss = hasResult && hasPrice && (result.grossProfit < 0 || (state.channel && result.grossProfitViaChannel < 0));
+  const isProfitable = hasResult && hasPrice && result.grossProfit > 0 && (!state.channel || result.grossProfitViaChannel > 0);
+  const mascotMood: MascotMood = isLoss ? 'negative' : isProfitable ? 'positive' : 'default';
   const inputsKey = inputsKeyOf(state);
   // Món đã lưu chọn được làm thành phần, tối đa 2 cấp (AC 6).
   const subDishes = subDishCandidates(saved, current?.id);
@@ -142,13 +149,21 @@ export function GiaVonMonScreen({ recordId }: ModuleScreenProps) {
     : null;
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.root, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         style={styles.root}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.md }}
       >
+        <ModuleMascotBanner
+          mascot="sau"
+          motion="tally"
+          mood={mascotMood}
+          title={t('modules.gia-von-mon.title')}
+          subtitle={t('modules.gia-von-mon.summary')}
+        />
         <GlassCard separated testID="gia-von-mon-ingredients">
           <View style={[styles.row, { paddingTop: theme.space.md, paddingBottom: theme.space.sm - 2 }]}>
             <Text accessibilityRole="header" style={[theme.type.groupLabel, styles.root, { color: theme.colors.textSecondary }]}>
@@ -325,17 +340,41 @@ function Result({ result, state, hasResult, bottomInset, saved, onSave, onShare 
     <View
       testID="gia-von-mon-result"
       accessibilityLiveRegion="polite"
-      style={{
-        backgroundColor: theme.colors.primarySurface,
-        borderTopLeftRadius: theme.radius.resultPanelTop,
-        borderTopRightRadius: theme.radius.resultPanelTop,
-        paddingHorizontal: theme.space.xl,
-        paddingTop: theme.space.lg + 2,
-        paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
-        gap: theme.space.md,
-        boxShadow: theme.elevation.raised,
-      }}
+      style={[
+        styles.panel,
+        {
+          backgroundColor: theme.colors.primarySurface,
+          borderTopLeftRadius: theme.radius.resultPanelTop,
+          borderTopRightRadius: theme.radius.resultPanelTop,
+          borderTopWidth: theme.liquidGlass.rimWidth,
+          borderLeftWidth: StyleSheet.hairlineWidth,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          paddingHorizontal: theme.space.xl,
+          paddingTop: theme.space.lg + 2,
+          paddingBottom: Math.max(theme.space.xxl, bottomInset + theme.space.md),
+          gap: theme.space.md,
+          boxShadow: theme.elevation.raised,
+        },
+      ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.45, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       {hasResult ? (
         <>
           <View style={[styles.row, styles.baseline, { gap: theme.space.md }]}>
@@ -403,15 +442,37 @@ function ProfitTile({ label, profit, tone, testID }: ProfitTileProps) {
       testID={testID}
       style={[
         styles.root,
+        styles.tile,
         {
           backgroundColor: gold ? theme.colors.gold : theme.glass.onPrimaryFill,
           borderRadius: theme.radius.card,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.liquidGlass.sideRimColor,
+          borderRightColor: theme.liquidGlass.sideRimColor,
+          borderBottomColor: theme.liquidGlass.bottomRimColor,
           paddingHorizontal: theme.space.cardX,
           paddingVertical: theme.space.md,
           gap: theme.space.xxs,
+          boxShadow: theme.liquidGlass.pillShadow,
         },
       ]}
     >
+      <LinearGradient
+        colors={[...theme.liquidGlass.sheenColors]}
+        locations={[0, 0.48, 1]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
+      <LinearGradient
+        colors={[...theme.liquidGlass.topReflectColors]}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+        pointerEvents="none"
+        style={styles.topReflect}
+      />
       <Text style={[theme.type.caption, { color: soft }]}>{label}</Text>
       <Text testID={`${testID}-profit`} style={[theme.type.screenTitleLarge, styles.number, { color: strong }]} adjustsFontSizeToFit numberOfLines={1}>
         {formatSignedMoney(profit)}
@@ -423,6 +484,9 @@ function ProfitTile({ label, profit, tone, testID }: ProfitTileProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  panel: { overflow: 'hidden', position: 'relative' },
+  tile: { overflow: 'hidden', position: 'relative' },
+  topReflect: { position: 'absolute', top: 0, left: 0, right: 0, height: 18 },
   row: { flexDirection: 'row', alignItems: 'center' },
   baseline: { alignItems: 'flex-end' },
   stretch: { alignItems: 'stretch' },

@@ -8,6 +8,9 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { ResultPanel } from '@/components/result-panel';
 import { t } from '@/core/i18n';
@@ -142,8 +145,11 @@ export function DayView({ day, today, apps, vehicle, days, onChangeDay, onOpenVe
     );
   };
 
+  const mascotMood: MascotMood = !ready ? 'default' : result.profit < 0 ? 'negative' : result.profit > 0 ? 'positive' : 'default';
+
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         testID="tai-xe-day"
         style={styles.grow}
@@ -151,20 +157,31 @@ export function DayView({ day, today, apps, vehicle, days, onChangeDay, onOpenVe
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
-        <View style={[styles.row, { paddingHorizontal: theme.space.screenX - theme.space.sm }]}>
-          {chevron(-1)}
-          <Text testID="tai-xe-day-title" accessibilityRole="header" style={[theme.type.screenTitle, styles.grow, { color: theme.colors.text }]}>
-            {isToday ? t('modules.tai-xe.today', { date }) : t('modules.tai-xe.dayTitle', { weekday: t(`modules.tai-xe.weekdayNames.${weekdayKey(day)}`), date })}
-          </Text>
-          {chevron(1)}
-          <Pressable
-            testID="tai-xe-open-vehicle"
-            accessibilityRole="button"
-            onPress={onOpenVehicle}
-            style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
-          >
-            <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.tai-xe.openVehicle')}</Text>
-          </Pressable>
+        <View style={{ paddingHorizontal: theme.space.screenX }}>
+          <ModuleMascotBanner
+            mascot="shoe"
+            motion="coin"
+            mood={mascotMood}
+            title={t('modules.tai-xe.title')}
+            subtitle={t('modules.tai-xe.summary')}
+          />
+        </View>
+        <View style={{ paddingHorizontal: theme.space.screenX }}>
+          <LiquidGlassView variant="card" contentStyle={[styles.row, { paddingHorizontal: theme.space.xs, paddingVertical: theme.space.xs }]}>
+            {chevron(-1)}
+            <Text testID="tai-xe-day-title" accessibilityRole="header" style={[theme.type.screenTitle, styles.grow, { color: theme.colors.text }]}>
+              {isToday ? t('modules.tai-xe.today', { date }) : t('modules.tai-xe.dayTitle', { weekday: t(`modules.tai-xe.weekdayNames.${weekdayKey(day)}`), date })}
+            </Text>
+            {chevron(1)}
+            <Pressable
+              testID="tai-xe-open-vehicle"
+              accessibilityRole="button"
+              onPress={onOpenVehicle}
+              style={[styles.center, { minHeight: theme.size.touchMin, paddingHorizontal: theme.space.sm }]}
+            >
+              <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{t('modules.tai-xe.openVehicle')}</Text>
+            </Pressable>
+          </LiquidGlassView>
         </View>
 
         <View style={{ paddingHorizontal: theme.space.screenX, gap: theme.space.sm }}>
@@ -341,9 +358,11 @@ function Deductions({ entry, result, rows }: { entry: DayEntry; result: DriverDa
         ) : null}
       </GlassCard>
       {entry.km === null ? (
-        <Text testID="tai-xe-no-km" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
-          {t('modules.tai-xe.deductions.noKm')}
-        </Text>
+        <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.sm + 2 }}>
+          <Text testID="tai-xe-no-km" style={[theme.type.caption, { color: theme.colors.textSecondary }]}>
+            {t('modules.tai-xe.deductions.noKm')}
+          </Text>
+        </LiquidGlassView>
       ) : null}
     </View>
   );
@@ -361,8 +380,11 @@ function Tiles({ result }: { result: DriverDay }) {
           paddingHorizontal: theme.space.md + 2,
           borderRadius: theme.radius.tile,
           backgroundColor: theme.glass.onPrimaryFill,
-          borderWidth: theme.glass.onPrimaryBorderWidth,
-          borderColor: theme.glass.onPrimaryBorderColor,
+          borderWidth: theme.liquidGlass.rimWidth,
+          borderTopColor: theme.liquidGlass.rimColor,
+          borderLeftColor: theme.glass.onPrimaryBorderColor,
+          borderRightColor: theme.glass.onPrimaryBorderColor,
+          borderBottomColor: theme.glass.onPrimaryBorderColor,
           gap: theme.space.xxs,
         },
       ]}

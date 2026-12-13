@@ -244,7 +244,8 @@ function ExpenseFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -260,8 +261,11 @@ function ExpenseFields({
               {
                 backgroundColor: theme.colors.primaryTint,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -297,7 +301,8 @@ function ExpenseFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -313,8 +318,11 @@ function ExpenseFields({
               {
                 backgroundColor: theme.colors.primaryTint,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -415,7 +423,8 @@ function TaxonomyFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -431,8 +440,11 @@ function TaxonomyFields({
               {
                 backgroundColor: theme.colors.primary,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >
@@ -476,7 +488,8 @@ function TaxonomyFields({
               styles.inlineInput,
               {
                 color: theme.colors.text,
-                borderColor: theme.colors.divider,
+                backgroundColor: theme.liquidGlass.cardFill,
+                borderColor: theme.liquidGlass.sideRimColor,
                 borderRadius: theme.radius.button,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
@@ -492,8 +505,11 @@ function TaxonomyFields({
               {
                 backgroundColor: theme.colors.primary,
                 borderRadius: theme.radius.button,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderColor: theme.liquidGlass.rimColor,
                 paddingHorizontal: theme.space.md,
                 minHeight: theme.size.touchMin,
+                boxShadow: theme.liquidGlass.pillShadow,
               },
             ]}
           >

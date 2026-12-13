@@ -8,6 +8,8 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { ResultPanel } from '@/components/result-panel';
 import { Sheet } from '@/components/sheet';
@@ -114,7 +116,8 @@ export function ChiaTienTroScreen(_props: ModuleScreenProps) {
   const totalDays = setup.people.reduce((sum, p) => sum + p.days, 0);
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshStart }]}>
+      <ModuleBackdrop variant="fresh" />
       <ScrollView
         testID="chia-tien-tro-screen"
         style={styles.grow}
@@ -122,6 +125,13 @@ export function ChiaTienTroScreen(_props: ModuleScreenProps) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xl, gap: theme.space.sm }}
       >
+        <ModuleMascotBanner
+          mascot="both"
+          motion="cheer"
+          mood={ready ? 'positive' : 'default'}
+          title={t('modules.chia-tien-tro.title')}
+          subtitle={t('modules.chia-tien-tro.summary')}
+        />
         <Text testID="chia-tien-tro-month" accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
           {t('modules.chia-tien-tro.monthTitle', { month: monthLabel(month) })}
         </Text>
@@ -176,7 +186,20 @@ export function ChiaTienTroScreen(_props: ModuleScreenProps) {
               onPress={() => setEditing({ person, isNew: false })}
               style={[styles.row, { minHeight: theme.size.twoLineRowMinHeight, gap: theme.space.sm + 2 }]}
             >
-              <View style={[styles.avatar, { backgroundColor: theme.colors.primaryTint }]}>
+              <View
+                style={[
+                  styles.avatar,
+                  {
+                    backgroundColor: theme.colors.primaryTint,
+                    borderWidth: theme.liquidGlass.rimWidth,
+                    borderTopColor: theme.liquidGlass.rimColor,
+                    borderLeftColor: theme.liquidGlass.sideRimColor,
+                    borderRightColor: theme.liquidGlass.sideRimColor,
+                    borderBottomColor: theme.liquidGlass.bottomRimColor,
+                    boxShadow: theme.liquidGlass.pillShadow,
+                  },
+                ]}
+              >
                 <Text style={[theme.type.compactTitle, { color: theme.colors.link }]}>{person.name.trim().charAt(0).toUpperCase()}</Text>
               </View>
               <View style={styles.grow}>
@@ -238,23 +261,25 @@ export function ChiaTienTroScreen(_props: ModuleScreenProps) {
       <Sheet testID="chia-tien-tro-per-bill-sheet" visible={perBill} onClose={() => setPerBill(false)} title={t('modules.chia-tien-tro.methods.perBillTitle')}>
         <View style={{ gap: theme.space.md }}>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chia-tien-tro.methods.perBillHint')}</Text>
-          {BILL_IDS.map((id) => (
-            <View key={id} style={{ gap: theme.space.xs }}>
-              <Text style={[theme.type.body, { color: theme.colors.text }]}>{t(`modules.chia-tien-tro.bills.${id}`)}</Text>
-              <SegmentedControl
-                testID={`chia-tien-tro-method-${id}`}
-                accessibilityLabel={t(`modules.chia-tien-tro.bills.${id}`)}
-                values={SPLIT_METHODS.map(methodLabel)}
-                selectedIndex={SPLIT_METHODS.indexOf(setup.methods[id])}
-                onChange={(event) => {
-                  const method = SPLIT_METHODS[event.nativeEvent.selectedSegmentIndex];
-                  if (method) setMethods({ [id]: method });
-                }}
-                appearance="light"
-                style={{ minHeight: theme.size.touchMin }}
-              />
-            </View>
-          ))}
+          <GlassCard separated>
+            {BILL_IDS.map((id) => (
+              <View key={id} style={{ gap: theme.space.xs, paddingVertical: theme.space.sm }}>
+                <Text style={[theme.type.body, { color: theme.colors.text }]}>{t(`modules.chia-tien-tro.bills.${id}`)}</Text>
+                <SegmentedControl
+                  testID={`chia-tien-tro-method-${id}`}
+                  accessibilityLabel={t(`modules.chia-tien-tro.bills.${id}`)}
+                  values={SPLIT_METHODS.map(methodLabel)}
+                  selectedIndex={SPLIT_METHODS.indexOf(setup.methods[id])}
+                  onChange={(event) => {
+                    const method = SPLIT_METHODS[event.nativeEvent.selectedSegmentIndex];
+                    if (method) setMethods({ [id]: method });
+                  }}
+                  appearance="light"
+                  style={{ minHeight: theme.size.touchMin }}
+                />
+              </View>
+            ))}
+          </GlassCard>
           <Button testID="chia-tien-tro-per-bill-done" label={t('modules.chia-tien-tro.methods.done')} onPress={() => setPerBill(false)} />
         </View>
       </Sheet>

@@ -1,6 +1,7 @@
 // Màn chính Quản lý chi tiêu: chuyển đổi giữa danh sách Khoản chi (lọc nhóm/tag, thêm/sửa/xóa)
 // và Dashboard thống kê, so sánh, đối chiếu (ngày, tuần, tháng, quý, năm).
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +9,9 @@ import { Button } from '@/components/button';
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot';
 import { UndoBar } from '@/components/undo-bar';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
@@ -148,8 +152,16 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
     t('modules.chi-tieu.uncategorized'),
   );
 
+  const mascotMood: MascotMood =
+    monthSummary.previousTotal > 0 && monthSummary.delta > 0
+      ? 'negative'
+      : monthSummary.count > 0
+        ? 'positive'
+        : 'default';
+
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={[styles.container, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <View style={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.sm }}>
         <SegmentedControl
           testID="chi-tieu-tabs"
@@ -183,17 +195,46 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
             gap: theme.space.lg,
           }}
         >
+          <ModuleMascotBanner
+            mascot="sau"
+            motion="calc"
+            mood={mascotMood}
+            title={t('modules.chi-tieu.title')}
+            subtitle={t('modules.chi-tieu.summary')}
+          />
+
           <View
             style={[
               styles.summaryCard,
               {
                 backgroundColor: theme.colors.primarySurface,
                 borderRadius: theme.radius.card,
+                borderWidth: theme.liquidGlass.rimWidth,
+                borderTopColor: theme.liquidGlass.rimColor,
+                borderLeftColor: theme.liquidGlass.sideRimColor,
+                borderRightColor: theme.liquidGlass.sideRimColor,
+                borderBottomColor: theme.liquidGlass.bottomRimColor,
                 padding: theme.space.lg,
                 gap: theme.space.xs,
+                boxShadow: theme.liquidGlass.heroShadow,
               },
             ]}
           >
+            <LinearGradient
+              colors={[...theme.liquidGlass.sheenColors]}
+              locations={[0, 0.45, 1]}
+              start={{ x: 0.1, y: 0 }}
+              end={{ x: 0.9, y: 1 }}
+              pointerEvents="none"
+              style={StyleSheet.absoluteFill}
+            />
+            <LinearGradient
+              colors={[...theme.liquidGlass.topReflectColors]}
+              start={{ x: 0.5, y: 0 }}
+              end={{ x: 0.5, y: 1 }}
+              pointerEvents="none"
+              style={styles.topReflect}
+            />
             <Text style={[theme.type.resultLabel, { color: theme.colors.onPrimaryMuted }]}>
               {t('modules.chi-tieu.list.monthTotalLabel', { month: monthSummary.label })}
             </Text>
@@ -216,24 +257,24 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                 }}
               />
             </View>
-            <Pressable
-              testID="chi-tieu-open-taxonomy"
-              accessibilityRole="button"
-              onPress={() => setTaxonomyOpen(true)}
-              style={[
-                styles.secondaryBtn,
-                {
-                  backgroundColor: theme.colors.primaryTint,
-                  borderRadius: theme.radius.button,
-                  paddingHorizontal: theme.space.md,
-                  minHeight: theme.size.primaryButtonHeight,
-                },
-              ]}
-            >
-              <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>
-                {t('modules.chi-tieu.actions.manageTaxonomy')}
-              </Text>
-            </Pressable>
+            <LiquidGlassView variant="card" radius={theme.radius.button} contentStyle={{ backgroundColor: theme.colors.primaryTint }}>
+              <Pressable
+                testID="chi-tieu-open-taxonomy"
+                accessibilityRole="button"
+                onPress={() => setTaxonomyOpen(true)}
+                style={[
+                  styles.secondaryBtn,
+                  {
+                    paddingHorizontal: theme.space.md,
+                    minHeight: theme.size.primaryButtonHeight,
+                  },
+                ]}
+              >
+                <Text style={[theme.type.bodyStrong, { color: theme.colors.primaryDeep }]}>
+                  {t('modules.chi-tieu.actions.manageTaxonomy')}
+                </Text>
+              </Pressable>
+            </LiquidGlassView>
           </View>
 
           {book.categories.length > 0 ? (
@@ -332,6 +373,8 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                                   {
                                     backgroundColor: theme.colors.tealTint,
                                     borderRadius: theme.radius.pill,
+                                    borderWidth: StyleSheet.hairlineWidth,
+                                    borderColor: theme.liquidGlass.rimColor,
                                     paddingHorizontal: theme.space.sm,
                                     paddingVertical: theme.space.xxs,
                                   },
@@ -399,7 +442,14 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  summaryCard: {},
+  summaryCard: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
   actionRow: { flexDirection: 'row', alignItems: 'center' },
   grow: { flex: 1 },
   secondaryBtn: { alignItems: 'center', justifyContent: 'center' },

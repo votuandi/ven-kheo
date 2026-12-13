@@ -7,6 +7,9 @@ import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch,
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassView } from '@/components/liquid-glass';
+import { ModuleBackdrop } from '@/components/module-backdrop';
+import { ModuleMascotBanner } from '@/components/module-mascot';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t } from '@/core/i18n';
@@ -112,7 +115,8 @@ export function SetupView({ onDone }: { onDone: () => void }) {
   );
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.background }]}>
+    <KeyboardAvoidingView behavior="padding" style={[styles.grow, { backgroundColor: theme.colors.freshEnd }]}>
+      <ModuleBackdrop variant="canvas" />
       <ScrollView
         testID="chu-tro-setup"
         style={styles.grow}
@@ -120,12 +124,19 @@ export function SetupView({ onDone }: { onDone: () => void }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.xs, paddingBottom: theme.space.xxl, gap: theme.space.md }}
       >
-        <View>
+        <ModuleMascotBanner
+          mascot="both"
+          motion="tally"
+          mood={setup.rooms.length > 0 ? 'positive' : 'default'}
+          title={t('modules.chu-tro.title')}
+          subtitle={t('modules.chu-tro.summary')}
+        />
+        <LiquidGlassView variant="card" contentStyle={{ paddingHorizontal: theme.space.cardX, paddingVertical: theme.space.md, gap: theme.space.xxs }}>
           <Text accessibilityRole="header" style={[theme.type.screenTitle, { color: theme.colors.text }]}>
             {t('modules.chu-tro.setup.title')}
           </Text>
           <Text style={[theme.type.caption, { color: theme.colors.textSecondary }]}>{t('modules.chu-tro.setup.intro')}</Text>
-        </View>
+        </LiquidGlassView>
 
         <GroupLabel>{t('modules.chu-tro.setup.rooms')}</GroupLabel>
         <GlassCard separated testID="chu-tro-rooms">
@@ -164,18 +175,20 @@ export function SetupView({ onDone }: { onDone: () => void }) {
           />
           <View style={{ paddingVertical: theme.space.sm, gap: theme.space.xs }}>
             <Text style={[theme.type.body, { color: theme.colors.textTertiary }]}>{t('modules.chu-tro.setup.waterMode')}</Text>
-            <SegmentedControl
-              testID="chu-tro-water-mode"
-              accessibilityLabel={t('modules.chu-tro.setup.waterMode')}
-              values={[t('modules.chu-tro.setup.waterPerson'), t('modules.chu-tro.setup.waterCubic')]}
-              selectedIndex={waterModes.indexOf(setup.waterMode)}
-              onChange={(event) => {
-                const mode = waterModes[event.nativeEvent.selectedSegmentIndex];
-                if (mode) save((prev) => ({ ...prev, waterMode: mode }));
-              }}
-              appearance="light"
-              style={{ minHeight: theme.size.touchMin }}
-            />
+            <LiquidGlassView variant="pill" contentStyle={{ padding: theme.space.xs }}>
+              <SegmentedControl
+                testID="chu-tro-water-mode"
+                accessibilityLabel={t('modules.chu-tro.setup.waterMode')}
+                values={[t('modules.chu-tro.setup.waterPerson'), t('modules.chu-tro.setup.waterCubic')]}
+                selectedIndex={waterModes.indexOf(setup.waterMode)}
+                onChange={(event) => {
+                  const mode = waterModes[event.nativeEvent.selectedSegmentIndex];
+                  if (mode) save((prev) => ({ ...prev, waterMode: mode }));
+                }}
+                appearance="light"
+                style={{ minHeight: theme.size.touchMin }}
+              />
+            </LiquidGlassView>
           </View>
           <MoneyInputRow
             testID="chu-tro-water-rate"

@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -14,8 +14,9 @@ type Props = {
 };
 
 /**
- * Thẻ kính Liquid Glass: gom các dòng liên quan vào một bề mặt trong mờ có ánh kính nhẹ
- * và viền sáng nổi khối trên nền tươi của app.
+ * Thẻ kính Liquid Glass nổi khối 3D đồng bộ với Trang chủ:
+ * bề mặt trong suốt, viền mảnh 1px bắt sáng 4 cạnh (sáng đỉnh, mềm hai bên, tối nhẹ đáy),
+ * dải phản chiếu cong phía trên và bóng đổ mềm tạo chiều sâu.
  */
 export function GlassCard({ children, separated = false, style, testID }: Props) {
   const theme = useTheme();
@@ -37,22 +38,34 @@ export function GlassCard({ children, separated = false, style, testID }: Props)
         style={[
           styles.clip,
           {
-            backgroundColor: theme.glass.fill,
-            borderColor: theme.liquidGlass.rimColor,
+            backgroundColor: theme.liquidGlass.cardFill,
             borderWidth: theme.liquidGlass.rimWidth,
+            borderTopColor: theme.liquidGlass.rimColor,
+            borderLeftColor: theme.liquidGlass.sideRimColor,
+            borderRightColor: theme.liquidGlass.sideRimColor,
+            borderBottomColor: theme.liquidGlass.bottomRimColor,
             borderRadius: theme.radius.card,
             paddingHorizontal: theme.space.cardX,
           },
         ]}
       >
-        <BlurView intensity={theme.liquidGlass.blurCard} tint="light" style={StyleSheet.absoluteFill} />
+        {Platform.OS === 'ios' ? (
+          <BlurView intensity={theme.liquidGlass.blurCard} tint="light" style={StyleSheet.absoluteFill} />
+        ) : null}
         <LinearGradient
           colors={[...theme.liquidGlass.sheenColors]}
-          locations={[0, 0.5, 1]}
+          locations={[0, 0.48, 1]}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
+        />
+        <LinearGradient
+          colors={[...theme.liquidGlass.topReflectColors]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          pointerEvents="none"
+          style={styles.topReflect}
         />
         {separated
           ? items.map((child, index) => (
@@ -74,5 +87,12 @@ export function GlassCard({ children, separated = false, style, testID }: Props)
 
 const styles = StyleSheet.create({
   outer: { overflow: 'visible' },
-  clip: { overflow: 'hidden' },
+  clip: { overflow: 'hidden', position: 'relative' },
+  topReflect: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 18,
+  },
 });
