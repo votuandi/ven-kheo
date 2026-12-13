@@ -55,7 +55,15 @@ function SparkStar({ size = 14, color }: { size?: number; color: string }) {
  * Hero 1: Nền đồi cỏ tĩnh; Shoe bên trái nhún vui tung nhẹ đồng xu vàng,
  * Sâu bên phải hoạt động độc lập nhịp nhấn máy tính kèm tín hiệu tính toán bay lên.
  */
-export function HelloMascotStage({ slideWidth, fullArtHeight }: { slideWidth: number; fullArtHeight: number }) {
+export function HelloMascotStage({
+  slideWidth,
+  fullArtHeight,
+  active = true,
+}: {
+  slideWidth: number;
+  fullArtHeight: number;
+  active?: boolean;
+}) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
 
@@ -65,7 +73,7 @@ export function HelloMascotStage({ slideWidth, fullArtHeight }: { slideWidth: nu
   const calcPop = useSharedValue(0);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || !active) {
       shoePhase.value = 0;
       coinFloat.value = 0;
       sauTap.value = 0;
@@ -120,7 +128,7 @@ export function HelloMascotStage({ slideWidth, fullArtHeight }: { slideWidth: nu
       -1,
       false,
     );
-  }, [calcPop, coinFloat, reducedMotion, sauTap, shoePhase]);
+  }, [active, calcPop, coinFloat, reducedMotion, sauTap, shoePhase]);
 
   const shoeStyle = useAnimatedStyle(() => ({
     transform: [
@@ -198,7 +206,7 @@ export function HelloMascotStage({ slideWidth, fullArtHeight }: { slideWidth: nu
  * Hero 2: Sâu lớn đứng dưới góc phải, nhấn phím máy tính theo nhịp "tách - tách - tách"
  * kèm các ký hiệu tính toán (+, ₫, sao) bật lên từ màn hình máy tính.
  */
-export function ExpenseSauStage({ bottom }: { bottom: number }) {
+export function ExpenseSauStage({ bottom, active = true }: { bottom: number; active?: boolean }) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
 
@@ -207,7 +215,7 @@ export function ExpenseSauStage({ bottom }: { bottom: number }) {
   const particleB = useSharedValue(0);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || !active) {
       tap.value = 0;
       particleA.value = 0;
       particleB.value = 0;
@@ -248,7 +256,7 @@ export function ExpenseSauStage({ bottom }: { bottom: number }) {
       -1,
       false,
     );
-  }, [particleA, particleB, reducedMotion, tap]);
+  }, [active, particleA, particleB, reducedMotion, tap]);
 
   const sauAnim = useAnimatedStyle(() => ({
     transform: [
@@ -297,7 +305,15 @@ export function ExpenseSauStage({ bottom }: { bottom: number }) {
  * Hero 3: Nền đồi cỏ tĩnh; Shoe bên trái tung đồng xu vàng bay theo đường cong parabol
  * rơi đúng khe heo đất bên phải; ngay lúc xu rơi vào, heo đất nhún nảy vui vẻ kèm sao lấp lánh.
  */
-export function PiggyShoeStage({ slideWidth, fullArtHeight }: { slideWidth: number; fullArtHeight: number }) {
+export function PiggyShoeStage({
+  slideWidth,
+  fullArtHeight,
+  active = true,
+}: {
+  slideWidth: number;
+  fullArtHeight: number;
+  active?: boolean;
+}) {
   const theme = useTheme();
   const reducedMotion = useReducedMotion();
 
@@ -305,7 +321,7 @@ export function PiggyShoeStage({ slideWidth, fullArtHeight }: { slideWidth: numb
   const cycle = useSharedValue(0);
 
   useEffect(() => {
-    if (reducedMotion) {
+    if (reducedMotion || !active) {
       cycle.value = 0;
       return;
     }
@@ -318,7 +334,7 @@ export function PiggyShoeStage({ slideWidth, fullArtHeight }: { slideWidth: numb
       -1,
       false,
     );
-  }, [cycle, reducedMotion]);
+  }, [active, cycle, reducedMotion]);
 
   // Shoe hất tay tung đồng xu ở đầu chu kỳ
   const shoeThrowStyle = useAnimatedStyle(() => ({

@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Extrapolation,
   interpolate,
@@ -13,7 +13,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AdSlot } from '@/components/ad-slot';
 import { GroupLabel } from '@/components/group-label';
+import { GuidedTourModal } from '@/components/guided-tour';
 import { isFeeNoticeActive } from '@/core/fee-notice';
+import {
+  buildHomeTourSteps,
+  GUIDED_TOUR_KEY,
+  isHomeTourNeeded,
+  markHomeTourSeen,
+  parseGuidedTourState,
+} from '@/core/guided-tour';
 import { t } from '@/core/i18n';
 import { homeSections, type ModuleDefinition } from '@/core/module-registry';
 import type { SavedRecord } from '@/core/records';
@@ -64,11 +72,17 @@ export function Home() {
 
   const rawExpense = usePreference(EXPENSE_BOOK_KEY);
   const rawPiggy = usePreference(PIGGY_BOOK_KEY);
+  const rawTour = usePreference(GUIDED_TOUR_KEY);
   const expenseBook = useMemo(() => readExpenseBook(rawExpense), [rawExpense]);
   const piggyBook = useMemo(() => readPiggyBook(rawPiggy), [rawPiggy]);
+  const tourState = useMemo(() => parseGuidedTourState(rawTour), [rawTour]);
+  const homeTourSteps = useMemo(() => buildHomeTourSteps(), []);
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>(null);
   const [piggySheetOpen, setPiggySheetOpen] = useState(false);
+
+  const showHomeTour = isHomeTourNeeded(tourState) && !piggySheetOpen;
+  const finishHomeTour = () => preferences.set(GUIDED_TOUR_KEY, markHomeTourSeen(tourState));
 
   const topSafe = Math.max(insets.top, theme.space.md);
   const heroHeight = getHeroHeight(windowHeight);
@@ -107,17 +121,23 @@ export function Home() {
     return [...yours, ...explore].filter((m) => m.trades.includes(selectedCategory));
   }, [explore, selectedCategory, yours]);
 
-  const openModule = (module: ModuleDefinition) => {
-    if (module.status === 'available') {
-      router.push({ pathname: '/module/[id]', params: { id: module.id } });
-      return;
-    }
-    analytics.track('module_interest', { module: module.id });
-    router.push({ pathname: '/coming-soon/[id]', params: { id: module.id } });
-  };
+  const openModule = useCallback(
+    (module: ModuleDefinition) => {
+      if (module.status === 'available') {
+        router.push({ pathname: '/module/[id]', params: { id: module.id } });
+        return;
+      }
+      analytics.track('module_interest', { module: module.id });
+      router.push({ pathname: '/coming-soon/[id]', params: { id: module.id } });
+    },
+    [analytics, router],
+  );
 
-  const openRecord = (record: SavedRecord) =>
-    router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } });
+  const openRecord = useCallback(
+    (record: SavedRecord) =>
+      router.push({ pathname: '/module/[id]', params: { id: record.moduleId, record: record.id } }),
+    [router],
+  );
 
   const handleQuickDeposit = ({ bankId, amount, note }: { bankId: string | null; amount: number; note: string }) => {
     const timestamp = now();
@@ -161,6 +181,7 @@ export function Home() {
         testID="home-scroll"
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
+        removeClippedSubviews={Platform.OS === 'android'}
         onScroll={onScroll}
         contentContainerStyle={{ paddingBottom: theme.space.xxl * 4 }}
       >
@@ -313,6 +334,14 @@ export function Home() {
           onSubmit={handleQuickDeposit}
         />
       ) : null}
+
+      <GuidedTourModal
+        testID="home-guided-tour"
+        visible={showHomeTour}
+        steps={homeTourSteps}
+        onComplete={finishHomeTour}
+        onSkip={finishHomeTour}
+      />
     </View>
   );
 }

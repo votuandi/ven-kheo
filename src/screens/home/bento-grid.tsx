@@ -1,3 +1,4 @@
+import { memo, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
@@ -49,9 +50,9 @@ type Props = {
   testIDPrefix?: 'module-tile' | 'explore-tile';
 };
 
-export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props) {
+export const BentoGrid = memo(function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props) {
   const theme = useTheme();
-  const rows = buildBentoRows(items);
+  const rows = useMemo(() => buildBentoRows(items), [items]);
 
   const renderTile = (module: ModuleDefinition, columns: 1 | 2 | 3 | 4) => {
     const comingSoon = module.status === 'coming-soon';
@@ -151,7 +152,7 @@ export function BentoGrid({ items, onOpen, testIDPrefix = 'module-tile' }: Props
       ))}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },

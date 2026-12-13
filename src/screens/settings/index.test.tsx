@@ -9,6 +9,7 @@ import { CSV_BOM } from '@/core/csv';
 import { createMemoryEntitlements, type PackId } from '@/core/entitlements';
 import { createMemoryKeyValueStore } from '@/core/fee-config';
 import { bundledFeeTable, formatFeeDate } from '@/core/fee-table';
+import { GUIDED_TOUR_KEY, parseGuidedTourState } from '@/core/guided-tour';
 import { createPreferenceStore } from '@/core/preferences';
 import type { SavedRecord } from '@/core/records';
 import { moduleRegistry } from '@/modules';
@@ -256,5 +257,15 @@ describe('Cài đặt', () => {
     expect(services.appVersion).toBe('1.0.0');
     await user.press(screen.getByTestId('settings-fees'));
     expect(mockPush).toHaveBeenCalledWith('/fees');
+  });
+
+  it('chạm Xem lại hướng dẫn sẽ đặt lại trạng thái Guided Tour và hiện thông báo', async () => {
+    const { services, user } = await setup();
+    expect(parseGuidedTourState(services.preferences.get(GUIDED_TOUR_KEY)).homeSeen).toBe(true);
+
+    await user.press(screen.getByTestId('settings-replay-tour'));
+    const next = parseGuidedTourState(services.preferences.get(GUIDED_TOUR_KEY));
+    expect(next).toEqual({ homeSeen: false, seenModules: [] });
+    expect(services.notices.current()?.message).toBe('guidedTour.resetDone');
   });
 });

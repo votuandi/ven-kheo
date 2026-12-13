@@ -12,6 +12,7 @@ import { createBackup, datedFileName, parseBackup, planRestore, serializeBackup,
 import { recordsToCsv } from '@/core/csv';
 import { formatDate } from '@/core/fee-notice';
 import { formatFeeDate } from '@/core/fee-table';
+import { GUIDED_TOUR_KEY, resetGuidedTour } from '@/core/guided-tour';
 import { t } from '@/core/i18n';
 import { paywallHref } from '@/core/paywall';
 import { useEntitlement, useFeeState, useOwnedPacks, usePreference, useServices, useTradeChoice } from '@/core/services';
@@ -216,6 +217,15 @@ export function Settings() {
         <GlassCard separated>
           <Row testID="settings-trades" title={t('settings.trades')} value={tradesValue} onPress={() => router.push('/trades')} />
           <Row testID="settings-seller-profile" title={t('settings.sellerProfile')} hint={t('settings.sellerProfileHint')} onPress={() => router.push('/seller-profile')} />
+          <Row
+            testID="settings-replay-tour"
+            title={t('guidedTour.resetLabel')}
+            hint={t('guidedTour.resetHint')}
+            onPress={() => {
+              preferences.set(GUIDED_TOUR_KEY, resetGuidedTour());
+              notices.show('guidedTour.resetDone');
+            }}
+          />
           <Row title={t('settings.language')} value={t('settings.languageValue')} />
         </GlassCard>
 
