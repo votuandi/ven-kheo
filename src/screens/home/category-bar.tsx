@@ -5,17 +5,18 @@ import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { LiquidGlassView } from '@/components/liquid-glass';
 import { t, type TranslationKey } from '@/core/i18n';
-import { tradeIds, type TradeId } from '@/core/trades';
+import type { TradeId } from '@/core/trades';
 import { useTheme } from '@/theme';
 
 export type CategoryFilter = TradeId | null;
 
+const CATEGORY_ORDER: readonly TradeId[] = ['lam-ca', 'ban-hang', 'quan-an', 'tho'];
+
 const CATEGORY_META: Record<TradeId, { labelKey: TranslationKey; ios: SFSymbol; android: AndroidSymbol }> = {
+  'lam-ca': { labelKey: 'home.categories.lam-ca', ios: 'person.fill', android: 'person' },
   'ban-hang': { labelKey: 'home.categories.ban-hang', ios: 'bag.fill', android: 'shopping_bag' },
-  handmade: { labelKey: 'home.categories.handmade', ios: 'sparkles', android: 'auto_awesome' },
   'quan-an': { labelKey: 'home.categories.quan-an', ios: 'cup.and.saucer.fill', android: 'local_cafe' },
   tho: { labelKey: 'home.categories.tho', ios: 'wrench.and.screwdriver.fill', android: 'build' },
-  'lam-ca': { labelKey: 'home.categories.lam-ca', ios: 'person.fill', android: 'person' },
 };
 
 type Props = {
@@ -42,7 +43,7 @@ export function CategoryBar({ selected, onSelect }: Props) {
           paddingVertical: theme.space.sm,
         }}
       >
-        {tradeIds.map((tradeId) => {
+        {CATEGORY_ORDER.map((tradeId) => {
           const meta = CATEGORY_META[tradeId];
           const label = t(meta.labelKey);
           const active = selected === tradeId;

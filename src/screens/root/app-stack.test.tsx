@@ -32,7 +32,7 @@ describe('vỏ app và màn Chọn nghề', () => {
   });
 
   it.each<[string, TradeSelection]>([
-    ['đã chọn nghề', { kind: 'chosen', trades: ['handmade'] }],
+    ['đã chọn nghề', { kind: 'chosen', trades: ['quan-an'] }],
     ['đã bỏ qua', { kind: 'skipped' }],
   ])('AC2: %s thì mở lại app vào thẳng Trang chủ', async (_, trades) => {
     await openApp(trades);

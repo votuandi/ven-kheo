@@ -8,7 +8,6 @@ import { useTheme } from '@/theme';
 
 const tradeIcons: Record<TradeId, Icon> = {
   'ban-hang': { ios: 'storefront', android: 'storefront' },
-  handmade: { ios: 'paintbrush.pointed', android: 'brush' },
   'quan-an': { ios: 'cup.and.saucer', android: 'local_cafe' },
   tho: { ios: 'wrench.and.screwdriver', android: 'build' },
   'lam-ca': { ios: 'clock', android: 'schedule' },

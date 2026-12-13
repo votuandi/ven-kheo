@@ -17,10 +17,10 @@ const trade = (name: string) => screen.getByRole('checkbox', { name: new RegExp(
 const start = () => screen.getByTestId('onboarding-start');
 
 describe('Chọn nghề', () => {
-  it('hiện câu hỏi và đủ 5 nhóm nghề; nghề chưa có module gắn "Sắp có"', async () => {
+  it('hiện câu hỏi và đủ 4 nhóm nghề; nghề chưa có module gắn "Sắp có"', async () => {
     await setup();
     expect(screen.getByRole('header', { name: 'Bạn đang làm công việc gì?' })).toBeOnTheScreen();
-    for (const name of ['Bán hàng online', 'Làm đồ handmade', 'Quán ăn, đồ uống', 'Thợ, dịch vụ tự do', 'Đi làm theo ca']) {
+    for (const name of ['Bán hàng online', 'Quán ăn, đồ uống', 'Thợ, dịch vụ tự do', 'Đi làm theo ca']) {
       expect(trade(name)).toBeOnTheScreen();
     }
     // Quán ăn đã có Giá vốn món (US-13), thợ đã có Báo giá (US-16); test bỏ Lương ca nên còn làm ca.
@@ -46,19 +46,19 @@ describe('Chọn nghề', () => {
     const { services, user, analytics } = await setup();
     await user.press(trade('Bán hàng online'));
     expect(start()).toHaveTextContent('Bắt đầu với 1 nghề');
-    await user.press(trade('Làm đồ handmade'));
+    await user.press(trade('Quán ăn, đồ uống'));
     expect(trade('Bán hàng online')).toBeChecked();
     expect(start()).toBeEnabled();
     expect(start()).toHaveTextContent('Bắt đầu với 2 nghề');
 
     // Bỏ chọn rồi chọn lại.
-    await user.press(trade('Làm đồ handmade'));
-    expect(trade('Làm đồ handmade')).not.toBeChecked();
+    await user.press(trade('Quán ăn, đồ uống'));
+    expect(trade('Quán ăn, đồ uống')).not.toBeChecked();
     expect(start()).toHaveTextContent('Bắt đầu với 1 nghề');
-    await user.press(trade('Làm đồ handmade'));
+    await user.press(trade('Quán ăn, đồ uống'));
 
     await user.press(start());
-    expect(services.trades.get()).toEqual({ kind: 'chosen', trades: ['ban-hang', 'handmade'] });
+    expect(services.trades.get()).toEqual({ kind: 'chosen', trades: ['ban-hang', 'quan-an'] });
     expect(analytics.entries()).toEqual([]);
   });
 

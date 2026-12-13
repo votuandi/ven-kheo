@@ -19,11 +19,7 @@
   "trades": {
     "ban-hang": {
       "title": "Bán hàng online",
-      "summary": "Shopee, TikTok Shop, Lazada, Facebook"
-    },
-    "handmade": {
-      "title": "Làm đồ handmade",
-      "summary": "Nến, xà phòng, móc len, đồ thủ công"
+      "summary": "Shopee, TikTok Shop, Lazada, Facebook, handmade"
     },
     "quan-an": {
       "title": "Quán ăn, đồ uống",
@@ -78,10 +74,9 @@
       "filterLabel": "Lọc theo nhóm tính năng",
       "all": "Tất cả",
       "ban-hang": "Bán hàng",
-      "handmade": "Handmade",
       "quan-an": "Quán ăn",
       "tho": "Thợ & dịch vụ",
-      "lam-ca": "Cá nhân & ca"
+      "lam-ca": "Cá nhân"
     }
   },
   "comingSoon": {

@@ -1,7 +1,7 @@
 import type { PreferenceStore } from '@/core/preferences';
 
 // Nhóm nghề người dùng chọn ở US-01. Mã nghề ổn định: được lưu trên máy và gửi trong sự kiện đo lường.
-export const tradeIds = ['ban-hang', 'handmade', 'quan-an', 'tho', 'lam-ca'] as const;
+export const tradeIds = ['ban-hang', 'quan-an', 'tho', 'lam-ca'] as const;
 export type TradeId = (typeof tradeIds)[number];
 
 /**
@@ -22,7 +22,8 @@ export function parseTradeSelection(value: unknown): TradeSelection | null {
   const record = value as { kind?: unknown; trades?: unknown };
   if (record.kind === 'skipped') return skippedTrades;
   if (record.kind !== 'chosen' || !Array.isArray(record.trades)) return null;
-  const trades = tradeIds.filter((id) => (record.trades as unknown[]).includes(id));
+  const normalized = (record.trades as unknown[]).map((id) => (id === 'handmade' ? 'ban-hang' : id));
+  const trades = tradeIds.filter((id) => normalized.includes(id));
   return trades.length > 0 ? { kind: 'chosen', trades } : null;
 }
 

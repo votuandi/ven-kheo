@@ -10,7 +10,7 @@ export const giaHandmade: ModuleDefinition = {
   title: 'modules.gia-handmade.title',
   summary: 'modules.gia-handmade.summary',
   icon: { ios: 'scissors', android: 'content_cut' },
-  trades: ['ban-hang', 'handmade'],
+  trades: ['ban-hang'],
   status: 'available',
   Screen: GiaHandmadeScreen,
   summarizeRecord,
