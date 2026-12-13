@@ -1186,6 +1186,7 @@
     "luong-gross-net": {
       "title": "Lương gross/net",
       "summary": "Lương thực nhận từ lương thỏa thuận",
+      "savePlaceholder": "Ví dụ: Lương tháng 10",
       "directionPicker": "Chiều tính",
       "directions": {
         "grossToNet": "Gross ra net",
@@ -1538,7 +1539,7 @@
       "deleteConfirm": "Vẫn xóa"
     },
     "mung-cuoi": {
-      "title": "Sổ mừng cưới",
+      "title": "Sổ hiếu hỷ",
       "summary": "Ghi ai mừng bao nhiêu, đi lại cho phải lễ",
       "tabLabel": "Chiều mừng",
       "tab": {
@@ -1595,14 +1596,16 @@
       "eventSheet": {
         "title": "Sự kiện",
         "newTitle": "Sự kiện mới",
-        "kind": "Loại sự kiện",
+        "kind": "Gợi ý nhanh",
+        "name": "Tên sự kiện",
+        "namePlaceholder": "Đám cưới, đám giỗ, mừng thọ…",
         "date": "Ngày",
         "datePlaceholder": "08/11/2026",
         "badDate": "Ngày chưa đúng. Gõ theo dạng 08/11/2026.",
         "create": "Tạo sự kiện"
       },
       "profile": {
-        "back": "Sổ mừng cưới",
+        "back": "Sổ hiếu hỷ",
         "relation": "Quan hệ",
         "relationPlaceholder": "Bạn đại học, hàng xóm…",
         "receivedTotal": "Đã mừng mình",
@@ -1937,6 +1940,7 @@
     "saveTitle": "Lưu phép tính",
     "renameTitle": "Đổi tên",
     "nameLabel": "Tên sản phẩm",
+    "calcNameLabel": "Tên phép tính",
     "namePlaceholder": "Ví dụ: Áo thun cổ tròn",
     "confirm": "Lưu",
     "overwriteHint": "Bạn đang sửa “{name}”. Lưu đè bản cũ hay lưu thành bản mới?",

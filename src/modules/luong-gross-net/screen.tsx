@@ -224,6 +224,8 @@ export function LuongGrossNetScreen({ recordId }: ModuleScreenProps) {
         visible={saving}
         onClose={() => setSaving(false)}
         title={t('record.saveTitle')}
+        nameLabel={t('record.calcNameLabel')}
+        namePlaceholder={t(`${COPY}.savePlaceholder`)}
         hint={current ? t('record.overwriteHint', { name: current.name }) : undefined}
         initialName={current?.name ?? ''}
         actions={

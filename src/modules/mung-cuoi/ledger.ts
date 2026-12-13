@@ -16,7 +16,9 @@ export const emptyBook: Book = { events: [], people: [], gifts: [] };
 function parseEvent(value: unknown): GiftEvent | null {
   if (!isObject(value) || typeof value.id !== 'string' || !isTime(value.at)) return null;
   const kind = eventKinds.find((item) => item === value.kind);
-  return kind ? { id: value.id, kind, at: value.at } : null;
+  const customName = typeof value.name === 'string' && value.name.trim() !== '' ? value.name.trim() : undefined;
+  if (!kind && !customName) return null;
+  return customName ? { id: value.id, kind: kind ?? 'wedding', name: customName, at: value.at } : { id: value.id, kind: kind!, at: value.at };
 }
 
 function parsePerson(value: unknown): Person | null {
@@ -83,9 +85,10 @@ export function eventKindLabel(kind: EventKind): string {
   return t(`modules.mung-cuoi.eventKind.${kind}`);
 }
 
-/** `Đám cưới 08/11/2026`. */
+/** `Đám cưới 08/11/2026` hoặc tên sự kiện tự nhập kèm ngày. */
 export function eventLabel(event: GiftEvent): string {
-  return t('modules.mung-cuoi.eventLabel', { kind: eventKindLabel(event.kind), date: dateLabel(event.at) });
+  const title = event.name?.trim() || eventKindLabel(event.kind);
+  return t('modules.mung-cuoi.eventLabel', { kind: title, date: dateLabel(event.at) });
 }
 
 /** Sự kiện mặc định khi mở màn: ngày muộn nhất, cùng ngày thì cái thêm sau. */

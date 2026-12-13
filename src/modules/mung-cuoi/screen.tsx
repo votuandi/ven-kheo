@@ -3,7 +3,8 @@
 import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { GlassCard } from '@/components/glass-card';
@@ -43,6 +44,7 @@ const newId = (prefix: string, time: number) => `${prefix}-${time.toString(36)}-
 
 export function MungCuoiScreen(_props: ModuleScreenProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { preferences, analytics, dataFiles, notices, now } = useServices();
   const book = readBook(usePreference(BOOK_KEY));
   const [tab, setTab] = useState<Tab>('received');
@@ -53,8 +55,25 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
   const [profileId, setProfileId] = useState<string | null>(null);
   const [eventSheet, setEventSheet] = useState(false);
   const [undo, setUndo] = useState<{ gift: Gift; index: number } | null>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
   const nameInput = useRef<ComponentRef<typeof TextInput>>(null);
   const amountInput = useRef<ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', (e) => {
+      setKeyboardHeight(e.endCoordinates?.height ?? 0);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardHeight(0);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const androidKeyboardHeight = Platform.OS === 'android' ? keyboardHeight : 0;
 
   useEffect(() => {
     if (!undo) return;
@@ -109,7 +128,15 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
   const hasEntries = book.events.length > 0 || book.gifts.length > 0;
 
   return (
-    <View style={[styles.grow, { backgroundColor: theme.colors.piggyStart }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={insets.top + 44}
+      style={[
+        styles.grow,
+        { backgroundColor: theme.colors.piggyStart },
+        androidKeyboardHeight > 0 ? { paddingBottom: androidKeyboardHeight } : null,
+      ]}
+    >
       <ModuleBackdrop variant="warm" />
       {profilePerson ? (
         <ProfileView
@@ -272,7 +299,14 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
             ) : null}
           </ScrollView>
 
-          <View style={{ paddingHorizontal: theme.space.screenX, paddingTop: theme.space.sm, paddingBottom: theme.space.lg, gap: theme.space.sm }}>
+          <View
+            style={{
+              paddingHorizontal: theme.space.screenX,
+              paddingTop: theme.space.sm,
+              paddingBottom: androidKeyboardHeight > 0 ? theme.space.sm : Math.max(theme.space.lg, insets.bottom),
+              gap: theme.space.sm,
+            }}
+          >
             {suggestion && value !== suggestion.amount ? (
               <LiquidGlassView variant="pill">
                 <Pressable
@@ -347,8 +381,8 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
           setChosenEvent(id);
           setEventSheet(false);
         }}
-        onCreate={(kind, at) => {
-          const created = { id: newId('s', now()), kind, at };
+        onCreate={(kind, at, customName) => {
+          const created = customName ? { id: newId('s', now()), kind, name: customName, at } : { id: newId('s', now()), kind, at };
           save((prev) => addEvent(prev, created));
           setChosenEvent(created.id);
           setTab('received');
@@ -356,7 +390,7 @@ export function MungCuoiScreen(_props: ModuleScreenProps) {
         }}
         onClose={() => setEventSheet(false)}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

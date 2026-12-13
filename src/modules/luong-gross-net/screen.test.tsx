@@ -142,4 +142,12 @@ describe('Lương gross/net: lưu và chia sẻ', () => {
     expect(content?.headline).toMatchObject({ label: 'Lương thực nhận', value: '17.780.000 đ' });
     expect(content?.lines.map((line) => line.value)).toEqual(['20.000.000 đ', '−2.100.000 đ', '−120.000 đ', '24.300.000 đ']);
   });
+
+  it('tấm Lưu phép tính hiển thị nhãn "Tên phép tính" thay vì "Tên sản phẩm"', async () => {
+    await setup();
+    await type('luong-gross-net-amount', '20000000');
+    await userEvent.press(byId('luong-gross-net-save'));
+    expect(screen.getByText('Tên phép tính')).toBeOnTheScreen();
+    expect(screen.queryByText('Tên sản phẩm')).toBeNull();
+  });
 });
