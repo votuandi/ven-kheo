@@ -120,16 +120,21 @@ export function HeroSlider({
       >
         {/* SLIDE 1: HELLO + SHOE (CẦM ĐỒNG TIỀN) & SÂU (CẦM MÁY TÍNH) FULL-BLEED */}
         <View testID="hero-slide-hello" style={{ width: slideWidth, height: heroHeight }}>
-          <View style={styles.heroInner}>
+          <LinearGradient
+            colors={[...theme.gradients.helloHero]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={styles.heroInner}
+          >
             <Image
               source={HERO_HELLO}
-              resizeMode="cover"
+              resizeMode="contain"
               style={{
                 position: 'absolute',
-                top: -28,
+                bottom: 24,
                 left: 0,
                 width: slideWidth,
-                height: heroHeight + 28,
+                height: Math.round(slideWidth * (4 / 3)),
               }}
             />
             <View
@@ -146,7 +151,7 @@ export function HeroSlider({
                 {t('home.hero.helloGreeting', { name: displayName })}
               </Text>
             </View>
-          </View>
+          </LinearGradient>
         </View>
 
         {/* SLIDE 2: DASHBOARD QUẢN LÝ CHI TIÊU + SÂU (FULL-WIDTH) */}
