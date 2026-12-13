@@ -1,5 +1,7 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -12,9 +14,8 @@ type Props = {
 };
 
 /**
- * Thẻ kính: gom các dòng liên quan vào một bề mặt.
- * Android dùng nền đặc từ theme vì làm mờ nền tốn hiệu năng; iOS dùng lớp phủ trong suốt
- * của tokens. Hiệu ứng kính thật trên iOS (expo-glass-effect) thêm khi có máy Mac để kiểm.
+ * Thẻ kính Liquid Glass: gom các dòng liên quan vào một bề mặt trong mờ có ánh kính nhẹ
+ * và viền sáng nổi khối trên nền tươi của app.
  */
 export function GlassCard({ children, separated = false, style, testID }: Props) {
   const theme = useTheme();
@@ -24,35 +25,54 @@ export function GlassCard({ children, separated = false, style, testID }: Props)
     <View
       testID={testID}
       style={[
-        styles.card,
+        styles.outer,
         {
-          backgroundColor: Platform.OS === 'android' ? theme.glass.solidFill : theme.glass.fill,
-          borderColor: theme.glass.borderColor,
-          borderWidth: theme.glass.borderWidth,
           borderRadius: theme.radius.card,
-          paddingHorizontal: theme.space.cardX,
-          boxShadow: theme.elevation.card,
+          boxShadow: theme.liquidGlass.cardShadow,
         },
         style,
       ]}
     >
-      {separated
-        ? items.map((child, index) => (
-            <Fragment key={child.key ?? index}>
-              {index > 0 ? (
-                <View
-                  testID="glass-card-divider"
-                  style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.divider }}
-                />
-              ) : null}
-              {child}
-            </Fragment>
-          ))
-        : children}
+      <View
+        style={[
+          styles.clip,
+          {
+            backgroundColor: theme.glass.fill,
+            borderColor: theme.liquidGlass.rimColor,
+            borderWidth: theme.liquidGlass.rimWidth,
+            borderRadius: theme.radius.card,
+            paddingHorizontal: theme.space.cardX,
+          },
+        ]}
+      >
+        <BlurView intensity={theme.liquidGlass.blurCard} tint="light" style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={[...theme.liquidGlass.sheenColors]}
+          locations={[0, 0.5, 1]}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+        {separated
+          ? items.map((child, index) => (
+              <Fragment key={child.key ?? index}>
+                {index > 0 ? (
+                  <View
+                    testID="glass-card-divider"
+                    style={{ height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.divider }}
+                  />
+                ) : null}
+                {child}
+              </Fragment>
+            ))
+          : children}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { overflow: 'visible' },
+  outer: { overflow: 'visible' },
+  clip: { overflow: 'hidden' },
 });

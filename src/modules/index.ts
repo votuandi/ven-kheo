@@ -1,4 +1,5 @@
-// Sổ module của app. Thứ tự ở đây là thứ tự hiện trên Trang chủ: module dùng nhiều nhất đứng đầu.
+// Sổ module của app. Thứ tự ở đây là thứ tự hiện trên Trang chủ:
+// ưu tiên tiện ích phổ quát nhất, tiếp cận nhiều tệp người dùng và dùng thường xuyên nhất lên đầu.
 // Thêm module: tạo src/modules/<ma>/index.ts rồi thêm vào danh sách này. Không sửa vỏ app.
 import { createModuleRegistry } from '@/core/module-registry';
 
@@ -23,4 +24,31 @@ import { soGia } from './so-gia';
 import { soNo } from './so-no';
 import { taiXe } from './tai-xe';
 
-export const moduleRegistry = createModuleRegistry([laiSan, khuyenMai, quangCao, giaHandmade, giaVonMon, nhapHang, baoGia, chuTro, giaCong, duToan, luongCa, luongGrossNet, taiXe, chiaTienTro, laiVay, soNo, mungCuoi, soGia, heoDat, chiTieu]);
+export const moduleRegistry = createModuleRegistry([
+  // Nhóm 1: Phổ quát hằng ngày / hằng tuần cho hầu hết mọi người dùng
+  chiTieu,
+  heoDat,
+  soNo,
+  soGia,
+  // Nhóm 2: Tài chính cá nhân & đời sống đại chúng
+  luongGrossNet,
+  laiVay,
+  chiaTienTro,
+  // Nhóm 3: Bán hàng online (tệp kinh doanh đông nhất)
+  laiSan,
+  khuyenMai,
+  quangCao,
+  nhapHang,
+  // Nhóm 4: Đời sống & thu nhập linh hoạt
+  mungCuoi,
+  luongCa,
+  taiXe,
+  // Nhóm 5: Quán nhỏ, handmade & dịch vụ
+  giaVonMon,
+  giaHandmade,
+  baoGia,
+  // Nhóm 6: Nghề chuyên biệt
+  chuTro,
+  giaCong,
+  duToan,
+]);
