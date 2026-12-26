@@ -10,6 +10,8 @@
 Run them through `workflow.py run-check` for evidence, e.g.
   run-check android-maestro "python3 scripts/agents/android.py maestro" --device emulator-5554 ...
     --artifact .agents/evidence/maestro/junit.xml
+build and maestro wait for the machine-wide emulator lock (device_lock.py): one emulator is
+shared with 1001bode, listening-studio and luna-calendar.
 Machine defaults (serial, ports) come from env: VENKHEO_SERIAL, VENKHEO_METRO_PORT, VENKHEO_FEE_PORT.
 """
 import argparse
@@ -21,6 +23,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from fnmatch import fnmatch
 from pathlib import Path
+
+import device_lock
 
 ROOT = Path(__file__).resolve().parents[2]
 APP_ID = "com.venkheo.app"
@@ -222,9 +226,10 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.cmd == "doctor":
         return doctor(a.fix)
-    if a.cmd == "build":
-        return build(a.force)
-    return maestro(a.base, a.all, a.flows)
+    with device_lock.hold(f"ven-kheo android.py {a.cmd}"):  # shared emulator and RAM
+        if a.cmd == "build":
+            return build(a.force)
+        return maestro(a.base, a.all, a.flows)
 
 
 if __name__ == "__main__":
