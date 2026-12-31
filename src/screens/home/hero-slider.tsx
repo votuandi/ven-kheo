@@ -29,7 +29,7 @@ import { MiniDonutChart, type DonutSlice } from './mini-donut-chart';
 export const HERO_BOTTOM_OVERLAY_RESERVE = 116;
 
 /** Chấm trang nằm ngay trên dải Category, nội dung cao phải dừng phía trên chúng. */
-const PAGINATION_RESERVE = HERO_BOTTOM_OVERLAY_RESERVE + 10;
+const PAGINATION_RESERVE = HERO_BOTTOM_OVERLAY_RESERVE + 16;
 const SLIDES = [0, 1, 2, 3] as const;
 
 export function getHeroHeight(windowHeight: number): number {

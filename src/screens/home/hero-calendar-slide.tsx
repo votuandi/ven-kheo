@@ -6,13 +6,11 @@ import { LiquidGlassView } from '@/components/liquid-glass';
 import { t } from '@/core/i18n';
 import { formatMoney } from '@/core/money';
 import { monthCalendar } from '@/modules/chi-tieu/calc';
-import { CalendarGrid, MonthNav } from '@/modules/chi-tieu/calendar';
+import { CalendarGrid, MonthNav, WEEKDAY_ROW_HEIGHT } from '@/modules/chi-tieu/calendar';
 import type { ExpenseItem } from '@/modules/chi-tieu/schema';
 import { useTheme } from '@/theme';
 
-const WEEKDAY_ROW = 16;
 const MIN_CELL = 43;
-const MAX_CELL = 52;
 
 type Props = {
   items: readonly ExpenseItem[];
@@ -33,9 +31,9 @@ export function HeroCalendarSlide({ items, now, width, height, topInset, bottomR
   const anchor = anchorAt ?? now;
   const calendar = monthCalendar(items, anchor);
 
-  // Tháng dài 6 tuần vẫn phải nằm gọn phía trên thanh category, nên chiều cao ô tính cho 6 hàng.
-  const chrome = topInset + theme.size.touchMin + theme.space.xs + theme.space.xs * 2 + WEEKDAY_ROW + bottomReserve;
-  const cellHeight = Math.min(Math.max(Math.floor((height - chrome) / 6), MIN_CELL), MAX_CELL);
+  // Lịch cao hết phần slide còn trống phía trên chấm trang, dù tháng có 4, 5 hay 6 tuần.
+  const chrome = topInset + theme.size.touchMin + theme.space.xs + (theme.space.xs + theme.liquidGlass.rimWidth) * 2 + WEEKDAY_ROW_HEIGHT + bottomReserve;
+  const cellHeight = Math.max(Math.floor((height - chrome) / calendar.weeks.length), MIN_CELL);
 
   return (
     <View testID="hero-slide-lich" style={{ width, height }}>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -173,7 +173,8 @@ describe('Quản lý chi tiêu', () => {
       items: [{ id: 'i1', title: 'Ăn sáng', amount: 50000, categoryId: 'c1', tagIds: [], note: '', location: '', at: new Date(2026, 11, 5, 8, 0).getTime() }],
     });
     await userEvent.press(screen.getByRole('tab', { name: 'Lịch' }));
-    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('12/2026');
+    // Phần chọn tháng nằm trong cùng thẻ với lưới lịch.
+    expect(within(byId('chi-tieu-calendar-card')).getByTestId('chi-tieu-calendar-nav-label')).toHaveTextContent('12/2026');
     expect(byId('chi-tieu-calendar-expense-5')).toHaveTextContent('−50.000');
     expect(byId('chi-tieu-calendar-income-5')).toHaveTextContent('');
 

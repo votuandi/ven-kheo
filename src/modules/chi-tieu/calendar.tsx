@@ -14,16 +14,20 @@ import type { ExpenseItem } from './schema';
 
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 const CELL_HEIGHT = 56;
+export const WEEKDAY_ROW_HEIGHT = 18;
 
 /** Nút < và > hai bên nhãn tháng. */
 export function MonthNav({
   anchorAt,
   onChange,
   testID,
+  spread = false,
 }: {
   anchorAt: number;
   onChange: (nextAnchor: number) => void;
   testID: string;
+  /** Dàn hết bề ngang: hai nút ở hai mép, nhãn tháng ở giữa. */
+  spread?: boolean;
 }) {
   const theme = useTheme();
   const chevron = (step: -1 | 1) => (
@@ -46,7 +50,7 @@ export function MonthNav({
     </Pressable>
   );
   return (
-    <View style={styles.nav}>
+    <View style={[styles.nav, spread ? styles.spread : null]}>
       {chevron(-1)}
       <Text testID={`${testID}-label`} style={[theme.type.bodyStrong, { color: theme.colors.text }]}>
         {periodLabel('month', anchorAt)}
@@ -76,6 +80,8 @@ export function CalendarGrid({
 }) {
   const theme = useTheme();
   const todayAt = periodRange('day', now).start;
+  // Chiều cao cố định: dòng trống và dòng có số phải cao bằng nhau thì các ô mới thẳng hàng.
+  const amountHeight = Math.ceil((theme.type.calendarAmount.lineHeight ?? 0) * maxFontScale);
 
   const amount = (value: number, sign: '+' | '−', color: string, id: string): ReactNode => (
     <Text
@@ -84,7 +90,7 @@ export function CalendarGrid({
       adjustsFontSizeToFit
       minimumFontScale={0.7}
       maxFontSizeMultiplier={maxFontScale}
-      style={[theme.type.calendarAmount, styles.amount, { color, minHeight: theme.type.calendarAmount.lineHeight }]}
+      style={[theme.type.calendarAmount, styles.amount, { color, height: amountHeight }]}
     >
       {value > 0 ? `${sign}${formatCompactMoney(value)}` : ''}
     </Text>
@@ -112,7 +118,6 @@ export function CalendarGrid({
               styles.cell,
               {
                 height: cellHeight,
-                paddingTop: theme.space.xxs,
                 borderRadius: theme.radius.segment,
                 borderColor: day.at === selectedAt ? theme.colors.primary : 'transparent',
                 backgroundColor: isToday ? theme.colors.primaryTint : 'transparent',
@@ -219,18 +224,17 @@ export function CalendarView({
         gap: theme.space.md,
       }}
     >
-      <View style={styles.center}>
-        <MonthNav
-          testID="chi-tieu-calendar-nav"
-          anchorAt={anchorAt}
-          onChange={(next) => {
-            setAnchorAt(next);
-            setSelectedAt(null);
-          }}
-        />
-      </View>
-      <GlassCard>
-        <View style={{ paddingVertical: theme.space.sm }}>
+      <GlassCard testID="chi-tieu-calendar-card">
+        <View style={{ paddingTop: theme.space.xs, paddingBottom: theme.space.sm }}>
+          <MonthNav
+            testID="chi-tieu-calendar-nav"
+            anchorAt={anchorAt}
+            onChange={(next) => {
+              setAnchorAt(next);
+              setSelectedAt(null);
+            }}
+            spread
+          />
           <CalendarGrid
             testID="chi-tieu-calendar"
             calendar={calendar}
@@ -295,10 +299,10 @@ export function CalendarView({
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   nav: { flexDirection: 'row', alignItems: 'center' },
+  spread: { justifyContent: 'space-between' },
   week: { flexDirection: 'row' },
-  weekday: { flex: 1, textAlign: 'center' },
-  // Xếp từ trên xuống để số ngày thẳng hàng dù ô có tiền hay không.
-  cell: { flex: 1, alignItems: 'center', borderWidth: 1 },
+  weekday: { flex: 1, height: WEEKDAY_ROW_HEIGHT, textAlign: 'center' },
+  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   blank: { borderColor: 'transparent' },
   amount: { width: '100%', textAlign: 'center' },
   grow: { flex: 1 },
