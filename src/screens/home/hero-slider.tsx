@@ -21,11 +21,16 @@ import { savingsTotal } from '@/modules/heo-dat/calc';
 import type { PiggyBook } from '@/modules/heo-dat/schema';
 import { useTheme } from '@/theme';
 
+import { HeroCalendarSlide } from './hero-calendar-slide';
 import { ExpenseSauStage, HelloMascotStage, PiggyShoeStage } from './hero-mascots';
 import { MiniDonutChart, type DonutSlice } from './mini-donut-chart';
 
 /** Khoảng trống cuối Layer 1 để Layer 2 (Category overlay) và viền bo trên Layer 3 không che nội dung. */
 export const HERO_BOTTOM_OVERLAY_RESERVE = 116;
+
+/** Chấm trang nằm ngay trên dải Category, nội dung cao phải dừng phía trên chúng. */
+const PAGINATION_RESERVE = HERO_BOTTOM_OVERLAY_RESERVE + 16;
+const SLIDES = [0, 1, 2, 3] as const;
 
 export function getHeroHeight(windowHeight: number): number {
   return Math.min(Math.max(Math.round(windowHeight * 0.65), 490), 620);
@@ -37,15 +42,17 @@ type Props = {
   piggyBook: PiggyBook;
   now: number;
   onOpenExpense: () => void;
+  onOpenCalendar: () => void;
   onOpenPiggy: () => void;
   onQuickDeposit: () => void;
 };
 
 /**
- * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình có hoạt cảnh độc lập:
+ * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 4 màn hình:
  * 1) Hello: Shoe tung nhẹ đồng xu vàng & Sâu nhấn máy tính độc lập trên nền đồi cỏ tĩnh
  * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
  * 3) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
+ * 4) Lịch chi tiêu: lưới tháng có thu, chi từng ngày; đổi tháng tại chỗ, chạm lưới mở tab Lịch
  */
 export function HeroSlider({
   userName,
@@ -53,6 +60,7 @@ export function HeroSlider({
   piggyBook,
   now,
   onOpenExpense,
+  onOpenCalendar,
   onOpenPiggy,
   onQuickDeposit,
 }: Props) {
@@ -100,7 +108,7 @@ export function HeroSlider({
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = event.nativeEvent.contentOffset.x;
     const next = Math.round(x / slideWidth);
-    if (next >= 0 && next <= 2 && next !== activeIndex) {
+    if (next >= 0 && next < SLIDES.length && next !== activeIndex) {
       setActiveIndex(next);
     }
   };
@@ -340,6 +348,17 @@ export function HeroSlider({
             </View>
           </LinearGradient>
         </Pressable>
+
+        {/* SLIDE 4: LỊCH CHI TIÊU */}
+        <HeroCalendarSlide
+          items={expenseBook.items}
+          now={now}
+          width={slideWidth}
+          height={heroHeight}
+          topInset={topInset}
+          bottomReserve={PAGINATION_RESERVE}
+          onOpen={onOpenCalendar}
+        />
       </ScrollView>
 
       {/* Pagination dots nổi trên Layer 1, ngay trên dải Category */}
@@ -354,7 +373,7 @@ export function HeroSlider({
             { paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 1, gap: theme.space.xs + 2 },
           ]}
         >
-          {[0, 1, 2].map((index) => {
+          {SLIDES.map((index) => {
             const active = activeIndex === index;
             return (
               <Pressable

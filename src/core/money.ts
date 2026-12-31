@@ -37,6 +37,19 @@ export function formatMoney(value: number): string {
   return `${formatNumber(value)} ${CURRENCY}`;
 }
 
+/**
+ * Số tiền trong ô rất hẹp (lịch tháng): dưới 1 triệu ghi đủ `150.000`, từ 1 triệu rút gọn `1,25tr`, `2,5tỷ`.
+ * Số rút gọn làm tròn tới hai chữ số thập phân; màn dùng nó phải cho xem số đủ ở chỗ khác.
+ */
+export function formatCompactMoney(value: number): string {
+  assertMoney(value);
+  if (value < 0) throw new RangeError(`Chỉ rút gọn số tiền không âm, nhận ${value}`);
+  if (value < 1_000_000) return formatNumber(value);
+  const millionHundredths = Math.round(value / 10_000);
+  if (millionHundredths < 100_000) return `${formatDecimal(millionHundredths / 100)}tr`;
+  return `${formatDecimal(Math.round(value / 10_000_000) / 100)}tỷ`;
+}
+
 /** Lãi/lỗ theo design/voice.md: `+37.000 đ`, `−4.000 đ` (dấu trừ U+2212), `0 đ`. */
 export function formatSignedMoney(value: number): string {
   assertMoney(value);

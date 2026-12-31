@@ -14,11 +14,12 @@ import { ModuleMascotBanner, type MascotMood } from '@/components/module-mascot'
 import { UndoBar } from '@/components/undo-bar';
 import { t, type TranslationKey } from '@/core/i18n';
 import type { ModuleScreenProps } from '@/core/module-registry';
-import { formatMoney } from '@/core/money';
+import { formatMoney, formatSignedMoney } from '@/core/money';
 import { usePreference, useServices } from '@/core/services';
 import { useTheme } from '@/theme';
 
-import { formatDateTime, periodSummary } from './calc';
+import { formatDateTime, isIncome, periodSummary } from './calc';
+import { CalendarView } from './calendar';
 import { DashboardView } from './dashboard';
 import {
   addCategory,
@@ -36,7 +37,10 @@ import {
 import {
   BOOK_KEY,
   MODULE_ID,
+  TAB_PARAM,
+  tabs,
   UNDO_MS,
+  type ChiTieuTab,
   type ExpenseBook,
   type ExpenseCategory,
   type ExpenseItem,
@@ -48,20 +52,20 @@ import { ExpenseSheet, TaxonomySheet, type ExpenseForm } from './sheets';
 const newId = (prefix: string, time: number) =>
   `${prefix}-${time.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-const tabs = ['list', 'dashboard'] as const;
-
-export function ChiTieuScreen(_props: ModuleScreenProps) {
+export function ChiTieuScreen({ params }: ModuleScreenProps) {
   const theme = useTheme();
   const { preferences, analytics, now } = useServices();
   const book = readBook(usePreference(BOOK_KEY));
 
-  const [tab, setTab] = useState<(typeof tabs)[number]>('list');
+  const [tab, setTab] = useState<ChiTieuTab>(() => tabs.find((item) => item === params?.[TAB_PARAM]) ?? 'list');
   const [period, setPeriod] = useState<ExpensePeriod>('month');
   const [anchorAt, setAnchorAt] = useState<number>(() => now());
   const [filterCat, setFilterCat] = useState<string | null>(null);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editing, setEditing] = useState<ExpenseItem | null>(null);
+  // Ngày đang chọn trên lịch: khoản mới thêm từ đó lấy sẵn ngày này.
+  const [draftAt, setDraftAt] = useState<number | null>(null);
   const [taxonomyOpen, setTaxonomyOpen] = useState(false);
   const [undo, setUndo] = useState<{ item: ExpenseItem; index: number } | null>(null);
 
@@ -109,6 +113,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
   const handleSaveExpense = (form: ExpenseForm): TranslationKey | null => {
     const item: ExpenseItem = {
       id: form.id ?? newId('exp', now()),
+      ...(form.kind === 'income' ? { kind: form.kind } : null),
       title: form.title,
       amount: form.amount,
       categoryId: form.categoryId,
@@ -139,6 +144,17 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
     save((prev) => restoreItem(prev, item, index));
   };
 
+  const openNew = (at: number | null) => {
+    setEditing(null);
+    setDraftAt(at);
+    setSheetOpen(true);
+  };
+  const openEdit = (item: ExpenseItem) => {
+    setEditing(item);
+    setDraftAt(null);
+    setSheetOpen(true);
+  };
+
   const categoryNameById = new Map(book.categories.map((c) => [c.id, c.name]));
   const tagNameById = new Map(book.tags.map((tg) => [tg.id, tg.name]));
   const visibleItems = filteredItems(book, { categoryId: filterCat, tagId: filterTag });
@@ -165,7 +181,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
         <SegmentedControl
           testID="chi-tieu-tabs"
           accent="green"
-          values={[t('modules.chi-tieu.tabs.list'), t('modules.chi-tieu.tabs.dashboard')]}
+          values={tabs.map((item) => t(`modules.chi-tieu.tabs.${item}`))}
           selectedIndex={tabs.indexOf(tab)}
           onChange={(event) => {
             const next = tabs[event.nativeEvent.selectedSegmentIndex];
@@ -185,6 +201,8 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
           }}
           onChangeAnchor={setAnchorAt}
         />
+      ) : tab === 'calendar' ? (
+        <CalendarView items={book.items} now={now()} onAdd={openNew} onEdit={openEdit} />
       ) : (
         <ScrollView
           testID="chi-tieu-list-view"
@@ -221,10 +239,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                 testID="chi-tieu-add-expense"
                 tone="green"
                 label={t('modules.chi-tieu.actions.addExpense')}
-                onPress={() => {
-                  setEditing(null);
-                  setSheetOpen(true);
-                }}
+                onPress={() => openNew(null)}
               />
             </View>
             <Button
@@ -284,7 +299,10 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
             ) : (
               <GlassCard testID="chi-tieu-items" separated>
                 {visibleItems.map((item) => {
-                  const categoryLabel = categoryNameById.get(item.categoryId) ?? t('modules.chi-tieu.uncategorized');
+                  const income = isIncome(item);
+                  const categoryLabel = income
+                    ? t('modules.chi-tieu.kind.income')
+                    : (categoryNameById.get(item.categoryId) ?? t('modules.chi-tieu.uncategorized'));
                   const tagLabels = item.tagIds
                     .map((id) => tagNameById.get(id))
                     .filter((name): name is string => Boolean(name));
@@ -293,15 +311,14 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
                       <Pressable
                         testID={`chi-tieu-edit-${item.id}`}
                         accessibilityRole="button"
-                        onPress={() => {
-                          setEditing(item);
-                          setSheetOpen(true);
-                        }}
+                        onPress={() => openEdit(item)}
                         style={styles.grow}
                       >
                         <View style={styles.between}>
                           <Text style={[theme.type.rowTitle, styles.grow, { color: theme.colors.text }]}>{item.title}</Text>
-                          <Text style={[theme.type.rowValue, { color: theme.colors.negative }]}>{formatMoney(item.amount)}</Text>
+                          <Text style={[theme.type.rowValue, { color: income ? theme.colors.positive : theme.colors.negative }]}>
+                            {formatSignedMoney(income ? item.amount : -item.amount)}
+                          </Text>
                         </View>
                         <Text style={[theme.type.caption, { color: theme.colors.textSecondary, marginTop: theme.space.xxs }]}>
                           {t('modules.chi-tieu.list.metaLine', {
@@ -364,7 +381,7 @@ export function ChiTieuScreen(_props: ModuleScreenProps) {
         editing={editing}
         categories={book.categories}
         tags={book.tags}
-        now={now()}
+        now={draftAt ?? now()}
         onCreateCategory={handleCreateCategory}
         onCreateTag={handleCreateTag}
         onSubmit={handleSaveExpense}

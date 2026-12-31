@@ -80,6 +80,9 @@ function buildType() {
     priceTag: { fontFamily: fontFamilies[700], fontSize: 18, fontVariant: ['tabular-nums'] } as TextStyle,
     // Giá đơn vị trong thẻ gói ở màn So giá đơn vị (mockup 28): cỡ 22, số cùng độ rộng.
     cardValue: { fontFamily: fontFamilies[600], fontSize: 22, fontVariant: ['tabular-nums'] } as TextStyle,
+    // Ô ngày trong lịch chi tiêu: số ngày và hai dòng thu, chi.
+    calendarDay: { fontFamily: fontFamilies[600], fontSize: 12, lineHeight: 15 } as TextStyle,
+    calendarAmount: { fontFamily: fontFamilies[600], fontSize: 10, lineHeight: 12, fontVariant: ['tabular-nums'] } as TextStyle,
     // Tờ chứng từ xem trước (mockup 15): chữ nhỏ như trên giấy A5.
     paperSeller: { fontFamily: fontFamilies[700], fontSize: 14 } as TextStyle,
     paperTitle: { fontFamily: fontFamilies[700], fontSize: 18, letterSpacing: 0.5 } as TextStyle,

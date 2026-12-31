@@ -20,7 +20,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'com.venkheo.app',
-    icon: './assets/expo.icon',
     supportsTablet: false,
   },
   android: {

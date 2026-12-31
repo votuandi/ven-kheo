@@ -24,11 +24,13 @@ export function AppStack() {
           color: theme.colors.text,
         },
         headerShadowVisible: false,
+        // Nút quay lại của iOS chỉ có mũi tên, không kèm tên màn trước.
+        headerBackButtonDisplayMode: 'minimal',
       }}
     >
       {/* Trang chủ và mọi màn khác chỉ mở được sau khi qua màn Chọn nghề (US-01, AC 1 và 2). */}
       <Stack.Protected guard={onboarded}>
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(tabs)" options={{ title: t('tabs.home') }} />
         <Stack.Screen
           name="module/[id]"
           options={{

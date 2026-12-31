@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent, within } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -11,7 +11,7 @@ import { ChiTieuScreen } from './screen';
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 const NOW = new Date(2026, 11, 11, 14, 0).getTime();
 
-async function open(book?: ExpenseBook) {
+async function open(book?: ExpenseBook, params?: Record<string, string>) {
   const built = makeServices({ now: () => NOW });
   const { preferences } = built.services;
   if (book) preferences.set(BOOK_KEY, book);
@@ -20,7 +20,7 @@ async function open(book?: ExpenseBook) {
       <built.wrapper>{children}</built.wrapper>
     </SafeAreaProvider>
   );
-  await render(<ChiTieuScreen />, { wrapper: Wrapper });
+  await render(<ChiTieuScreen params={params} />, { wrapper: Wrapper });
   return { ...built, saved: () => readBook(preferences.get(BOOK_KEY)) };
 }
 
@@ -164,5 +164,58 @@ describe('Quản lý chi tiêu', () => {
     // Chạm lại tag đang chọn để bỏ lọc -> hiện lại tất cả
     await userEvent.press(byId('chi-tieu-filter-tag-t1'));
     expect(byId('chi-tieu-item-i2')).toBeTruthy();
+  });
+
+  it('ghi khoản thu từ lịch: vào đúng ngày đang chọn, hiện dòng thu và chi, không tính vào tổng chi', async () => {
+    const { saved } = await open({
+      categories: [{ id: 'c1', name: 'Ăn uống' }],
+      tags: [],
+      items: [{ id: 'i1', title: 'Ăn sáng', amount: 50000, categoryId: 'c1', tagIds: [], note: '', location: '', at: new Date(2026, 11, 5, 8, 0).getTime() }],
+    });
+    await userEvent.press(screen.getByRole('tab', { name: 'Lịch' }));
+    // Phần chọn tháng nằm trong cùng thẻ với lưới lịch.
+    expect(within(byId('chi-tieu-calendar-card')).getByTestId('chi-tieu-calendar-nav-label')).toHaveTextContent('12/2026');
+    expect(byId('chi-tieu-calendar-expense-5')).toHaveTextContent('−50.000');
+    expect(byId('chi-tieu-calendar-income-5')).toHaveTextContent('');
+
+    await userEvent.press(byId('chi-tieu-calendar-day-5'));
+    await userEvent.press(byId('chi-tieu-calendar-add'));
+    await userEvent.press(screen.getByRole('tab', { name: 'Khoản thu' }));
+    await fireEvent.changeText(byId('chi-tieu-form-title'), 'Tiền lương');
+    await fireEvent.changeText(byId('chi-tieu-form-amount'), '12500000');
+    await userEvent.press(byId('chi-tieu-form-save'));
+
+    expect(saved().items[1]).toMatchObject({ kind: 'income', amount: 12500000, categoryId: '', at: new Date(2026, 11, 5, 14, 0).getTime() });
+    expect(byId('chi-tieu-calendar-income-5')).toHaveTextContent('+12,5tr');
+    // Ô lịch rút gọn, chi tiết ngày hiện đủ số tiền.
+    expect(byId('chi-tieu-calendar-detail-income')).toHaveTextContent('+12.500.000 đ');
+    expect(byId('chi-tieu-calendar-detail-expense')).toHaveTextContent('−50.000 đ');
+
+    await userEvent.press(screen.getByRole('tab', { name: 'Thu chi' }));
+    expect(byId('chi-tieu-month-total')).toHaveTextContent('50.000 đ');
+  });
+
+  it('nút < và > chuyển tháng trước và tháng sau, qua cả năm', async () => {
+    await open({
+      categories: [],
+      tags: [],
+      items: [{ id: 'i1', title: 'Tiền nhà', amount: 3000000, categoryId: '', tagIds: [], note: '', location: '', at: new Date(2026, 10, 30, 8, 0).getTime() }],
+    });
+    await userEvent.press(screen.getByRole('tab', { name: 'Lịch' }));
+    await userEvent.press(byId('chi-tieu-calendar-nav-prev'));
+    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('11/2026');
+    expect(byId('chi-tieu-calendar-expense-30')).toHaveTextContent('−3tr');
+    expect(screen.queryByTestId('chi-tieu-calendar-day-31')).toBeNull();
+    await userEvent.press(byId('chi-tieu-calendar-nav-next'));
+    await userEvent.press(byId('chi-tieu-calendar-nav-next'));
+    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('01/2027');
+  });
+
+  it('mở sẵn tab Lịch khi tham số điều hướng yêu cầu, tham số lạ thì mở danh sách', async () => {
+    await open(undefined, { tab: 'calendar' });
+    expect(byId('chi-tieu-calendar')).toBeOnTheScreen();
+    await screen.unmount();
+    await open(undefined, { tab: 'khong-co' });
+    expect(byId('chi-tieu-list-view')).toBeOnTheScreen();
   });
 });

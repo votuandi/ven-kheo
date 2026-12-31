@@ -1,4 +1,4 @@
-import { formatDateTime, parseDateTime, periodLabel, periodRange, periodSummary, shiftPeriod } from './calc';
+import { formatDateTime, monthCalendar, parseDateTime, periodLabel, periodRange, periodSummary, shiftPeriod } from './calc';
 import { addCategory, addTag, emptyBook, filteredItems, readBook, removeCategory, removeItem, removeTag, restoreItem, upsertItem } from './ledger';
 import type { ExpenseCategory, ExpenseItem, ExpenseTag } from './schema';
 
@@ -143,5 +143,57 @@ describe('chi-tieu calc', () => {
     });
     expect(parsed.categories).toHaveLength(1);
     expect(parsed.items).toHaveLength(1);
+  });
+});
+
+describe('lịch chi tiêu theo tháng', () => {
+  const income = (id: string, amount: number, at: number): ExpenseItem => ({ ...item(id, 'Lương', amount, '', at), kind: 'income' });
+
+  it('xếp ngày theo tuần T2–CN và cộng thu, chi từng ngày', () => {
+    const items = [
+      item('a', 'Cà phê', 45000, '', new Date(2026, 11, 1, 0, 0).getTime()),
+      item('b', 'Cơm', 65000, '', new Date(2026, 11, 1, 23, 59).getTime()),
+      income('c', 12500000, new Date(2026, 11, 31, 23, 59).getTime()),
+      item('ngoài tháng', 'Tết', 999000, '', new Date(2027, 0, 1, 0, 0).getTime()),
+    ];
+    const calendar = monthCalendar(items, ANCHOR);
+    // 01/12/2026 là Thứ Ba.
+    expect(calendar.weeks[0]?.map((day) => day?.day ?? null)).toEqual([null, 1, 2, 3, 4, 5, 6]);
+    expect(calendar.weeks.every((week) => week.length === 7)).toBe(true);
+    const days = calendar.weeks.flat().filter((day) => day !== null);
+    expect(days).toHaveLength(31);
+    expect(days[0]).toMatchObject({ day: 1, income: 0, expense: 110000 });
+    expect(days[30]).toMatchObject({ day: 31, income: 12500000, expense: 0 });
+    expect(calendar).toMatchObject({ label: '12/2026', income: 12500000, expense: 110000 });
+  });
+
+  it('đúng số ngày với tháng 2 nhuận, tháng 6 tuần và tháng bắt đầu Thứ Hai', () => {
+    const shape = (year: number, month: number) => {
+      const { weeks } = monthCalendar([], new Date(year, month, 15).getTime());
+      return [weeks.length, weeks.flat().filter((day) => day !== null).length];
+    };
+    expect(shape(2028, 1)).toEqual([5, 29]);
+    expect(shape(2027, 1)).toEqual([4, 28]);
+    expect(shape(2026, 7)).toEqual([6, 31]);
+  });
+
+  it('bất biến: tổng các ngày bằng tổng tháng, và khoản thu không lẫn vào thống kê chi', () => {
+    const items = Array.from({ length: 60 }, (_, index) => {
+      const at = new Date(2026, 11, 1 + (index % 31), index % 24).getTime();
+      return index % 3 === 0 ? income(`i${index}`, 1000 + index, at) : item(`e${index}`, 'Chi', 500 + index, '', at);
+    });
+    const calendar = monthCalendar(items, ANCHOR);
+    const days = calendar.weeks.flat().filter((day) => day !== null);
+    expect(days.reduce((sum, day) => sum + day.income, 0)).toBe(calendar.income);
+    expect(calendar.income + calendar.expense).toBe(items.reduce((sum, entry) => sum + entry.amount, 0));
+    const summary = periodSummary(items, [], [], 'month', ANCHOR, 'Khác');
+    expect(summary.total).toBe(calendar.expense);
+    expect(summary.count).toBe(40);
+  });
+
+  it('sổ cũ không có loại thì là khoản chi, khoản thu đọc lại nguyên vẹn', () => {
+    const old = item('cu', 'Cũ', 1000, '', ANCHOR);
+    const saved = readBook({ categories: [], tags: [], items: [old, income('thu', 2000, ANCHOR), { ...old, id: 'la', kind: 'gì đó' }] });
+    expect(saved.items.map((entry) => entry.kind)).toEqual([undefined, 'income', undefined]);
   });
 });

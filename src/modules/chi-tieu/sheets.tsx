@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { FilterChip } from '@/components/filter-chip';
 import { GlassCard } from '@/components/glass-card';
 import { GroupLabel } from '@/components/group-label';
+import { LiquidGlassSegmentedControl as SegmentedControl } from '@/components/liquid-glass-segmented-control';
 import { MoneyInputRow } from '@/components/money-input-row';
 import { Sheet } from '@/components/sheet';
 import { t, type TranslationKey } from '@/core/i18n';
@@ -13,7 +14,7 @@ import { formatNumber, parseMoney } from '@/core/money';
 import { useTheme } from '@/theme';
 
 import { formatDateTime, parseDateTime } from './calc';
-import type { ExpenseCategory, ExpenseItem, ExpenseTag } from './schema';
+import { itemKinds, type ExpenseCategory, type ExpenseItem, type ExpenseTag, type ItemKind } from './schema';
 
 function TextField({
   label,
@@ -48,6 +49,7 @@ function TextField({
 
 export type ExpenseForm = {
   id?: string;
+  kind: ItemKind;
   title: string;
   amount: number;
   categoryId: string;
@@ -116,6 +118,7 @@ function ExpenseFields({
 }) {
   const theme = useTheme();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [kind, setKind] = useState<ItemKind>(editing?.kind ?? 'expense');
   const [title, setTitle] = useState(editing?.title ?? '');
   const [amountText, setAmountText] = useState(editing ? formatNumber(editing.amount) : '');
   const [categoryId, setCategoryId] = useState(editing?.categoryId ?? (categories[0]?.id ?? ''));
@@ -166,9 +169,11 @@ function ExpenseFields({
     setError(
       onSubmit({
         ...(editing ? { id: editing.id } : {}),
+        kind,
         title: trimmedTitle,
         amount,
-        categoryId,
+        // Nhóm chỉ dành cho khoản chi.
+        categoryId: kind === 'income' ? '' : categoryId,
         tagIds,
         note: note.trim(),
         location: location.trim(),
@@ -188,6 +193,16 @@ function ExpenseFields({
       style={styles.sheetScroll}
       contentContainerStyle={{ gap: theme.space.md, paddingBottom: theme.space.sm }}
     >
+      <SegmentedControl
+        testID="chi-tieu-form-kind"
+        accent="green"
+        values={itemKinds.map((item) => t(`modules.chi-tieu.kind.${item}`))}
+        selectedIndex={itemKinds.indexOf(kind)}
+        onChange={(event) => {
+          const next = itemKinds[event.nativeEvent.selectedSegmentIndex];
+          if (next) setKind(next);
+        }}
+      />
       <GlassCard separated>
         <TextField
           testID="chi-tieu-form-title"
@@ -227,64 +242,66 @@ function ExpenseFields({
         />
       </GlassCard>
 
-      <View style={{ gap: theme.space.xs }}>
-        <GroupLabel>{t('modules.chi-tieu.form.category')}</GroupLabel>
-        <View style={[styles.chipWrap, { gap: theme.space.xs }]}>
-          {categories.map((cat) => (
-            <FilterChip
-              key={cat.id}
-              testID={`chi-tieu-form-cat-${cat.id}`}
-              label={cat.name}
-              accent="green"
-              selected={categoryId === cat.id}
-              onPress={() => setCategoryId(categoryId === cat.id ? '' : cat.id)}
+      {kind === 'expense' ? (
+        <View style={{ gap: theme.space.xs }}>
+          <GroupLabel>{t('modules.chi-tieu.form.category')}</GroupLabel>
+          <View style={[styles.chipWrap, { gap: theme.space.xs }]}>
+            {categories.map((cat) => (
+              <FilterChip
+                key={cat.id}
+                testID={`chi-tieu-form-cat-${cat.id}`}
+                label={cat.name}
+                accent="green"
+                selected={categoryId === cat.id}
+                onPress={() => setCategoryId(categoryId === cat.id ? '' : cat.id)}
+              />
+            ))}
+          </View>
+          <View style={[styles.inlineAdd, { gap: theme.space.sm }]}>
+            <TextInput
+              testID="chi-tieu-quick-cat-input"
+              value={quickCat}
+              onChangeText={setQuickCat}
+              onFocus={scrollToBottom}
+              placeholder={t('modules.chi-tieu.form.quickCatPlaceholder')}
+              placeholderTextColor={theme.colors.textSecondary}
+              selectionColor={theme.colors.primary}
+              style={[
+                theme.type.body,
+                styles.grow,
+                styles.inlineInput,
+                {
+                  color: theme.colors.text,
+                  backgroundColor: theme.liquidGlass.cardFill,
+                  borderColor: theme.liquidGlass.sideRimColor,
+                  borderRadius: theme.radius.button,
+                  paddingHorizontal: theme.space.md,
+                  minHeight: theme.size.touchMin,
+                },
+              ]}
             />
-          ))}
+            <Pressable
+              testID="chi-tieu-quick-cat-add"
+              accessibilityRole="button"
+              onPress={handleQuickAddCategory}
+              style={[
+                styles.smallBtn,
+                {
+                  backgroundColor: theme.colors.primaryTint,
+                  borderRadius: theme.radius.button,
+                  borderWidth: theme.liquidGlass.rimWidth,
+                  borderColor: theme.liquidGlass.rimColor,
+                  paddingHorizontal: theme.space.md,
+                  minHeight: theme.size.touchMin,
+                  boxShadow: theme.liquidGlass.pillShadow,
+                },
+              ]}
+            >
+              <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.actions.addShort')}</Text>
+            </Pressable>
+          </View>
         </View>
-        <View style={[styles.inlineAdd, { gap: theme.space.sm }]}>
-          <TextInput
-            testID="chi-tieu-quick-cat-input"
-            value={quickCat}
-            onChangeText={setQuickCat}
-            onFocus={scrollToBottom}
-            placeholder={t('modules.chi-tieu.form.quickCatPlaceholder')}
-            placeholderTextColor={theme.colors.textSecondary}
-            selectionColor={theme.colors.primary}
-            style={[
-              theme.type.body,
-              styles.grow,
-              styles.inlineInput,
-              {
-                color: theme.colors.text,
-                backgroundColor: theme.liquidGlass.cardFill,
-                borderColor: theme.liquidGlass.sideRimColor,
-                borderRadius: theme.radius.button,
-                paddingHorizontal: theme.space.md,
-                minHeight: theme.size.touchMin,
-              },
-            ]}
-          />
-          <Pressable
-            testID="chi-tieu-quick-cat-add"
-            accessibilityRole="button"
-            onPress={handleQuickAddCategory}
-            style={[
-              styles.smallBtn,
-              {
-                backgroundColor: theme.colors.primaryTint,
-                borderRadius: theme.radius.button,
-                borderWidth: theme.liquidGlass.rimWidth,
-                borderColor: theme.liquidGlass.rimColor,
-                paddingHorizontal: theme.space.md,
-                minHeight: theme.size.touchMin,
-                boxShadow: theme.liquidGlass.pillShadow,
-              },
-            ]}
-          >
-            <Text style={[theme.type.badge, { color: theme.colors.primaryDeep }]}>{t('modules.chi-tieu.actions.addShort')}</Text>
-          </Pressable>
-        </View>
-      </View>
+      ) : null}
 
       <View style={{ gap: theme.space.xs }}>
         <GroupLabel>{t('modules.chi-tieu.form.tags')}</GroupLabel>

@@ -1,4 +1,4 @@
-import { formatDecimal, formatDecimalTyping, formatQuantity, QUANTITY_INPUT, formatRatio, parseDecimalInput, formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
+import { formatCompactMoney, formatDecimal, formatDecimalTyping, formatQuantity, QUANTITY_INPUT, formatRatio, parseDecimalInput, formatMoney, formatMoneyInput, formatRateInput, formatRateTyping, formatSignedMoney, formatNumber, formatPercent, parseMoney, parseMoneyOrZero, parseRateInput, percentOneDecimal, roundMoney } from '@/core/money';
 
 describe('formatMoney', () => {
   it.each([
@@ -306,5 +306,26 @@ describe('ô nhập lượng (US-07)', () => {
     expect(formatQuantity(0.125)).toBe('0,125');
     expect(formatQuantity(200)).toBe('200');
     expect(formatQuantity(1.5)).toBe('1,5');
+  });
+});
+
+describe('formatCompactMoney', () => {
+  it.each([
+    [0, '0'],
+    [150000, '150.000'],
+    [999999, '999.999'],
+    [1000000, '1tr'],
+    [1250000, '1,25tr'],
+    [12345678, '12,35tr'],
+    [999994999, '999,99tr'],
+    [999995000, '1tỷ'],
+    [2500000000, '2,5tỷ'],
+  ])('%p → %p', (value, text) => {
+    expect(formatCompactMoney(value)).toBe(text);
+  });
+
+  it('từ chối số âm và số lẻ', () => {
+    expect(() => formatCompactMoney(-1)).toThrow(RangeError);
+    expect(() => formatCompactMoney(1.5)).toThrow(RangeError);
   });
 });
