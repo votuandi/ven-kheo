@@ -34,7 +34,7 @@ import {
   useTradeSelection,
 } from '@/core/services';
 import { readBook as readExpenseBook } from '@/modules/chi-tieu/ledger';
-import { BOOK_KEY as EXPENSE_BOOK_KEY, MODULE_ID as EXPENSE_MODULE_ID } from '@/modules/chi-tieu/schema';
+import { BOOK_KEY as EXPENSE_BOOK_KEY, MODULE_ID as EXPENSE_MODULE_ID, TAB_PARAM as EXPENSE_TAB_PARAM } from '@/modules/chi-tieu/schema';
 import { addBank, addDeposit, readBook as readPiggyBook } from '@/modules/heo-dat/ledger';
 import { BOOK_KEY as PIGGY_BOOK_KEY, MODULE_ID as PIGGY_MODULE_ID } from '@/modules/heo-dat/schema';
 import { useTheme } from '@/theme';
@@ -192,6 +192,7 @@ export function Home() {
           piggyBook={piggyBook}
           now={now()}
           onOpenExpense={() => router.push({ pathname: '/module/[id]', params: { id: EXPENSE_MODULE_ID } })}
+          onOpenCalendar={() => router.push({ pathname: '/module/[id]', params: { id: EXPENSE_MODULE_ID, [EXPENSE_TAB_PARAM]: 'calendar' } })}
           onOpenPiggy={() => router.push({ pathname: '/module/[id]', params: { id: PIGGY_MODULE_ID } })}
           onQuickDeposit={() => setPiggySheetOpen(true)}
         />

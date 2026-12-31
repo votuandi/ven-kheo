@@ -55,9 +55,16 @@ const allVisibleTileIds = () =>
     .map((node) => String(node.props.testID).replace(/^(module-tile|explore-tile)-/, ''));
 
 describe('Trang chủ Liquid Glass', () => {
-  it('hiện slider 3 màn hình cùng lời chào, dashboard chi tiêu và heo đất', async () => {
+  it('hiện slider 4 màn hình theo thứ tự lời chào, dashboard chi tiêu, heo đất và lịch chi tiêu', async () => {
     await renderHome({ records });
     expect(screen.getByTestId('hero-hello-greeting')).toHaveTextContent('Xin chào bạn, hôm nay của bạn thế nào?');
+    expect(screen.getAllByTestId(/^hero-slide-/).map((slide) => slide.props.testID)).toEqual([
+      'hero-slide-hello',
+      'hero-slide-chi-tieu',
+      'hero-slide-heo-dat',
+      'hero-slide-lich',
+    ]);
+    expect(screen.getAllByTestId(/^hero-dot-/)).toHaveLength(4);
     expect(screen.getByTestId('hero-expense-title')).toHaveTextContent('Chi tiêu tháng này của bạn');
     expect(screen.getByTestId('hero-expense-donut')).toBeOnTheScreen();
     expect(screen.getByTestId('hero-expense-trend')).toBeOnTheScreen();
@@ -75,6 +82,31 @@ describe('Trang chủ Liquid Glass', () => {
       services.preferences.set(SELLER_PROFILE_KEY, { name: 'Minh Anh', phone: '', address: '', logo: null, bank: null });
     });
     expect(screen.getByTestId('hero-hello-greeting')).toHaveTextContent('Xin chào Minh Anh, hôm nay của bạn thế nào?');
+  });
+
+  it('slide lịch chi tiêu hiện thu chi từng ngày, đổi tháng tại chỗ và mở tab Lịch khi chạm lưới', async () => {
+    const now = new Date(2026, 11, 11, 10, 0).getTime();
+    const { services } = await renderHome({ now: () => now });
+    await act(async () => {
+      services.preferences.set(EXPENSE_BOOK_KEY, {
+        categories: [],
+        tags: [],
+        items: [
+          { id: 'e1', title: 'Cà phê', amount: 45000, categoryId: '', tagIds: [], note: '', location: '', at: now },
+          { id: 'e2', title: 'Bán hàng', kind: 'income', amount: 300000, categoryId: '', tagIds: [], note: '', location: '', at: now },
+        ],
+      });
+    });
+    expect(screen.getByTestId('hero-calendar-income-11')).toHaveTextContent('+300.000');
+    expect(screen.getByTestId('hero-calendar-expense-11')).toHaveTextContent('−45.000');
+
+    await userEvent.press(screen.getByTestId('hero-calendar-nav-prev'));
+    expect(screen.getByTestId('hero-calendar-nav-label')).toHaveTextContent('11/2026');
+    expect(screen.getByTestId('hero-calendar-income-11')).toHaveTextContent('');
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await userEvent.press(screen.getByTestId('hero-calendar-open'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: 'chi-tieu', tab: 'calendar' } });
   });
 
   it('slide 2 đọc dữ liệu Quản lý chi tiêu thật và mở module khi chạm Xem chi tiết', async () => {

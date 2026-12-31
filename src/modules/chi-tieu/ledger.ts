@@ -28,6 +28,7 @@ function parseItem(value: unknown): ExpenseItem | null {
   return {
     id: value.id,
     title: text(value.title).trim(),
+    ...(value.kind === 'income' ? { kind: 'income' as const } : null),
     amount,
     categoryId: text(value.categoryId),
     tagIds: [...new Set(rawTags)],
@@ -112,7 +113,7 @@ export function restoreItem(book: ExpenseBook, item: ExpenseItem, index: number)
   return { ...book, items };
 }
 
-/** Danh sách khoản chi đã lọc theo nhóm và tag, xếp mới nhất trước. */
+/** Danh sách khoản thu chi đã lọc theo nhóm và tag, xếp mới nhất trước. */
 export function filteredItems(
   book: ExpenseBook,
   { categoryId, tagId }: { categoryId: string | null; tagId: string | null },
