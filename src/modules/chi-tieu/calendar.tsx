@@ -84,7 +84,7 @@ export function CalendarGrid({
       adjustsFontSizeToFit
       minimumFontScale={0.7}
       maxFontSizeMultiplier={maxFontScale}
-      style={[theme.type.calendarAmount, styles.amount, { color }]}
+      style={[theme.type.calendarAmount, styles.amount, { color, minHeight: theme.type.calendarAmount.lineHeight }]}
     >
       {value > 0 ? `${sign}${formatCompactMoney(value)}` : ''}
     </Text>
@@ -106,12 +106,13 @@ export function CalendarGrid({
       {calendar.weeks.map((week, weekIndex) => (
         <View key={weekIndex} testID={`${testID}-week-${weekIndex}`} style={styles.week}>
           {week.map((day, dayIndex) => {
-            if (!day) return <View key={`blank-${dayIndex}`} style={[styles.cell, { height: cellHeight }]} />;
+            if (!day) return <View key={`blank-${dayIndex}`} style={[styles.cell, styles.blank, { height: cellHeight }]} />;
             const isToday = day.at === todayAt;
             const cell = [
               styles.cell,
               {
                 height: cellHeight,
+                paddingTop: theme.space.xxs,
                 borderRadius: theme.radius.segment,
                 borderColor: day.at === selectedAt ? theme.colors.primary : 'transparent',
                 backgroundColor: isToday ? theme.colors.primaryTint : 'transparent',
@@ -296,7 +297,9 @@ const styles = StyleSheet.create({
   nav: { flexDirection: 'row', alignItems: 'center' },
   week: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center' },
-  cell: { flex: 1, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  // Xếp từ trên xuống để số ngày thẳng hàng dù ô có tiền hay không.
+  cell: { flex: 1, alignItems: 'center', borderWidth: 1 },
+  blank: { borderColor: 'transparent' },
   amount: { width: '100%', textAlign: 'center' },
   grow: { flex: 1 },
   itemRow: { flexDirection: 'row', alignItems: 'center' },

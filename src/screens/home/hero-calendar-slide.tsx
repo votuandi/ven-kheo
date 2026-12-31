@@ -11,7 +11,7 @@ import type { ExpenseItem } from '@/modules/chi-tieu/schema';
 import { useTheme } from '@/theme';
 
 const WEEKDAY_ROW = 16;
-const MIN_CELL = 41;
+const MIN_CELL = 43;
 const MAX_CELL = 52;
 
 type Props = {
