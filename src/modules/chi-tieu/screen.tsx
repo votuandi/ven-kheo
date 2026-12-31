@@ -37,7 +37,10 @@ import {
 import {
   BOOK_KEY,
   MODULE_ID,
+  TAB_PARAM,
+  tabs,
   UNDO_MS,
+  type ChiTieuTab,
   type ExpenseBook,
   type ExpenseCategory,
   type ExpenseItem,
@@ -49,14 +52,12 @@ import { ExpenseSheet, TaxonomySheet, type ExpenseForm } from './sheets';
 const newId = (prefix: string, time: number) =>
   `${prefix}-${time.toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-const tabs = ['list', 'calendar', 'dashboard'] as const;
-
-export function ChiTieuScreen(_props: ModuleScreenProps) {
+export function ChiTieuScreen({ params }: ModuleScreenProps) {
   const theme = useTheme();
   const { preferences, analytics, now } = useServices();
   const book = readBook(usePreference(BOOK_KEY));
 
-  const [tab, setTab] = useState<(typeof tabs)[number]>('list');
+  const [tab, setTab] = useState<ChiTieuTab>(() => tabs.find((item) => item === params?.[TAB_PARAM]) ?? 'list');
   const [period, setPeriod] = useState<ExpensePeriod>('month');
   const [anchorAt, setAnchorAt] = useState<number>(() => now());
   const [filterCat, setFilterCat] = useState<string | null>(null);

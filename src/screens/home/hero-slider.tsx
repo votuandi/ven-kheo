@@ -42,6 +42,7 @@ type Props = {
   piggyBook: PiggyBook;
   now: number;
   onOpenExpense: () => void;
+  onOpenCalendar: () => void;
   onOpenPiggy: () => void;
   onQuickDeposit: () => void;
 };
@@ -49,9 +50,9 @@ type Props = {
 /**
  * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 4 màn hình:
  * 1) Hello: Shoe tung nhẹ đồng xu vàng & Sâu nhấn máy tính độc lập trên nền đồi cỏ tĩnh
- * 2) Lịch chi tiêu: lưới tháng có thu, chi từng ngày; đổi tháng tại chỗ, chạm lưới mở module
- * 3) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
- * 4) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
+ * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
+ * 3) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
+ * 4) Lịch chi tiêu: lưới tháng có thu, chi từng ngày; đổi tháng tại chỗ, chạm lưới mở tab Lịch
  */
 export function HeroSlider({
   userName,
@@ -59,6 +60,7 @@ export function HeroSlider({
   piggyBook,
   now,
   onOpenExpense,
+  onOpenCalendar,
   onOpenPiggy,
   onQuickDeposit,
 }: Props) {
@@ -155,18 +157,7 @@ export function HeroSlider({
           </LinearGradient>
         </View>
 
-        {/* SLIDE 2: LỊCH CHI TIÊU */}
-        <HeroCalendarSlide
-          items={expenseBook.items}
-          now={now}
-          width={slideWidth}
-          height={heroHeight}
-          topInset={topInset}
-          bottomReserve={PAGINATION_RESERVE}
-          onOpen={onOpenExpense}
-        />
-
-        {/* SLIDE 3: CHI TIÊU THÁNG NÀY CỦA BẠN — 3 BIỂU ĐỒ + SÂU NHẤN MÁY TÍNH */}
+        {/* SLIDE 2: CHI TIÊU THÁNG NÀY CỦA BẠN — 3 BIỂU ĐỒ + SÂU NHẤN MÁY TÍNH */}
         <Pressable
           testID="hero-slide-chi-tieu"
           accessibilityRole="button"
@@ -180,7 +171,7 @@ export function HeroSlider({
             end={{ x: 1, y: 1 }}
             style={styles.heroInner}
           >
-            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} active={activeIndex === 2} />
+            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} active={activeIndex === 1} />
 
             <View
               style={{
@@ -301,7 +292,7 @@ export function HeroSlider({
           </LinearGradient>
         </Pressable>
 
-        {/* SLIDE 4: HEO ĐẤT — SHOE TUNG XU VÀO HEO ĐẤT LÀM HEO NẢY VUI */}
+        {/* SLIDE 3: HEO ĐẤT — SHOE TUNG XU VÀO HEO ĐẤT LÀM HEO NẢY VUI */}
         <Pressable
           testID="hero-slide-heo-dat"
           accessibilityRole="button"
@@ -315,7 +306,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 3} />
+            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 2} />
 
             <View
               style={{
@@ -357,6 +348,17 @@ export function HeroSlider({
             </View>
           </LinearGradient>
         </Pressable>
+
+        {/* SLIDE 4: LỊCH CHI TIÊU */}
+        <HeroCalendarSlide
+          items={expenseBook.items}
+          now={now}
+          width={slideWidth}
+          height={heroHeight}
+          topInset={topInset}
+          bottomReserve={PAGINATION_RESERVE}
+          onOpen={onOpenCalendar}
+        />
       </ScrollView>
 
       {/* Pagination dots nổi trên Layer 1, ngay trên dải Category */}

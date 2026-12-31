@@ -23,6 +23,11 @@ export type ExpenseTag = {
   name: string;
 };
 
+export const tabs = ['list', 'calendar', 'dashboard'] as const;
+export type ChiTieuTab = (typeof tabs)[number];
+/** Tham số điều hướng `tab` chọn tab mở sẵn; thiếu hoặc lạ thì mở danh sách thu chi. */
+export const TAB_PARAM = 'tab';
+
 export const itemKinds = ['expense', 'income'] as const;
 /** Khoản chi hoặc khoản thu. */
 export type ItemKind = (typeof itemKinds)[number];

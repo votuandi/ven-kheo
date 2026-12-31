@@ -23,7 +23,7 @@ type Props = {
   onOpen: () => void;
 };
 
-/** Slide Lịch chi tiêu: cùng lưới lịch với module, đổi tháng tại chỗ, chạm lưới để mở Quản lý chi tiêu. */
+/** Slide Lịch chi tiêu: cùng lưới lịch với module, đổi tháng tại chỗ, chạm lưới để mở tab Lịch của Quản lý chi tiêu. */
 export function HeroCalendarSlide({ items, now, width, height, topInset, bottomReserve, onOpen }: Props) {
   const theme = useTheme();
   // `null`: theo tháng hiện tại, tự sang tháng mới khi app mở qua ngày đầu tháng.

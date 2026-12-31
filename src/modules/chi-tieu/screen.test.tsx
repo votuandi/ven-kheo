@@ -11,7 +11,7 @@ import { ChiTieuScreen } from './screen';
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 47, left: 0, right: 0, bottom: 34 } };
 const NOW = new Date(2026, 11, 11, 14, 0).getTime();
 
-async function open(book?: ExpenseBook) {
+async function open(book?: ExpenseBook, params?: Record<string, string>) {
   const built = makeServices({ now: () => NOW });
   const { preferences } = built.services;
   if (book) preferences.set(BOOK_KEY, book);
@@ -20,7 +20,7 @@ async function open(book?: ExpenseBook) {
       <built.wrapper>{children}</built.wrapper>
     </SafeAreaProvider>
   );
-  await render(<ChiTieuScreen />, { wrapper: Wrapper });
+  await render(<ChiTieuScreen params={params} />, { wrapper: Wrapper });
   return { ...built, saved: () => readBook(preferences.get(BOOK_KEY)) };
 }
 
@@ -209,5 +209,13 @@ describe('Quản lý chi tiêu', () => {
     await userEvent.press(byId('chi-tieu-calendar-nav-next'));
     await userEvent.press(byId('chi-tieu-calendar-nav-next'));
     expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('01/2027');
+  });
+
+  it('mở sẵn tab Lịch khi tham số điều hướng yêu cầu, tham số lạ thì mở danh sách', async () => {
+    await open(undefined, { tab: 'calendar' });
+    expect(byId('chi-tieu-calendar')).toBeOnTheScreen();
+    await screen.unmount();
+    await open(undefined, { tab: 'khong-co' });
+    expect(byId('chi-tieu-list-view')).toBeOnTheScreen();
   });
 });
