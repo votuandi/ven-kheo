@@ -21,11 +21,16 @@ import { savingsTotal } from '@/modules/heo-dat/calc';
 import type { PiggyBook } from '@/modules/heo-dat/schema';
 import { useTheme } from '@/theme';
 
+import { HeroCalendarSlide } from './hero-calendar-slide';
 import { ExpenseSauStage, HelloMascotStage, PiggyShoeStage } from './hero-mascots';
 import { MiniDonutChart, type DonutSlice } from './mini-donut-chart';
 
 /** Khoảng trống cuối Layer 1 để Layer 2 (Category overlay) và viền bo trên Layer 3 không che nội dung. */
 export const HERO_BOTTOM_OVERLAY_RESERVE = 116;
+
+/** Chấm trang nằm ngay trên dải Category, nội dung cao phải dừng phía trên chúng. */
+const PAGINATION_RESERVE = HERO_BOTTOM_OVERLAY_RESERVE + 10;
+const SLIDES = [0, 1, 2, 3] as const;
 
 export function getHeroHeight(windowHeight: number): number {
   return Math.min(Math.max(Math.round(windowHeight * 0.65), 490), 620);
@@ -42,10 +47,11 @@ type Props = {
 };
 
 /**
- * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 3 màn hình có hoạt cảnh độc lập:
+ * Layer 1 — Slider hero full-width chiếm ~65% chiều cao màn hình với 4 màn hình:
  * 1) Hello: Shoe tung nhẹ đồng xu vàng & Sâu nhấn máy tính độc lập trên nền đồi cỏ tĩnh
- * 2) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
- * 3) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
+ * 2) Lịch chi tiêu: lưới tháng có thu, chi từng ngày; đổi tháng tại chỗ, chạm lưới mở module
+ * 3) Quản lý chi tiêu: Dashboard 3 biểu đồ + Sâu lớn nhấn phím máy tính; chạm mở module
+ * 4) Heo đất: Shoe tung đồng xu bay theo đường cong vào khe heo đất làm heo nảy vui; chạm mở bỏ ống heo
  */
 export function HeroSlider({
   userName,
@@ -100,7 +106,7 @@ export function HeroSlider({
   const handleScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = event.nativeEvent.contentOffset.x;
     const next = Math.round(x / slideWidth);
-    if (next >= 0 && next <= 2 && next !== activeIndex) {
+    if (next >= 0 && next < SLIDES.length && next !== activeIndex) {
       setActiveIndex(next);
     }
   };
@@ -149,7 +155,18 @@ export function HeroSlider({
           </LinearGradient>
         </View>
 
-        {/* SLIDE 2: CHI TIÊU THÁNG NÀY CỦA BẠN — 3 BIỂU ĐỒ + SÂU NHẤN MÁY TÍNH */}
+        {/* SLIDE 2: LỊCH CHI TIÊU */}
+        <HeroCalendarSlide
+          items={expenseBook.items}
+          now={now}
+          width={slideWidth}
+          height={heroHeight}
+          topInset={topInset}
+          bottomReserve={PAGINATION_RESERVE}
+          onOpen={onOpenExpense}
+        />
+
+        {/* SLIDE 3: CHI TIÊU THÁNG NÀY CỦA BẠN — 3 BIỂU ĐỒ + SÂU NHẤN MÁY TÍNH */}
         <Pressable
           testID="hero-slide-chi-tieu"
           accessibilityRole="button"
@@ -163,7 +180,7 @@ export function HeroSlider({
             end={{ x: 1, y: 1 }}
             style={styles.heroInner}
           >
-            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} active={activeIndex === 1} />
+            <ExpenseSauStage bottom={HERO_BOTTOM_OVERLAY_RESERVE - 12} active={activeIndex === 2} />
 
             <View
               style={{
@@ -284,7 +301,7 @@ export function HeroSlider({
           </LinearGradient>
         </Pressable>
 
-        {/* SLIDE 3: HEO ĐẤT — SHOE TUNG XU VÀO HEO ĐẤT LÀM HEO NẢY VUI */}
+        {/* SLIDE 4: HEO ĐẤT — SHOE TUNG XU VÀO HEO ĐẤT LÀM HEO NẢY VUI */}
         <Pressable
           testID="hero-slide-heo-dat"
           accessibilityRole="button"
@@ -298,7 +315,7 @@ export function HeroSlider({
             end={{ x: 0, y: 1 }}
             style={styles.heroInner}
           >
-            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 2} />
+            <PiggyShoeStage slideWidth={slideWidth} fullArtHeight={fullArtHeight} active={activeIndex === 3} />
 
             <View
               style={{
@@ -354,7 +371,7 @@ export function HeroSlider({
             { paddingHorizontal: theme.space.md, paddingVertical: theme.space.xs + 1, gap: theme.space.xs + 2 },
           ]}
         >
-          {[0, 1, 2].map((index) => {
+          {SLIDES.map((index) => {
             const active = activeIndex === index;
             return (
               <Pressable

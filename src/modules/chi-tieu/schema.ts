@@ -23,10 +23,16 @@ export type ExpenseTag = {
   name: string;
 };
 
+export const itemKinds = ['expense', 'income'] as const;
+/** Khoản chi hoặc khoản thu. */
+export type ItemKind = (typeof itemKinds)[number];
+
 export type ExpenseItem = {
   id: string;
   title: string;
-  /** Số tiền chi, số nguyên đồng dương. */
+  /** Không có thì là khoản chi: sổ ghi trước khi có khoản thu không mang trường này. */
+  kind?: ItemKind;
+  /** Số tiền thu hoặc chi, số nguyên đồng dương. */
   amount: number;
   /** Mã nhóm chi tiêu (chuỗi rỗng nếu chưa phân nhóm). */
   categoryId: string;

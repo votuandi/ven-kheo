@@ -148,6 +148,10 @@ export function shortPeriodLabel(period: ExpensePeriod, anchorAt: number): strin
   }
 }
 
+export function isIncome(item: Pick<ExpenseItem, 'kind'>): boolean {
+  return item.kind === 'income';
+}
+
 export function filterByRange(items: readonly ExpenseItem[], range: PeriodRange): ExpenseItem[] {
   return items.filter((item) => item.at >= range.start && item.at < range.end);
 }
@@ -219,17 +223,18 @@ const TREND_BUCKETS: Record<ExpensePeriod, number> = {
 };
 
 /**
- * Thống kê và đối chiếu chi tiêu cho một kỳ (`day` | `week` | `month` | `quarter` | `year`).
+ * Thống kê và đối chiếu chi tiêu cho một kỳ, không tính khoản thu (`day` | `week` | `month` | `quarter` | `year`).
  * `uncategorizedLabel`: nhãn cho khoản chi không thuộc nhóm nào (hoặc nhóm đã xóa).
  */
 export function periodSummary(
-  items: readonly ExpenseItem[],
+  allItems: readonly ExpenseItem[],
   categories: readonly ExpenseCategory[],
   tags: readonly ExpenseTag[],
   period: ExpensePeriod,
   anchorAt: number,
   uncategorizedLabel: string,
 ): PeriodSummary {
+  const items = allItems.filter((item) => !isIncome(item));
   const range = periodRange(period, anchorAt);
   const prevAnchor = shiftPeriod(period, anchorAt, -1);
   const prevRange = periodRange(period, prevAnchor);
@@ -325,5 +330,56 @@ export function periodSummary(
     byCategory,
     byTag,
     trend,
+  };
+}
+
+export type CalendarDay = {
+  /** 00:00 của ngày theo giờ máy. */
+  at: number;
+  day: number;
+  income: number;
+  expense: number;
+};
+
+export type MonthCalendar = {
+  label: string;
+  income: number;
+  expense: number;
+  /** Các tuần từ Thứ Hai đến Chủ nhật; ô ngoài tháng là `null`. */
+  weeks: (CalendarDay | null)[][];
+};
+
+/** Lịch tháng chứa `anchorAt`, mỗi ngày kèm tổng thu và tổng chi. */
+export function monthCalendar(items: readonly ExpenseItem[], anchorAt: number): MonthCalendar {
+  const range = periodRange('month', anchorAt);
+  const first = new Date(range.start);
+  const year = first.getFullYear();
+  const month = first.getMonth();
+  const dayCount = new Date(year, month + 1, 0).getDate();
+
+  const days: CalendarDay[] = Array.from({ length: dayCount }, (_, index) => ({
+    at: new Date(year, month, index + 1).getTime(),
+    day: index + 1,
+    income: 0,
+    expense: 0,
+  }));
+  for (const item of filterByRange(items, range)) {
+    const day = days[new Date(item.at).getDate() - 1];
+    if (!day) continue;
+    if (isIncome(item)) day.income += item.amount;
+    else day.expense += item.amount;
+  }
+
+  const leading = (first.getDay() + 6) % 7;
+  const cells: (CalendarDay | null)[] = [...Array.from({ length: leading }, () => null), ...days];
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: (CalendarDay | null)[][] = [];
+  for (let index = 0; index < cells.length; index += 7) weeks.push(cells.slice(index, index + 7));
+
+  return {
+    label: periodLabel('month', anchorAt),
+    income: days.reduce((sum, day) => sum + day.income, 0),
+    expense: days.reduce((sum, day) => sum + day.expense, 0),
+    weeks,
   };
 }

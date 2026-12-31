@@ -165,4 +165,48 @@ describe('Quản lý chi tiêu', () => {
     await userEvent.press(byId('chi-tieu-filter-tag-t1'));
     expect(byId('chi-tieu-item-i2')).toBeTruthy();
   });
+
+  it('ghi khoản thu từ lịch: vào đúng ngày đang chọn, hiện dòng thu và chi, không tính vào tổng chi', async () => {
+    const { saved } = await open({
+      categories: [{ id: 'c1', name: 'Ăn uống' }],
+      tags: [],
+      items: [{ id: 'i1', title: 'Ăn sáng', amount: 50000, categoryId: 'c1', tagIds: [], note: '', location: '', at: new Date(2026, 11, 5, 8, 0).getTime() }],
+    });
+    await userEvent.press(screen.getByRole('tab', { name: 'Lịch' }));
+    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('12/2026');
+    expect(byId('chi-tieu-calendar-expense-5')).toHaveTextContent('−50.000');
+    expect(byId('chi-tieu-calendar-income-5')).toHaveTextContent('');
+
+    await userEvent.press(byId('chi-tieu-calendar-day-5'));
+    await userEvent.press(byId('chi-tieu-calendar-add'));
+    await userEvent.press(screen.getByRole('tab', { name: 'Khoản thu' }));
+    await fireEvent.changeText(byId('chi-tieu-form-title'), 'Tiền lương');
+    await fireEvent.changeText(byId('chi-tieu-form-amount'), '12500000');
+    await userEvent.press(byId('chi-tieu-form-save'));
+
+    expect(saved().items[1]).toMatchObject({ kind: 'income', amount: 12500000, categoryId: '', at: new Date(2026, 11, 5, 14, 0).getTime() });
+    expect(byId('chi-tieu-calendar-income-5')).toHaveTextContent('+12,5tr');
+    // Ô lịch rút gọn, chi tiết ngày hiện đủ số tiền.
+    expect(byId('chi-tieu-calendar-detail-income')).toHaveTextContent('+12.500.000 đ');
+    expect(byId('chi-tieu-calendar-detail-expense')).toHaveTextContent('−50.000 đ');
+
+    await userEvent.press(screen.getByRole('tab', { name: 'Thu chi' }));
+    expect(byId('chi-tieu-month-total')).toHaveTextContent('50.000 đ');
+  });
+
+  it('nút < và > chuyển tháng trước và tháng sau, qua cả năm', async () => {
+    await open({
+      categories: [],
+      tags: [],
+      items: [{ id: 'i1', title: 'Tiền nhà', amount: 3000000, categoryId: '', tagIds: [], note: '', location: '', at: new Date(2026, 10, 30, 8, 0).getTime() }],
+    });
+    await userEvent.press(screen.getByRole('tab', { name: 'Lịch' }));
+    await userEvent.press(byId('chi-tieu-calendar-nav-prev'));
+    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('11/2026');
+    expect(byId('chi-tieu-calendar-expense-30')).toHaveTextContent('−3tr');
+    expect(screen.queryByTestId('chi-tieu-calendar-day-31')).toBeNull();
+    await userEvent.press(byId('chi-tieu-calendar-nav-next'));
+    await userEvent.press(byId('chi-tieu-calendar-nav-next'));
+    expect(byId('chi-tieu-calendar-nav-label')).toHaveTextContent('01/2027');
+  });
 });

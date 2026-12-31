@@ -1830,11 +1830,12 @@
     },
     "chi-tieu": {
       "title": "Quản lý chi tiêu",
-      "summary": "Ghi khoản chi theo nhóm, tag và đối chiếu theo kỳ",
+      "summary": "Ghi thu chi theo ngày, nhóm, tag và đối chiếu theo kỳ",
       "dong": "đ",
       "uncategorized": "Chưa phân nhóm",
       "tabs": {
-        "list": "Khoản chi",
+        "list": "Thu chi",
+        "calendar": "Lịch",
         "dashboard": "Thống kê"
       },
       "period": {
@@ -1845,7 +1846,7 @@
         "year": "Năm"
       },
       "actions": {
-        "addExpense": "Thêm khoản chi",
+        "addExpense": "Thêm thu chi",
         "manageTaxonomy": "Nhóm & Tag",
         "addShort": "Thêm",
         "delete": "Xóa",
@@ -1858,16 +1859,16 @@
       "list": {
         "monthTotalLabel": "Tổng chi tháng {month}",
         "monthSummary": "{count} khoản chi trong tháng",
-        "itemsTitle": "Khoản chi ({count})",
-        "empty": "Chưa có khoản chi nào phù hợp. Chạm Thêm khoản chi để ghi lại.",
+        "itemsTitle": "Thu chi ({count})",
+        "empty": "Chưa có khoản nào phù hợp. Chạm Thêm thu chi để ghi lại.",
         "metaLine": "{category} · {time}",
         "locationLine": "Địa điểm: {location}"
       },
       "form": {
-        "addTitle": "Thêm khoản chi",
-        "editTitle": "Sửa khoản chi",
-        "title": "Tên khoản chi",
-        "titlePlaceholder": "Ví dụ: Cơm trưa, Đổ xăng",
+        "addTitle": "Thêm thu chi",
+        "editTitle": "Sửa thu chi",
+        "title": "Tên khoản",
+        "titlePlaceholder": "Ví dụ: Cơm trưa, Tiền lương",
         "amount": "Số tiền",
         "dateTime": "Thời gian",
         "dateTimePlaceholder": "HH:mm dd/MM/yyyy",
@@ -1879,10 +1880,10 @@
         "quickCatPlaceholder": "Tên nhóm mới",
         "tags": "Tags",
         "quickTagPlaceholder": "Tên tag mới",
-        "emptyTitle": "Nhập tên khoản chi.",
+        "emptyTitle": "Nhập tên khoản.",
         "badAmount": "Nhập số tiền lớn hơn 0 đ.",
         "badDateTime": "Nhập thời gian đúng dạng HH:mm dd/MM/yyyy.",
-        "save": "Lưu khoản chi"
+        "save": "Lưu"
       },
       "taxonomy": {
         "title": "Nhóm chi tiêu & Tags",
@@ -1914,6 +1915,30 @@
       },
       "undo": {
         "deleted": "Đã xóa \"{title}\"."
+      },
+      "kind": {
+        "expense": "Khoản chi",
+        "income": "Khoản thu"
+      },
+      "calendar": {
+        "title": "Lịch chi tiêu",
+        "prev": "Tháng trước",
+        "next": "Tháng sau",
+        "income": "Thu",
+        "expense": "Chi",
+        "dayLabel": "Ngày {date}: thu {income}, chi {expense}",
+        "monthLabel": "Tháng {month}: thu {income}, chi {expense}. Mở Quản lý chi tiêu",
+        "emptyDay": "Chưa có khoản nào trong ngày này.",
+        "hint": "Chạm một ngày để xem số tiền đầy đủ.",
+        "weekdays": {
+          "mon": "T2",
+          "tue": "T3",
+          "wed": "T4",
+          "thu": "T5",
+          "fri": "T6",
+          "sat": "T7",
+          "sun": "CN"
+        }
       }
     }
   },
@@ -2131,7 +2156,7 @@
     "resetDone": "Đã đặt lại hướng dẫn. Mở Trang chủ hoặc tiện ích để xem lại.",
     "home": {
       "heroTitle": "Xin chào, mình là Sâu",
-      "heroBody": "Vùng trên cùng là bảng tổng quan nhanh. Bạn vuốt ngang để xem lời chào, chi tiêu tháng này và ống heo đất tiết kiệm.",
+      "heroBody": "Vùng trên cùng là bảng tổng quan nhanh. Bạn vuốt ngang để xem lời chào, lịch chi tiêu, chi tiêu tháng này và ống heo đất tiết kiệm.",
       "categoryTitle": "Mình là Shoe, lọc nhanh ở đây",
       "categoryBody": "Chạm vào nhóm nghề để lọc các tiện ích cần dùng. Chạm lại vào nhóm đang chọn để hiện tất cả tiện ích.",
       "bentoTitle": "Chọn tiện ích và xem bản gần đây",
@@ -2149,7 +2174,7 @@
       "saveBody": "Chạm Lưu để giữ bản tính vào tab Đã lưu cho lần sau, hoặc chia sẻ ảnh và phiếu gửi khách trực tiếp từ màn này."
     },
     "moduleTips": {
-      "chi-tieu": "Thêm từng khoản chi kèm nhóm và ghi chú để theo dõi tổng chi theo ngày, tuần hoặc tháng.",
+      "chi-tieu": "Thêm từng khoản thu, khoản chi rồi mở Lịch để xem thu chi mỗi ngày, hoặc Thống kê để đối chiếu theo kỳ.",
       "heo-dat": "Tạo một hoặc nhiều ống heo theo mục tiêu rồi ghi mỗi lần bỏ tiền để thấy tiến độ tiết kiệm.",
       "so-no": "Ghi rõ người vay hoặc người cho vay cùng từng lần trả để không sót khoản nào.",
       "so-gia": "Nhập giá và dung tích hoặc khối lượng của từng gói để biết ngay gói nào rẻ hơn trên mỗi đơn vị.",
